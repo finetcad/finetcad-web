@@ -123,18 +123,26 @@
     .tag.green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
     .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
     .tool-icon {
-      width: 36px; height: 36px; border-radius: 9px;
+      width: 46px; height: 46px; border-radius: 10px; padding: 5px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3);
-      color: #38BDF8; flex-shrink: 0;
+      background: rgba(20, 25, 32, 0.85); border: 1px solid var(--border);
+      flex-shrink: 0; transition: border-color 0.16s ease, transform 0.16s ease;
     }
     .tool-icon.green {
-      background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;
+      border-color: rgba(34, 197, 94, 0.4);
     }
     .tool-icon.amber {
-      background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #FBBF24;
+      border-color: rgba(245, 158, 11, 0.4);
     }
-    .tool-icon svg { width: 20px; height: 20px; }
+    .card:hover .tool-icon {
+      border-color: var(--blue);
+      transform: scale(1.04);
+    }
+    .card:hover .tool-icon.green { border-color: var(--green); }
+    .card:hover .tool-icon.amber { border-color: var(--amber); }
+    .tool-icon img {
+      width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 5px;
+    }
     .card h3 { font-size: 1.07rem; }
     .card p { font-size: 0.92rem; color: var(--muted); }
 
@@ -293,8 +301,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
-              <span class="tool-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><circle cx="15" cy="15" r="2"/></svg>
+              <span class="tool-icon">
+                <img src="icons/PointEditor_64x64.png" alt="Nokta Editörü" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
@@ -307,8 +315,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
-              <span class="tool-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 8 15 14 20 6"/><circle cx="4" cy="17" r="2" fill="currentColor"/><circle cx="10" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="14" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/></svg>
+              <span class="tool-icon">
+                <img src="icons/Polyline3DPoints_64x64.png" alt="3D Polyline Nokta Üretici" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
@@ -321,8 +329,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-              <span class="tool-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17 12 22 21 17"/></svg>
+              <span class="tool-icon">
+                <img src="icons/SampleMore_64x64.png" alt="Kesit ve Yüzey Yöneticisi" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
@@ -335,8 +343,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-              <span class="tool-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 18 10 6 16 14 21 9 21 18 3 18"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="16" y1="14" x2="10" y2="18"/></svg>
+              <span class="tool-icon">
+                <img src="icons/SectionToSurface_64x64.png" alt="Kesitten Yüzey Oluşturma" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
@@ -349,8 +357,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-              <span class="tool-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+              <span class="tool-icon">
+                <img src="icons/SectionPlanTwoWay_64x64.png" alt="Kesit Plan İki Yönlü İzdüşüm" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
@@ -363,8 +371,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
-              <span class="tool-icon amber" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 13 9 11"/><polyline points="15 11 13 13 15 15"/></svg>
+              <span class="tool-icon amber">
+                <img src="icons/SurfaceExport_64x64.png" alt="Toplu Yüzey LandXML Aktarımı" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
@@ -377,8 +385,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
-              <span class="tool-icon green" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+              <span class="tool-icon green">
+                <img src="icons/ExportKMLKMZ_64x64.png" alt="Google Earth KML KMZ Aktarımı" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
@@ -391,8 +399,8 @@
           <article class="card">
             <div class="card-top">
               <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
-              <span class="tool-icon green" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 6 6 9 19 15 19 18 6 22 6"/><circle cx="12" cy="14" r="2.7"/></svg>
+              <span class="tool-icon green">
+                <img src="icons/FiNeT_CAD_Altyapi_64x64.png" alt="Altyapı 3B ve Bulut Hakediş" loading="lazy" />
               </span>
             </div>
             <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
