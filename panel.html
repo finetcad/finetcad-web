@@ -750,6 +750,10 @@
         <div class="row">
           <button id="btnCreateCompanyEmpty" type="button" class="btn btn-blue">+ Yeni Firma Oluştur</button>
           <button id="btnJoinCompanyEmpty" type="button" class="btn btn-ghost">Davet Kodu ile Firmaya Katıl</button>
+          <a id="btnUpgradeCorpEmpty" href="index.html#paketler" class="btn btn-amber hidden">Kurumsal Pakete Geç →</a>
+        </div>
+        <div id="corpGateNote" class="card-sub hidden" style="margin-top:10px;color:#FCD34D;">
+          Bireysel hesaplarda yeni firma oluşturulamaz. Kendi firmanızı açıp hakediş süreci yönetmek için Kurumsal Paket gereklidir; mevcut bir firmanın ekibine katılmak için Davet Kodu kullanabilirsiniz.
         </div>
       </div>
 
@@ -1284,6 +1288,7 @@
         approvalTasks: [],
         accessProjects: [],
         licenses: [],
+        kurumsalPaketZorunlu: false,
         collapsedTreeKeys: new Set(),
         selectedAccessNode: null,
         selectedTask: null,
@@ -2150,6 +2155,11 @@
         $("noCompanyCard").classList.toggle("hidden", hasCompany);
         $("ownWorkspaceBody").classList.toggle("hidden", !hasCompany);
 
+        const canCreate = canCreateCompany();
+        $("btnCreateCompanyEmpty").classList.toggle("hidden", !canCreate);
+        $("btnUpgradeCorpEmpty").classList.toggle("hidden", canCreate);
+        $("corpGateNote").classList.toggle("hidden", canCreate);
+
         if (hasCompany) {
           $("btnRenameCompany").classList.toggle("hidden", !isAdmin);
           $("companyQuotaStrip").classList.toggle("hidden", !isAdmin && !isEngineer);
@@ -2225,13 +2235,26 @@
         $("myProfMarketing").checked = !!state.session.marketing_consent;
       }
 
+      function canCreateCompany() {
+        if (!state.kurumsalPaketZorunlu) return true;
+        const nowMs = Date.now();
+        return state.licenses.some(l => {
+          const aktif = (l.durum || "aktif").toLowerCase() === "aktif";
+          const sureOk = !l.bitis_tarihi || new Date(l.bitis_tarihi).getTime() > nowMs;
+          const kurumsal = Number(l.ek_proje || 0) > 0 || String(l.paket_kodu || "").toUpperCase().startsWith("KURUMSAL");
+          return aktif && sureOk && kurumsal;
+        });
+      }
+
       async function loadMyLicenses() {
-        try {
-          const rows = await api("/rest/v1/prj_kullanici_lisanslari?select=*&order=bitis_tarihi.asc.nullslast,created_at.desc");
-          state.licenses = Array.isArray(rows) ? rows : [];
-        } catch {
-          state.licenses = [];
-        }
+        const [licRes, betaRes] = await Promise.all([
+          api("/rest/v1/prj_kullanici_lisanslari?select=*&order=bitis_tarihi.asc.nullslast,created_at.desc").catch(() => []),
+          fetch(SUPABASE_URL + "/rest/v1/beta_ayarlari?id=eq.default&select=kurumsal_paket_zorunlu", {
+            headers: { apikey: SUPABASE_KEY }
+          }).then(r => r.ok ? r.json() : []).catch(() => [])
+        ]);
+        state.licenses = Array.isArray(licRes) ? licRes : [];
+        state.kurumsalPaketZorunlu = !!(Array.isArray(betaRes) && betaRes[0]?.kurumsal_paket_zorunlu);
         renderMyLicensesTable();
       }
 
@@ -2286,16 +2309,20 @@
 
       async function loadApprovalTasks() {
         try {
+          let treeErrMsg = "";
           const [tasksRes, treeRes] = await Promise.all([
             api("/rest/v1/rpc/prj_onay_bekleyen_gorevlerim", { method: "POST", body: {} }).catch(() => []),
-            api("/rest/v1/rpc/prj_benim_erisim_projelerim", { method: "POST", body: {} }).catch(() => null)
+            api("/rest/v1/rpc/prj_benim_erisim_projelerim", { method: "POST", body: {} }).catch((err) => {
+              treeErrMsg = err?.message || "";
+              return null;
+            })
           ]);
           state.approvalTasks = Array.isArray(tasksRes) ? tasksRes : [];
 
           if (Array.isArray(treeRes)) {
             state.accessProjects = treeRes;
           } else {
-            // SQL v3 henüz çalıştırılmadıysa mevcut approvalTasks listesinden ağaç yapısını türet
+            // RPC hata verdiyse veya henüz kurulmadıysa yedek yoldan onaylayıcı projelerini çek
             const map = new Map();
             for (const t of state.approvalTasks) {
               if (!map.has(t.proje_id)) {
@@ -2323,7 +2350,33 @@
                 onaylar: []
               });
             }
+
+            try {
+              const myApRows = await api(`/rest/v1/prj_proje_onaylayicilari?select=*&aktif=eq.true&order=sira_no.asc`);
+              if (Array.isArray(myApRows)) {
+                for (const a of myApRows) {
+                  if (!map.has(a.proje_id)) {
+                    map.set(a.proje_id, {
+                      firma_id: a.firma_id || "firma",
+                      firma_adi: a.firma_adi || "Atanan Firma",
+                      proje_id: a.proje_id,
+                      proje_kodu: a.proje_kodu || "PROJE",
+                      proje_adi: a.proje_adi || "Onay Projesi",
+                      erisim_tipi: "onaylayici",
+                      benim_sira_no: a.sira_no,
+                      benim_unvan: a.unvan,
+                      benim_telefon: a.telefon || "",
+                      donemler: []
+                    });
+                  }
+                }
+              }
+            } catch {}
+
             state.accessProjects = Array.from(map.values());
+            if (treeErrMsg && state.accessProjects.length === 0) {
+              console.warn("prj_benim_erisim_projelerim uyarısı:", treeErrMsg);
+            }
           }
 
           // Sıra bende olan onay sayısını hesapla
@@ -2691,7 +2744,7 @@
             : state.companies.map(c => `<option value="${esc(c.id)}">${esc(c.ad)}</option>`).join("");
 
           const hasOwn = state.companies.some(c => c.olusturan_id === state.session.user_id);
-          $("btnCreateCompany").classList.toggle("hidden", hasOwn);
+          $("btnCreateCompany").classList.toggle("hidden", hasOwn || !canCreateCompany());
 
           if (state.companies.length === 0) {
             state.activeCompany = null;
