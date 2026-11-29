@@ -151,6 +151,20 @@
     .btn-icon { padding: 5px 9px; font-size: 0.9rem; line-height: 1; min-width: 34px; height: 32px; }
     .copy-svg { width: 15px; height: 15px; display: block; }
 
+    /* Boot Loader (Zero-Flicker Transition) */
+    .boot-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 24px; color: var(--muted); font-size: 0.9rem;
+    }
+    .boot-spinner {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 3px solid rgba(148, 163, 184, 0.22);
+      border-top-color: var(--blue);
+      animation: spin360 0.75s linear infinite;
+    }
+    @keyframes spin360 { to { transform: rotate(360deg); } }
+
     /* Auth Card */
     .auth-wrap {
       min-height: calc(100vh - 64px);
@@ -504,8 +518,14 @@
     </div>
   </header>
 
+  <!-- YÜKLENİYOR EKRANI (Sekme titremesini önler) -->
+  <main id="appBootLoader" class="boot-wrap hidden">
+    <div class="boot-spinner" aria-hidden="true"></div>
+    <div>Çalışma alanınız hazırlanıyor...</div>
+  </main>
+
   <!-- GİRİŞ / KAYIT ALANI -->
-  <main id="authSection" class="auth-wrap">
+  <main id="authSection" class="auth-wrap hidden">
     <div id="authCard" class="auth-card">
       <div id="authDragHandle" class="auth-head" title="Sürükleyerek taşıyın • Ortalamak için çift tıklayın">
         <div class="auth-logo"><img src="logo.png" alt="FiNeTCAD" /></div>
@@ -1293,7 +1313,8 @@
         selectedAccessNode: null,
         selectedTask: null,
         selectedTaskReport: null,
-        initialTabResolved: false
+        initialTabResolved: false,
+        initialDataLoaded: false
       };
 
       const $ = (id) => document.getElementById(id);
@@ -2098,14 +2119,22 @@
 
       function updateHeaderUI() {
         const loggedIn = !!state.session;
+        const ready = loggedIn && state.initialDataLoaded;
+
         $("authSection").classList.toggle("hidden", loggedIn);
-        $("appSection").classList.toggle("hidden", !loggedIn);
+        $("appBootLoader").classList.toggle("hidden", !(loggedIn && !ready));
+        $("appSection").classList.toggle("hidden", !ready);
         $("navUserChip").classList.toggle("hidden", !loggedIn);
         $("btnSignOut").classList.toggle("hidden", !loggedIn);
 
         if (loggedIn) {
           $("navUserEmail").textContent = state.session.email || "";
           const pill = $("navRolePill");
+          if (!state.initialDataLoaded) {
+            pill.className = "role-pill hidden";
+            pill.textContent = "";
+            return;
+          }
           const hasCompany = state.companies.length > 0;
           const isApprover = hasApproverRole();
 
@@ -2204,6 +2233,7 @@
         state.selectedAccessNode = null;
         state.selectedTask = null;
         state.initialTabResolved = false;
+        state.initialDataLoaded = false;
         state.allProjectApprovalsByPeriod.clear();
         updateHeaderUI();
         setAuthMode("login");
@@ -2215,16 +2245,20 @@
       // =====================================================================
       async function loadAllData() {
         showAlert("globalAlert", "");
-        await fetchCurrentUserProfile();
-        syncMyProfileTabUI();
-        await Promise.all([
-          loadApprovalTasks(),
-          loadCompanies(),
-          loadMyLicenses()
-        ]);
-        populateNonAdminChainProgressSelector();
-        updateHeaderUI();
-        applyRoleVisibility();
+        try {
+          await fetchCurrentUserProfile();
+          syncMyProfileTabUI();
+          await Promise.all([
+            loadApprovalTasks(),
+            loadCompanies(),
+            loadMyLicenses()
+          ]);
+          populateNonAdminChainProgressSelector();
+        } finally {
+          state.initialDataLoaded = true;
+          applyRoleVisibility();
+          updateHeaderUI();
+        }
       }
 
       function syncMyProfileTabUI() {
@@ -2830,7 +2864,7 @@
         $("btnAddApprover").disabled = !isAdmin;
         $("btnOpenNextPeriod").classList.toggle("hidden", !isAdmin);
         $("btnDeleteDraftPeriod").classList.toggle("hidden", !isAdmin);
-        applyRoleVisibility();
+        if (state.initialDataLoaded) applyRoleVisibility();
 
         const code = company.davet_kodu || "-";
         $("txtCompanyCode").textContent = code;
