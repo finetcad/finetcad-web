@@ -47,8 +47,14 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; }
     .brand img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.94rem; color: var(--muted); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.94rem; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
+    .portal-btn {
+      background: var(--blue); color: #fff !important; border: 1px solid transparent;
+      padding: 7px 14px; border-radius: 8px; font-weight: 600; font-size: 0.86rem;
+      transition: 0.16s ease; white-space: nowrap;
+    }
+    .portal-btn:hover { background: var(--blue-hover); transform: translateY(-1px); }
     .lang-btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
@@ -212,6 +218,7 @@
         <a href="#kurulum" class="hide-sm" data-tr="Kurulum" data-en="Installation">Kurulum</a>
         <a href="#paketler" class="hide-sm" data-tr="Paketler" data-en="Plans">Paketler</a>
         <a href="#iletisim" class="hide-sm" data-tr="İletişim" data-en="Contact">İletişim</a>
+        <a href="panel.html" class="portal-btn" data-tr="Yönetim &amp; Onay Paneli" data-en="Web Portal">Yönetim &amp; Onay Paneli</a>
         <button id="langToggle" class="lang-btn" type="button">EN</button>
       </nav>
     </div>
@@ -247,6 +254,13 @@
             <span class="btn-col">
               <span id="zipBtnTitle" data-tr="Taşınabilir Paket İndir (ZIP)" data-en="Download Portable Package (ZIP)">Taşınabilir Paket İndir (ZIP)</span>
               <span class="btn-sub" id="zipBtnSub" data-tr="Kurumsal ve kısıtlı bilgisayarlar için" data-en="For corporate &amp; restricted PCs">Kurumsal ve kısıtlı bilgisayarlar için</span>
+            </span>
+          </a>
+
+          <a href="panel.html" class="btn btn-secondary">
+            <span class="btn-col">
+              <span data-tr="Web Yönetim &amp; Onay Paneli" data-en="Web Management &amp; Approval Portal">Web Yönetim &amp; Onay Paneli</span>
+              <span class="btn-sub" data-tr="Ekip, proje ve 1-2-3 hakediş onayı (Civil 3D gerekmez)" data-en="Team, project &amp; 1-2-3 approvals (no Civil 3D needed)">Ekip, proje ve 1-2-3 hakediş onayı (Civil 3D gerekmez)</span>
             </span>
           </a>
         </div>
@@ -333,11 +347,11 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag soon" data-tr="Yakında" data-en="Coming Soon">Yakında</span><span class="cmd">NETCAD &amp; ALTYAPI</span></div>
-            <h3 data-tr="NetCAD ve Altyapı Modülleri" data-en="NetCAD &amp; Infrastructure Modules">NetCAD ve Altyapı Modülleri</h3>
-            <p data-tr="NCZ dönüşüm yardımcıları ve altyapı hatlarına özel hesap/çizim araçları geliştirme aşamasında."
-               data-en="Dedicated NetCAD conversion helpers and utility infrastructure modules are in active development.">
-              NCZ dönüşüm yardımcıları ve altyapı hatlarına özel hesap/çizim araçları geliştirme aşamasında.
+            <div class="card-top"><span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span><span class="cmd">FNT_ALTYAPI_*</span></div>
+            <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
+            <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve 1-2-3 sıralı web onay sistemi."
+               data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and 1-2-3 web approvals.">
+              Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve 1-2-3 sıralı web onay sistemi.
             </p>
           </article>
         </div>
@@ -496,12 +510,6 @@
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
               <span>LinkedIn</span>
             </a>
-
-            <!-- Udemy profili/kursu yayına girdiğinde aşağıdaki yorumu kaldırıp URL'yi yazman yeterli:
-            <a href="https://www.udemy.com/user/finet-cad/" target="_blank" rel="noopener" class="social-btn" aria-label="Udemy">
-              <span>Udemy</span>
-            </a>
-            -->
           </div>
         </div>
       </div>
