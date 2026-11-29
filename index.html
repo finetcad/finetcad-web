@@ -116,35 +116,40 @@
     }
     .card:hover { border-color: #4A5B72; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .tool-head {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 4px;
+    }
+    .tool-meta {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0;
+    }
     .tag {
-      font-size: 0.76rem; font-weight: 600; letter-spacing: 0.01em;
-      padding: 3px 10px; border-radius: 6px; background: rgba(14, 165, 233, 0.15); color: #7DD3FC;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em;
+      padding: 2px 9px; border-radius: 6px; background: rgba(14, 165, 233, 0.15); color: #7DD3FC;
     }
     .tag.green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
     .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
     .tool-icon {
-      width: 46px; height: 46px; border-radius: 10px; padding: 5px;
+      width: 68px; height: 68px; border-radius: 13px; padding: 4px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(20, 25, 32, 0.85); border: 1px solid var(--border);
-      flex-shrink: 0; transition: border-color 0.16s ease, transform 0.16s ease;
+      background: linear-gradient(145deg, rgba(16, 22, 30, 0.95), rgba(26, 35, 48, 0.92));
+      border: 1px solid rgba(71, 85, 105, 0.75);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0; transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .tool-icon.green {
-      border-color: rgba(34, 197, 94, 0.4);
-    }
-    .tool-icon.amber {
-      border-color: rgba(245, 158, 11, 0.4);
-    }
+    .tool-icon.green { border-color: rgba(34, 197, 94, 0.45); }
+    .tool-icon.amber { border-color: rgba(245, 158, 11, 0.45); }
     .card:hover .tool-icon {
       border-color: var(--blue);
-      transform: scale(1.04);
+      transform: scale(1.05);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.22);
     }
-    .card:hover .tool-icon.green { border-color: var(--green); }
-    .card:hover .tool-icon.amber { border-color: var(--amber); }
+    .card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 8px 20px rgba(34, 197, 94, 0.22); }
+    .card:hover .tool-icon.amber { border-color: var(--amber); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22); }
     .tool-icon img {
-      width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 5px;
+      width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 8px;
     }
-    .card h3 { font-size: 1.07rem; }
-    .card p { font-size: 0.92rem; color: var(--muted); }
+    .card h3 { font-size: 1.07rem; line-height: 1.28; }
+    .card p { font-size: 0.91rem; color: var(--muted); }
 
     /* Install Steps */
     .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
@@ -299,13 +304,15 @@
 
         <div class="grid">
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+            <div class="tool-head">
               <span class="tool-icon">
                 <img src="icons/PointEditor_64x64.png" alt="Nokta Editörü" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
+                <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+              </div>
             </div>
-            <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
             <p data-tr="COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı."
                data-en="Bulk edit, filter, re-code, and manage Civil 3D COGO points through an interactive grid.">
               COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı.
@@ -313,13 +320,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+            <div class="tool-head">
               <span class="tool-icon">
                 <img src="icons/Polyline3DPoints_64x64.png" alt="3D Polyline Nokta Üretici" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
+                <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+              </div>
             </div>
-            <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
             <p data-tr="3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma."
                data-en="Extract accurate elevated COGO points directly from 3D Polyline vertices.">
               3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma.
@@ -327,13 +336,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+            <div class="tool-head">
               <span class="tool-icon">
                 <img src="icons/SampleMore_64x64.png" alt="Kesit ve Yüzey Yöneticisi" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
+                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              </div>
             </div>
-            <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
             <p data-tr="Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni."
                data-en="Manage sample line groups, batch-add surfaces, update styles, and filter by station range.">
               Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni.
@@ -341,13 +352,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+            <div class="tool-head">
               <span class="tool-icon">
                 <img src="icons/SectionToSurface_64x64.png" alt="Kesitten Yüzey Oluşturma" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
+                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              </div>
             </div>
-            <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
             <p data-tr="Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme."
                data-en="Generate 3D breaklines and TIN surfaces directly from cross-section geometry.">
               Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme.
@@ -355,13 +368,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+            <div class="tool-head">
               <span class="tool-icon">
                 <img src="icons/SectionPlanTwoWay_64x64.png" alt="Kesit Plan İki Yönlü İzdüşüm" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
+                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              </div>
             </div>
-            <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
             <p data-tr="Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme."
                data-en="Bidirectional live projection between plan view and cross-section views.">
               Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme.
@@ -369,13 +384,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+            <div class="tool-head">
               <span class="tool-icon amber">
                 <img src="icons/SurfaceExport_64x64.png" alt="Toplu Yüzey LandXML Aktarımı" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
+                <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+              </div>
             </div>
-            <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
             <p data-tr="Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma."
                data-en="Batch export selected TIN surfaces cleanly into individual LandXML files.">
               Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma.
@@ -383,13 +400,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+            <div class="tool-head">
               <span class="tool-icon green">
                 <img src="icons/ExportKMLKMZ_64x64.png" alt="Google Earth KML KMZ Aktarımı" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
+                <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+              </div>
             </div>
-            <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
             <p data-tr="Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme."
                data-en="Export alignments, geometry, hatches, and COGO points into lightweight KML/KMZ files.">
               Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme.
@@ -397,13 +416,15 @@
           </article>
 
           <article class="card">
-            <div class="card-top">
-              <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
+            <div class="tool-head">
               <span class="tool-icon green">
                 <img src="icons/FiNeT_CAD_Altyapi_64x64.png" alt="Altyapı 3B ve Bulut Hakediş" loading="lazy" />
               </span>
+              <div class="tool-meta">
+                <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
+                <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
+              </div>
             </div>
-            <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
             <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi."
                data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and web approval workflows.">
               Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi.
