@@ -117,6 +117,33 @@
     .tree-period-btn.selected { border-color: var(--blue); background: rgba(14, 165, 233, 0.18); }
     .tree-empty-note { font-size: 0.76rem; color: var(--muted); padding: 4px 8px; font-style: italic; }
 
+    /* Sub-Tabs inside Projeler & Hakediş Dönemleri */
+    .sub-tabs {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 14px; padding: 6px; border-radius: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .sub-tab-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 7px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-weight: 600; font-size: 0.85rem;
+      cursor: pointer; transition: 0.14s ease;
+    }
+    .sub-tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .sub-tab-btn.active {
+      background: rgba(14, 165, 233, 0.18); border-color: var(--blue); color: #fff;
+    }
+
+    /* Draft Lock Banner (for İzleyici & Onaylayıcı on TASLAK periods) */
+    .draft-lock-box {
+      padding: 22px 18px; border-radius: 10px; text-align: center;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.55);
+      color: #FDE68A; margin-top: 6px;
+    }
+    .draft-lock-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 6px; color: #FCD34D; }
+    .draft-lock-desc { font-size: 0.84rem; color: #CBD5E1; max-width: 560px; margin: 0 auto; line-height: 1.55; }
+
     /* License & Plan Cards (Tab 5) */
     .lic-beta-banner {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
@@ -667,7 +694,7 @@
     <!-- Üst Sekme Çubuğu -->
     <div class="tabs">
       <button id="tabBtnOnaylar" type="button" class="tab-btn active" data-tab="onaylar">
-        ✓ Onay &amp; İzleme <span id="badgePending" class="badge-cnt hidden">0</span>
+        ✓ Onay Bekleyenlerim <span id="badgePending" class="badge-cnt hidden">0</span>
       </button>
       <button id="tabBtnProjeler" type="button" class="tab-btn" data-tab="projeler">
         📁 Projeler &amp; Hakediş Dönemleri
@@ -685,45 +712,54 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- SEKME 1: ONAY BEKLEYENLERİM (KİŞİSEL ALANDAN TAMAMEN İZOLE)          -->
+    <!-- SEKME 1: ONAY BEKLEYENLERİM (SADECE AKTİF ONAYDA OLAN DÖNEMLER)      -->
     <!-- =================================================================== -->
     <section id="pane-onaylar">
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Onaylayıcı &amp; İzleyici Olduğum Projeler</div>
-            <div class="card-sub">Onaylayıcı veya izleyici olarak atandığınız tüm firma ve projeler soldaki ağaç yapısında listelenir; dönem seçerek icmal inceleyip sıranız geldiğinde onay verebilirsiniz.</div>
+            <div class="card-title">Onayınızı Bekleyen Aktif Hakedişler</div>
+            <div class="card-sub">Yöneticinin onay zincirine gönderdiği aktif hakediş dönemleri burada listelenir. Onayladığınız eski kilitli hakedişleri <strong>Projeler &amp; Hakediş Dönemleri</strong> sekmesinden her zaman inceleyebilirsiniz.</div>
           </div>
-          <button id="btnReloadApprovals" type="button" class="btn btn-ghost btn-sm">↻ Listeyi Yenile</button>
+          <div class="row">
+            <button id="btnGoArchiveFromPending" type="button" class="btn btn-ghost btn-sm">📁 Tüm Projelerim &amp; Eski Hakedişler →</button>
+            <button id="btnReloadApprovals" type="button" class="btn btn-ghost btn-sm">↻ Yenile</button>
+          </div>
         </div>
 
-        <div class="split">
+        <div id="pendingEmptyBanner" class="empty-box hidden" style="flex-direction:column;gap:10px;padding:28px 18px;">
+          <div>Şu anda onay sırası bekleyen aktif bir hakediş bulunmuyor.</div>
+          <div style="font-size:0.8rem;color:var(--muted);">Atandığınız projelerin kilitli/onaylı eski hakedişlerini ve yeni açılan dönemlerini <strong>Projeler &amp; Hakediş Dönemleri</strong> sekmesinde inceleyebilirsiniz.</div>
+          <button id="btnGoArchiveEmpty" type="button" class="btn btn-blue btn-sm">📁 Projeler &amp; Hakediş Dönemlerine Git →</button>
+        </div>
+
+        <div id="pendingSplitWrap" class="split">
           <div class="split-col">
-            <label class="lbl">Firma → Proje → Hakediş Dönemleri</label>
-            <div id="approvalTreeBox" class="tree-box"></div>
+            <label class="lbl">Onay Bekleyen Aktif Dönemler</label>
+            <div id="pendingQueueList" class="list-box"></div>
           </div>
 
           <div class="split-col">
-            <label class="lbl">Hakediş İnceleme &amp; Onay Detayı</label>
-            <div id="approvalDetailEmpty" class="empty-box">
-              İncelemek için soldaki ağaçtan bir proje veya hakediş dönemi seçin.
+            <label class="lbl">Hakediş İnceleme &amp; Onay Kararı</label>
+            <div id="pendingDetailEmpty" class="empty-box">
+              İncelemek için soldan bir hakediş dönemi seçin.
             </div>
 
-            <div id="approvalDetailPane" class="hidden">
+            <div id="pendingDetailPane" class="hidden">
               <div class="card-head" style="margin-bottom:8px;">
                 <div>
-                  <div id="apTitle" class="card-title"></div>
-                  <div id="apMeta" class="card-sub"></div>
+                  <div id="pqTitle" class="card-title"></div>
+                  <div id="pqMeta" class="card-sub"></div>
                 </div>
                 <div class="row">
-                  <button id="btnApEditMyTitle" type="button" class="btn btn-amber btn-sm hidden" title="Bu projedeki onaylayıcı unvan, telefon ve tercihlerinizi düzenleyin">✎ Bilgilerimi Düzenle</button>
-                  <button id="btnApExcel" type="button" class="btn btn-green btn-sm">📊 İnceleme Excel'i İndir</button>
+                  <button id="btnPqEditMyTitle" type="button" class="btn btn-amber btn-sm" title="Bu projedeki onaylayıcı unvan, telefon ve tercihlerinizi düzenleyin">✎ Bilgilerimi Düzenle</button>
+                  <button id="btnPqExcel" type="button" class="btn btn-green btn-sm">📊 İnceleme Excel'i İndir</button>
                 </div>
               </div>
 
-              <div id="apChainBar" class="chain-bar"></div>
+              <div id="pqChainBar" class="chain-bar"></div>
 
-              <div id="apTableWrap" class="table-wrap" style="margin-bottom:14px;">
+              <div class="table-wrap" style="margin-bottom:14px;">
                 <table>
                   <thead>
                     <tr>
@@ -735,18 +771,18 @@
                       <th class="num">KÜMÜLATİF</th>
                     </tr>
                   </thead>
-                  <tbody id="apIcmalBody"></tbody>
+                  <tbody id="pqIcmalBody"></tbody>
                 </table>
               </div>
 
-              <div id="apActionBox" class="card hidden" style="background:var(--bg-soft);margin-bottom:0;">
+              <div id="pqActionBox" class="card" style="background:var(--bg-soft);margin-bottom:0;">
                 <div class="field">
-                  <label class="lbl" for="txtApNote">Onay / Revizyon Notu (Revizyon isterken zorunludur)</label>
-                  <textarea id="txtApNote" rows="2" placeholder="Onay notunuz veya revizyon gerekçeniz..."></textarea>
+                  <label class="lbl" for="txtPqNote">Onay / Revizyon Notu (Revizyon isterken zorunludur)</label>
+                  <textarea id="txtPqNote" rows="2" placeholder="Onay notunuz veya revizyon gerekçeniz..."></textarea>
                 </div>
                 <div class="row">
-                  <button id="btnApApprove" type="button" class="btn btn-green">✓ Onayla (Tik At)</button>
-                  <button id="btnApRevise" type="button" class="btn btn-red">↩ Revizyon İste (Taslağa Döndür)</button>
+                  <button id="btnPqApprove" type="button" class="btn btn-green">✓ Onayla (Tik At)</button>
+                  <button id="btnPqRevise" type="button" class="btn btn-red">↩ Revizyon İste (Taslağa Döndür)</button>
                 </div>
               </div>
             </div>
@@ -756,27 +792,22 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SEKME 2: PROJELER, DÖNEMLER & KÜMÜLATİF İCMAL                        -->
+    <!-- SEKME 2: PROJELER & HAKEDİŞ DÖNEMLERİ (ALT SEKMELİ ENTEGRE YAPI)     -->
+    <!--   - Alt Sekme A: Kendi Firma Projelerim (Yönetici / Mühendis)        -->
+    <!--   - Alt Sekme B: Onaylayıcı & İzleyici Olduğum Projeler (Ağaç/Arşiv) -->
     <!-- =================================================================== -->
     <section id="pane-projeler" class="hidden">
-      <!-- Firma üyeliği olmayan kullanıcılar (Bireysel / Dış Onaylayıcı) için temiz karşılama -->
-      <div id="noCompanyCard" class="card hidden">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Henüz Kurumsal Çalışma Alanınız Yok</div>
-            <div class="card-sub">Kendi şantiye/firma projelerinizi yönetmek için yeni firma oluşturabilir veya yöneticinizden aldığınız davet koduyla mevcut bir ekibe katılabilirsiniz.</div>
-          </div>
-        </div>
-        <div class="row">
-          <button id="btnCreateCompanyEmpty" type="button" class="btn btn-blue">+ Yeni Firma Oluştur</button>
-          <button id="btnJoinCompanyEmpty" type="button" class="btn btn-ghost">Davet Kodu ile Firmaya Katıl</button>
-          <a id="btnUpgradeCorpEmpty" href="index.html#paketler" class="btn btn-amber hidden">Kurumsal Pakete Geç →</a>
-        </div>
-        <div id="corpGateNote" class="card-sub hidden" style="margin-top:10px;color:#FCD34D;">
-          Bireysel hesaplarda yeni firma oluşturulamaz. Kendi firmanızı açıp hakediş süreci yönetmek için Kurumsal Paket gereklidir; mevcut bir firmanın ekibine katılmak için Davet Kodu kullanabilirsiniz.
-        </div>
+      <!-- Hem kendi firması hem de dış onaylayıcı/izleyici projeleri varsa alt sekme barı açılır -->
+      <div id="projSubTabs" class="sub-tabs hidden">
+        <button id="subTabOwnBtn" type="button" class="sub-tab-btn active" data-subtab="own">
+          🏢 Kendi Firma Projelerim
+        </button>
+        <button id="subTabAccessBtn" type="button" class="sub-tab-btn" data-subtab="access">
+          📂 Onaylayıcı &amp; İzleyici Olduğum Projeler <span id="badgeAccessSub" class="badge-cnt hidden">0</span>
+        </button>
       </div>
 
+      <!-- ALT SEKME A: KENDİ FİRMA PROJELERİM (YÖNETİCİ / MÜHENDİS) -->
       <div id="ownWorkspaceBody">
         <div class="card">
           <div class="ctx-bar">
@@ -824,53 +855,153 @@
             </div>
           </div>
 
-        <div>
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <div id="ownPeriodHeading" class="card-title">Kümülatif Hakediş İcmali</div>
-                <div id="ownPeriodSub" class="card-sub">Seçili dönemin önceki + bu dönem + kümülatif özeti</div>
+          <div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div id="ownPeriodHeading" class="card-title">Kümülatif Hakediş İcmali</div>
+                  <div id="ownPeriodSub" class="card-sub">Seçili dönemin önceki + bu dönem + kümülatif özeti</div>
+                </div>
+              </div>
+              <div id="ownChainBar" class="chain-bar"></div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>POZ NO</th>
+                      <th>İŞ KALEMİ</th>
+                      <th>BRM</th>
+                      <th class="num">ÖNCEKİ</th>
+                      <th class="num">BU DÖNEM</th>
+                      <th class="num">KÜMÜLATİF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownIcmalBody"></tbody>
+                </table>
               </div>
             </div>
-            <div id="ownChainBar" class="chain-bar"></div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>POZ NO</th>
-                    <th>İŞ KALEMİ</th>
-                    <th>BRM</th>
-                    <th class="num">ÖNCEKİ</th>
-                    <th class="num">BU DÖNEM</th>
-                    <th class="num">KÜMÜLATİF</th>
-                  </tr>
-                </thead>
-                <tbody id="ownIcmalBody"></tbody>
-              </table>
-            </div>
-          </div>
 
-          <div class="card">
-            <div class="card-head">
-              <div class="card-title">Bu Döneme Kayıtlı Ataşman Paketleri</div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>DİSİPLİN</th>
-                    <th>PAKET ADI</th>
-                    <th>BÖLGE</th>
-                    <th>FORM NO</th>
-                    <th>TARİH</th>
-                  </tr>
-                </thead>
-                <tbody id="ownPackagesBody"></tbody>
-              </table>
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title">Bu Döneme Kayıtlı Ataşman Paketleri</div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>DİSİPLİN</th>
+                      <th>PAKET ADI</th>
+                      <th>BÖLGE</th>
+                      <th>FORM NO</th>
+                      <th>TARİH</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownPackagesBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- ALT SEKME B: ONAYLAYICI & İZLEYİCİ OLDUĞUM PROJELER (ESKİ KİLİTLİLER + ARŞİV + AĞAÇ) -->
+      <div id="accessWorkspaceBody" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Onaylayıcı &amp; İzleyici Olduğum Projeler ve Hakediş Arşivi</div>
+              <div class="card-sub">Atandığınız tüm projelerin kilitli, onaylı ve onaya gönderilmiş hakedişlerini yetkiniz devam ettiği sürece buradan inceleyebilirsiniz. Taslak dönemlerin içeriği yönetici gönderene kadar gizlidir.</div>
+            </div>
+            <button id="btnReloadAccessTree" type="button" class="btn btn-ghost btn-sm">↻ Listeyi Yenile</button>
+          </div>
+
+          <div class="split">
+            <div class="split-col">
+              <label class="lbl">Firma → Proje → Hakediş Dönemleri</label>
+              <div id="approvalTreeBox" class="tree-box"></div>
+            </div>
+
+            <div class="split-col">
+              <label class="lbl">Hakediş İnceleme &amp; Arşiv Detayı</label>
+              <div id="approvalDetailEmpty" class="empty-box">
+                İncelemek için soldaki ağaçtan bir proje veya hakediş dönemi seçin.
+              </div>
+
+              <div id="approvalDetailPane" class="hidden">
+                <div class="card-head" style="margin-bottom:8px;">
+                  <div>
+                    <div id="apTitle" class="card-title"></div>
+                    <div id="apMeta" class="card-sub"></div>
+                  </div>
+                  <div class="row">
+                    <button id="btnApEditMyTitle" type="button" class="btn btn-amber btn-sm hidden" title="Bu projedeki onaylayıcı unvan, telefon ve tercihlerinizi düzenleyin">✎ Bilgilerimi Düzenle</button>
+                    <button id="btnApExcel" type="button" class="btn btn-green btn-sm">📊 İnceleme Excel'i İndir</button>
+                  </div>
+                </div>
+
+                <div id="apChainBar" class="chain-bar"></div>
+
+                <!-- Taslak dönem seçildiğinde içerik gizleme kalkanı -->
+                <div id="apDraftLockBox" class="draft-lock-box hidden">
+                  <div class="draft-lock-title">🔒 Taslak Dönem İçeriği Henüz Paylaşılmadı</div>
+                  <div id="apDraftLockDesc" class="draft-lock-desc">
+                    Bu hakediş dönemi oluşturulmuştur; ancak yönetici dönemi onaya gönderene veya kilitleyene kadar metraj, kümülatif icmal ve ataşman içeriği gizlidir.
+                  </div>
+                </div>
+
+                <!-- Kilitli / Onaylı / Onayda dönem içeriği -->
+                <div id="apUnlockedContent">
+                  <div id="apTableWrap" class="table-wrap" style="margin-bottom:14px;">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>POZ NO</th>
+                          <th>İŞ KALEMİ</th>
+                          <th>BRM</th>
+                          <th class="num">ÖNCEKİ</th>
+                          <th class="num">BU DÖNEM</th>
+                          <th class="num">KÜMÜLATİF</th>
+                        </tr>
+                      </thead>
+                      <tbody id="apIcmalBody"></tbody>
+                    </table>
+                  </div>
+
+                  <div id="apPackagesCard" class="card" style="background:var(--bg-soft);margin-bottom:14px;">
+                    <div class="card-head" style="margin-bottom:8px;">
+                      <div class="card-title" style="font-size:0.9rem;">Bu Döneme Kayıtlı Ataşman Paketleri</div>
+                    </div>
+                    <div class="table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>DİSİPLİN</th>
+                            <th>PAKET ADI</th>
+                            <th>BÖLGE</th>
+                            <th>FORM NO</th>
+                            <th>TARİH</th>
+                          </tr>
+                        </thead>
+                        <tbody id="apPackagesBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div id="apActionBox" class="card hidden" style="background:var(--bg-soft);margin-bottom:0;">
+                    <div class="field">
+                      <label class="lbl" for="txtApNote">Onay / Revizyon Notu (Revizyon isterken zorunludur)</label>
+                      <textarea id="txtApNote" rows="2" placeholder="Onay notunuz veya revizyon gerekçeniz..."></textarea>
+                    </div>
+                    <div class="row">
+                      <button id="btnApApprove" type="button" class="btn btn-green">✓ Onayla (Tik At)</button>
+                      <button id="btnApRevise" type="button" class="btn btn-red">↩ Revizyon İste (Taslağa Döndür)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1126,6 +1257,24 @@
           </div>
         </div>
       </div>
+
+      <!-- Kurumsal Çalışma Alanı (Firması olmayan kullanıcılar için Profilim altında derli toplu) -->
+      <div id="noCompanyCard" class="card hidden" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Kurumsal Çalışma Alanı / Ekibe Katılım</div>
+            <div class="card-sub">Bir firmanın davet koduna sahipseniz ekibe katılabilir veya Kurumsal Paketinizle kendi firma çalışma alanınızı oluşturabilirsiniz.</div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnCreateCompanyEmpty" type="button" class="btn btn-blue">+ Yeni Firma Oluştur</button>
+          <button id="btnJoinCompanyEmpty" type="button" class="btn btn-ghost">Davet Kodu ile Firmaya Katıl</button>
+          <a id="btnUpgradeCorpEmpty" href="index.html#paketler" class="btn btn-amber hidden">Kurumsal Pakete Geç →</a>
+        </div>
+        <div id="corpGateNote" class="card-sub hidden" style="margin-top:10px;color:#FCD34D;">
+          Bireysel hesaplarda yeni firma oluşturulamaz. Kendi firmanızı açıp hakediş süreci yönetmek için Kurumsal Paket gereklidir; mevcut bir firmanın ekibine katılmak için Davet Kodu kullanabilirsiniz.
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1310,9 +1459,12 @@
         licenses: [],
         kurumsalPaketZorunlu: false,
         collapsedTreeKeys: new Set(),
+        projSubTab: "own",
         selectedAccessNode: null,
         selectedTask: null,
         selectedTaskReport: null,
+        selectedPendingItem: null,
+        selectedPendingReport: null,
         initialTabResolved: false,
         initialDataLoaded: false
       };
@@ -2081,6 +2233,14 @@
         });
       }
 
+      function switchProjSubTab(subName) {
+        state.projSubTab = subName;
+        $("subTabOwnBtn").classList.toggle("active", subName === "own");
+        $("subTabAccessBtn").classList.toggle("active", subName === "access");
+        $("ownWorkspaceBody").classList.toggle("hidden", subName !== "own");
+        $("accessWorkspaceBody").classList.toggle("hidden", subName !== "access");
+      }
+
       function setAuthMode(mode) {
         state.authMode = mode;
         const isSignup = mode === "signup";
@@ -2117,6 +2277,24 @@
         return state.accessProjects.some(p => p.erisim_tipi === "onaylayici") || state.approvalTasks.length > 0;
       }
 
+      function hasViewerRole() {
+        return state.accessProjects.some(p => p.erisim_tipi === "izleyici");
+      }
+
+      function getPendingOnayItems() {
+        const items = [];
+        for (const p of state.accessProjects) {
+          if (p.erisim_tipi !== "onaylayici") continue;
+          for (const d of (p.donemler || [])) {
+            if (d.donem_durum === "onayda") {
+              items.push({ proj: p, period: d });
+            }
+          }
+        }
+        items.sort((a, b) => (b.period.sira_bende_mi ? 1 : 0) - (a.period.sira_bende_mi ? 1 : 0) || b.period.hakedis_no - a.period.hakedis_no);
+        return items;
+      }
+
       function updateHeaderUI() {
         const loggedIn = !!state.session;
         const ready = loggedIn && state.initialDataLoaded;
@@ -2135,18 +2313,25 @@
             pill.textContent = "";
             return;
           }
-          const hasCompany = state.companies.length > 0;
+          const hasManagedCompany = state.companies.length > 0;
           const isApprover = hasApproverRole();
+          const isViewer = hasViewerRole();
 
-          if (hasCompany) {
-            const r = (state.activeRole || "izleyici").toLowerCase();
-            pill.className = "role-pill role-" + (r === "yonetici" || r === "muhendis" ? r : "izleyici");
-            pill.textContent = r === "yonetici" ? "Yönetici" : (r === "muhendis" ? "Mühendis" : "İzleyici");
+          if (hasManagedCompany) {
+            const r = (state.activeRole || "muhendis").toLowerCase();
+            pill.className = "role-pill role-" + (r === "yonetici" ? "yonetici" : "muhendis");
+            pill.textContent = r === "yonetici" ? "Yönetici" : "Mühendis";
+          } else if (isApprover && isViewer) {
+            pill.className = "role-pill role-onaylayici";
+            pill.textContent = "Onaylayıcı / İzleyici";
           } else if (isApprover) {
             pill.className = "role-pill role-onaylayici";
             pill.textContent = "Onaylayıcı";
+          } else if (isViewer) {
+            pill.className = "role-pill role-izleyici";
+            pill.textContent = "İzleyici";
           } else {
-            // Bireysel hesap / standart kullanıcı -> rol rozeti gösterilmez
+            // Bireysel hesap -> rol rozeti gösterilmez
             pill.className = "role-pill hidden";
             pill.textContent = "";
           }
@@ -2154,42 +2339,54 @@
       }
 
       function applyRoleVisibility() {
-        const hasCompany = state.companies.length > 0;
-        const role = hasCompany ? (state.activeRole || "izleyici").toLowerCase() : "";
+        const hasManagedCompany = state.companies.length > 0;
+        const role = hasManagedCompany ? (state.activeRole || "muhendis").toLowerCase() : "";
         const isAdmin = role === "yonetici";
         const isEngineer = role === "muhendis";
-        const isViewer = role === "izleyici";
-        const hasAccessTree = state.accessProjects.length > 0 || state.approvalTasks.length > 0;
+        const isApprover = hasApproverRole();
+        const hasAccessTree = state.accessProjects.length > 0;
 
-        // 1) Sekme görünürlükleri
-        // Sekme 1 (Onay & İzleme): Onaylayıcı/İzleyici projesi varsa göster (bireysel/saf yönetici kalabalık yapmasın)
-        const showTabOnay = hasAccessTree || isViewer;
-        $("tabBtnOnaylar").classList.toggle("hidden", !showTabOnay);
+        // 1) Üst sekme görünürlükleri
+        // Sekme 1 (Onay Bekleyenlerim): Yalnızca onaylayıcı yetkisi olan kullanıcılarda gösterilir
+        $("tabBtnOnaylar").classList.toggle("hidden", !isApprover);
 
-        // Sekme 2 (Projeler): Kurumsal üyeler + kendi firmasını açmak isteyenler için (sadece izleyici/onaylayıcıysa da firma kurabilsin diye görünür, ama içi rolüne göre temiz!)
-        $("tabBtnProjeler").classList.toggle("hidden", false);
+        // Sekme 2 (Projeler & Hakediş Dönemleri): Kendi firması (Yönetici/Mühendis) VEYA Onaylayıcı/İzleyici projesi varsa HER ZAMAN görünür!
+        const showTabProjeler = hasManagedCompany || hasAccessTree;
+        $("tabBtnProjeler").classList.toggle("hidden", !showTabProjeler);
 
-        // Sekme 3 (Ekip & Yetkiler): SADECE firma içindeki Yönetici veya Mühendis görebilir (İzleyici, dış Onaylayıcı ve Bireysel kullanıcıda GİZLİ)
-        const showTabEkip = hasCompany && (isAdmin || isEngineer);
+        // Sekme 3 (Ekip & Yetkiler): SADECE kendi firmasında Yönetici veya Mühendis olanlara görünür
+        const showTabEkip = hasManagedCompany && (isAdmin || isEngineer);
         $("tabBtnEkip").classList.toggle("hidden", !showTabEkip);
 
-        // Sekme 4 (Onay Zinciri & Süreç): Firma varsa veya dış onaylayıcı projesi varsa göster
-        const showTabZincir = hasCompany || hasAccessTree;
+        // Sekme 4 (Onay Zinciri & Süreç): Kendi firması veya erişim projesi olanlara görünür
+        const showTabZincir = hasManagedCompany || hasAccessTree;
         $("tabBtnZincir").classList.toggle("hidden", !showTabZincir);
 
         // Sekme 5 (Profilim & Lisanslarım): Her zaman görünür
         $("tabBtnProfil").classList.toggle("hidden", false);
 
-        // 2) Sekme 2 içi görünürlükler (Firma yoksa tamamen temiz karşılama kartı)
-        $("noCompanyCard").classList.toggle("hidden", hasCompany);
-        $("ownWorkspaceBody").classList.toggle("hidden", !hasCompany);
+        // 2) Sekme 2 içi Alt Sekme kontrolü (Kendi Firma Projelerim vs Onaylayıcı & İzleyici Olduğum Projeler)
+        const bothSubTabs = hasManagedCompany && hasAccessTree;
+        $("projSubTabs").classList.toggle("hidden", !bothSubTabs);
+        $("subTabOwnBtn").classList.toggle("hidden", !hasManagedCompany);
+        $("subTabAccessBtn").classList.toggle("hidden", !hasAccessTree);
 
+        if (hasManagedCompany && !hasAccessTree) {
+          switchProjSubTab("own");
+        } else if (!hasManagedCompany && hasAccessTree) {
+          switchProjSubTab("access");
+        } else if (bothSubTabs) {
+          switchProjSubTab(state.projSubTab === "access" ? "access" : "own");
+        }
+
+        // Profilim altındaki Kurumsal Çalışma Alanı kartı: yönettiği firması yoksa göster
+        $("noCompanyCard").classList.toggle("hidden", hasManagedCompany);
         const canCreate = canCreateCompany();
         $("btnCreateCompanyEmpty").classList.toggle("hidden", !canCreate);
         $("btnUpgradeCorpEmpty").classList.toggle("hidden", canCreate);
         $("corpGateNote").classList.toggle("hidden", canCreate);
 
-        if (hasCompany) {
+        if (hasManagedCompany) {
           $("btnRenameCompany").classList.toggle("hidden", !isAdmin);
           $("companyQuotaStrip").classList.toggle("hidden", !isAdmin && !isEngineer);
           $("companyCodeWrap").classList.toggle("hidden", !isAdmin);
@@ -2207,14 +2404,14 @@
         $("chainManageCard").classList.toggle("hidden", !isAdmin);
         $("chainProgressProjWrap").classList.toggle("hidden", isAdmin);
 
-        // Aktif sekme gizlendiyse uygun varsayılan sekmeye geç
+        // 5) İlk açılışta en mantıklı sekmeye yönlendir
         const activeBtn = document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`);
         if (!state.initialTabResolved || !activeBtn || activeBtn.classList.contains("hidden")) {
           state.initialTabResolved = true;
-          const myTurn = state.approvalTasks.some(t => t.sira_bende_mi && t.donem_durum === "onayda");
-          if (myTurn || (!hasCompany && showTabOnay)) {
+          const myTurn = getPendingOnayItems().some(x => x.period.sira_bende_mi);
+          if (myTurn && isApprover) {
             switchTab("onaylar");
-          } else if (hasCompany) {
+          } else if (showTabProjeler) {
             switchTab("projeler");
           } else {
             switchTab("profil");
@@ -2230,8 +2427,11 @@
         state.approvalTasks = [];
         state.accessProjects = [];
         state.licenses = [];
+        state.projSubTab = "own";
         state.selectedAccessNode = null;
         state.selectedTask = null;
+        state.selectedPendingItem = null;
+        state.selectedPendingReport = null;
         state.initialTabResolved = false;
         state.initialDataLoaded = false;
         state.allProjectApprovalsByPeriod.clear();
@@ -2356,7 +2556,6 @@
           if (Array.isArray(treeRes)) {
             state.accessProjects = treeRes;
           } else {
-            // RPC hata verdiyse veya henüz kurulmadıysa yedek yoldan onaylayıcı projelerini çek
             const map = new Map();
             for (const t of state.approvalTasks) {
               if (!map.has(t.proje_id)) {
@@ -2408,12 +2607,12 @@
             } catch {}
 
             state.accessProjects = Array.from(map.values());
-            if (treeErrMsg && state.accessProjects.length === 0) {
-              console.warn("prj_benim_erisim_projelerim uyarısı:", treeErrMsg);
+            if (treeErrMsg) {
+              showAlert("globalAlert", "Dönem listesi alınamadı: " + treeErrMsg, "err");
             }
           }
 
-          // Sıra bende olan onay sayısını hesapla
+          // Sıra bende olan aktif onay sayısını üst sekme & alt sekme rozetine yaz
           let myTurnCount = 0;
           for (const p of state.accessProjects) {
             for (const d of (p.donemler || [])) {
@@ -2424,6 +2623,11 @@
           badge.textContent = String(myTurnCount);
           badge.classList.toggle("hidden", myTurnCount === 0);
 
+          const subBadge = $("badgeAccessSub");
+          subBadge.textContent = String(myTurnCount);
+          subBadge.classList.toggle("hidden", myTurnCount === 0);
+
+          renderPendingQueueTab();
           renderAccessTree();
           await autoSelectAccessTreeNode();
         } catch (err) {
@@ -2431,6 +2635,93 @@
         }
       }
 
+      // ---- SEKME 1: SADECE AKTİF ONAYDA OLAN GÖREVLER ----
+      function renderPendingQueueTab() {
+        const items = getPendingOnayItems();
+        const emptyEl = $("pendingEmptyBanner");
+        const splitEl = $("pendingSplitWrap");
+
+        if (items.length === 0) {
+          emptyEl.classList.remove("hidden");
+          splitEl.classList.add("hidden");
+          state.selectedPendingItem = null;
+          state.selectedPendingReport = null;
+          return;
+        }
+
+        emptyEl.classList.add("hidden");
+        splitEl.classList.remove("hidden");
+
+        const box = $("pendingQueueList");
+        box.innerHTML = items.map((it, idx) => {
+          const p = it.proj, d = it.period;
+          const pillCls = d.sira_bende_mi ? "st-onayda" : (d.benim_onay_durum === "onaylandi" ? "st-onaylandi" : "st-taslak");
+          const pillTxt = d.sira_bende_mi ? "SIRA SİZDE" : (d.benim_onay_durum === "onaylandi" ? "ONAYLADINIZ" : "Önceki Sıra Bekleniyor");
+          const sel = state.selectedPendingItem && state.selectedPendingItem.period.donem_id === d.donem_id ? " selected" : "";
+          return `
+            <div class="list-item${sel}" data-pq-idx="${idx}">
+              <div class="list-item-top">
+                <span>${esc(p.firma_adi)} / ${esc(p.proje_kodu)}</span>
+                <span class="st-pill ${pillCls}">${pillTxt}</span>
+              </div>
+              <div class="list-item-sub">
+                #${String(d.hakedis_no).padStart(2, "0")} ${esc(d.donem_adi)} • ${p.benim_sira_no}. Sıra (${esc(p.benim_unvan)})
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll("[data-pq-idx]").forEach(el => {
+          el.addEventListener("click", () => {
+            const target = items[Number(el.getAttribute("data-pq-idx"))];
+            if (target) selectPendingItem(target);
+          });
+        });
+
+        const keep = state.selectedPendingItem && items.find(x => x.period.donem_id === state.selectedPendingItem.period.donem_id);
+        selectPendingItem(keep || items[0]);
+      }
+
+      async function selectPendingItem(item) {
+        state.selectedPendingItem = item;
+        const p = item.proj, d = item.period;
+        const items = getPendingOnayItems();
+        document.querySelectorAll("#pendingQueueList .list-item").forEach((el, idx) => {
+          el.classList.toggle("selected", items[idx]?.period.donem_id === d.donem_id);
+        });
+
+        $("pendingDetailEmpty").classList.add("hidden");
+        $("pendingDetailPane").classList.remove("hidden");
+        $("pqTitle").textContent = `${p.firma_adi} / ${p.proje_kodu} — ${p.proje_adi}`;
+        $("pqMeta").textContent = `Dönem: #${String(d.hakedis_no).padStart(2, "0")} ${d.donem_adi}  |  Rolünüz: ${p.benim_sira_no}. Sıra (${p.benim_unvan || "-"})`;
+
+        try {
+          const det = await api("/rest/v1/rpc/prj_erisim_donem_detay", {
+            method: "POST",
+            body: { p_proje_id: p.proje_id, p_donem_id: d.donem_id }
+          });
+          const prjObj = det?.proje || null;
+          const periodsArr = det?.donemler || [];
+          const packagesArr = det?.paketler || [];
+          const approvalsArr = det?.onaylar || [];
+          const targetPeriod = periodsArr.find(x => x.id === d.donem_id) || {
+            id: d.donem_id, hakedis_no: d.hakedis_no, donem_adi: d.donem_adi, yil_ay: d.yil_ay, durum: d.donem_durum
+          };
+
+          state.selectedPendingReport = computeCumulativeReport(prjObj, periodsArr, packagesArr, targetPeriod);
+          renderIcmalTable("pqIcmalBody", state.selectedPendingReport.rows);
+          renderChainBar("pqChainBar", approvalsArr, [], targetPeriod);
+
+          const canAct = !!d.sira_bende_mi && d.donem_durum === "onayda";
+          $("pqActionBox").classList.toggle("hidden", !canAct);
+          $("btnPqApprove").disabled = !canAct;
+          $("btnPqRevise").disabled = !canAct;
+        } catch (err) {
+          showAlert("globalAlert", "Onay detayı okunamadı: " + err.message, "err");
+        }
+      }
+
+      // ---- SEKME 2 / ALT SEKME B: ONAYLAYICI & İZLEYİCİ PROJE AĞACI & ARŞİV ----
       function renderAccessTree() {
         const box = $("approvalTreeBox");
         if (state.accessProjects.length === 0) {
@@ -2440,7 +2731,6 @@
           return;
         }
 
-        // Firma bazlı grupla
         const byCo = new Map();
         for (const p of state.accessProjects) {
           const key = p.firma_id || p.firma_adi || "firma";
@@ -2465,7 +2755,10 @@
               ? '<div class="tree-empty-note">Henüz hakediş dönemi açılmadı.</div>'
               : donemler.map(d => {
                   const isPerSel = selNode && selNode.proje_id === p.proje_id && selNode.donem_id === d.donem_id ? " selected" : "";
-                  let stPill = statusBadge(d.donem_durum);
+                  const isDraft = (d.donem_durum || "taslak").toLowerCase() === "taslak";
+                  let stPill = isDraft
+                    ? '<span class="st-pill st-taslak">🔒 TASLAK</span>'
+                    : statusBadge(d.donem_durum);
                   if (d.sira_bende_mi && d.donem_durum === "onayda") {
                     stPill = '<span class="st-pill st-onayda">SIRA SİZDE</span>';
                   } else if (d.benim_onay_durum === "onaylandi" && d.donem_durum === "onayda") {
@@ -2519,15 +2812,18 @@
             const k = btn.getAttribute("data-toggle-key");
             const p = state.accessProjects.find(x => x.proje_id === pid);
             if (!p) return;
-            // Eğer zaten seçiliyse daralt/aç, değilse projeyi (veya ilk dönemini) seç
             if (state.selectedAccessNode && state.selectedAccessNode.proje_id === pid) {
               if (state.collapsedTreeKeys.has(k)) state.collapsedTreeKeys.delete(k);
               else state.collapsedTreeKeys.add(k);
               renderAccessTree();
             } else {
               state.collapsedTreeKeys.delete(k);
-              const firstD = (p.donemler || []).find(d => d.sira_bende_mi && d.donem_durum === "onayda") || (p.donemler || [])[0] || null;
-              await selectAccessPeriod(p, firstD);
+              const donemler = p.donemler || [];
+              const preferred =
+                donemler.find(d => d.sira_bende_mi && d.donem_durum === "onayda") ||
+                donemler.find(d => (d.donem_durum || "taslak").toLowerCase() !== "taslak") ||
+                donemler[0] || null;
+              await selectAccessPeriod(p, preferred);
             }
           });
         });
@@ -2546,19 +2842,21 @@
       async function autoSelectAccessTreeNode() {
         if (state.accessProjects.length === 0) return;
 
-        // Mevcut seçimi koru
+        // 1) Mevcut seçimi koru
         if (state.selectedAccessNode) {
           const p = state.accessProjects.find(x => x.proje_id === state.selectedAccessNode.proje_id);
           if (p) {
             const d = state.selectedAccessNode.donem_id
               ? (p.donemler || []).find(x => x.donem_id === state.selectedAccessNode.donem_id)
               : null;
-            await selectAccessPeriod(p, d || (p.donemler || [])[0] || null);
+            const donemler = p.donemler || [];
+            const fallbackD = donemler.find(x => (x.donem_durum || "taslak").toLowerCase() !== "taslak") || donemler[0] || null;
+            await selectAccessPeriod(p, d || fallbackD);
             return;
           }
         }
 
-        // Önce "Sıra Sizde" olan dönemi ara
+        // 2) Önce "Sıra Sizde" olan dönemi seç
         for (const p of state.accessProjects) {
           const turnD = (p.donemler || []).find(d => d.sira_bende_mi && d.donem_durum === "onayda");
           if (turnD) {
@@ -2567,7 +2865,16 @@
           }
         }
 
-        // Yoksa ilk projenin en güncel dönemini (veya projeyi) seç
+        // 3) Sonra en güncel kilitli / onaylı / onayda (içeriği açık) dönemi seç
+        for (const p of state.accessProjects) {
+          const viewable = (p.donemler || []).find(d => (d.donem_durum || "taslak").toLowerCase() !== "taslak");
+          if (viewable) {
+            await selectAccessPeriod(p, viewable);
+            return;
+          }
+        }
+
+        // 4) Hiçbiri yoksa ilk projenin ilk dönemini (veya projeyi) seç
         const firstP = state.accessProjects[0];
         await selectAccessPeriod(firstP, (firstP.donemler || [])[0] || null);
       }
@@ -2605,23 +2912,47 @@
         if (!period) {
           $("apMeta").textContent = `${roleMeta}  |  Henüz hakediş dönemi açılmamış.`;
           $("btnApExcel").classList.add("hidden");
-          $("apChainBar").innerHTML = '<span style="font-size:0.82rem;color:var(--muted);">Bu projede henüz incelemeye açılmış hakediş dönemi bulunmuyor.</span>';
+          $("apChainBar").innerHTML = '<span style="font-size:0.82rem;color:var(--muted);">Bu projede henüz hakediş dönemi bulunmuyor.</span>';
+          $("apDraftLockBox").classList.add("hidden");
+          $("apUnlockedContent").classList.remove("hidden");
           renderIcmalTable("apIcmalBody", []);
+          $("apPackagesBody").innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">Kayıt yok.</td></tr>';
           $("apActionBox").classList.add("hidden");
           state.selectedTaskReport = null;
           return;
         }
 
-        $("btnApExcel").classList.remove("hidden");
+        const durum = (period.donem_durum || "taslak").toLowerCase();
         $("apMeta").textContent = `Dönem: #${String(period.hakedis_no).padStart(2, "0")} ${period.donem_adi}  |  ${roleMeta}`;
+
+        // KURAL: İzleyici ve Onaylayıcı, TASLAK dönemin oluştuğunu görür ama yönetici gönderene/kilitleyene kadar içeriğini GÖREMEZ!
+        if (durum === "taslak") {
+          state.selectedTaskReport = null;
+          $("btnApExcel").classList.add("hidden");
+          $("apChainBar").innerHTML = `<span style="font-size:0.82rem;color:#FCD34D;">⏳ #${String(period.hakedis_no).padStart(2, "0")} ${esc(period.donem_adi)} — TASLAK (Yönetici henüz göndermedi)</span>`;
+          $("apDraftLockDesc").textContent =
+            `#${String(period.hakedis_no).padStart(2, "0")} ${period.donem_adi} dönemi oluşturulmuştur; ancak yönetici bu dönemi onaya gönderene veya kilitleyene kadar metraj, kümülatif icmal ve ataşman içeriği gizlidir. Önceki kilitli/onaylı dönemleri soldaki ağaçtan inceleyebilirsiniz.`;
+          $("apDraftLockBox").classList.remove("hidden");
+          $("apUnlockedContent").classList.add("hidden");
+          $("apActionBox").classList.add("hidden");
+          return;
+        }
+
+        $("apDraftLockBox").classList.add("hidden");
+        $("apUnlockedContent").classList.remove("hidden");
+        $("btnApExcel").classList.remove("hidden");
 
         try {
           let prjObj = null, periodsArr = [], packagesArr = [], approvalsArr = [];
+          let icerikGizli = false, gizliMesaj = "";
+
           try {
             const det = await api("/rest/v1/rpc/prj_erisim_donem_detay", {
               method: "POST",
               body: { p_proje_id: proj.proje_id, p_donem_id: period.donem_id }
             });
+            icerikGizli = !!det?.icerik_gizli;
+            gizliMesaj = det?.gizli_mesaj || "";
             prjObj = det?.proje || null;
             periodsArr = det?.donemler || [];
             packagesArr = det?.paketler || [];
@@ -2639,6 +2970,15 @@
             approvalsArr = apRes || [];
           }
 
+          if (icerikGizli) {
+            state.selectedTaskReport = null;
+            $("btnApExcel").classList.add("hidden");
+            $("apDraftLockDesc").textContent = gizliMesaj || "Bu dönemin içeriği henüz paylaşılmadı.";
+            $("apDraftLockBox").classList.remove("hidden");
+            $("apUnlockedContent").classList.add("hidden");
+            return;
+          }
+
           const targetPeriod = periodsArr.find(d => d.id === period.donem_id) || {
             id: period.donem_id, hakedis_no: period.hakedis_no, donem_adi: period.donem_adi,
             yil_ay: period.yil_ay, durum: period.donem_durum
@@ -2646,6 +2986,24 @@
           state.selectedTaskReport = computeCumulativeReport(prjObj, periodsArr, packagesArr, targetPeriod);
           renderIcmalTable("apIcmalBody", state.selectedTaskReport.rows);
           renderChainBar("apChainBar", approvalsArr, [], targetPeriod);
+
+          const pkgBody = $("apPackagesBody");
+          if (state.selectedTaskReport.currPackages.length === 0) {
+            pkgBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">Bu döneme ait kayıtlı ataşman paketi yok.</td></tr>';
+          } else {
+            pkgBody.innerHTML = state.selectedTaskReport.currPackages.map(pk => {
+              const dt = pk.created_at ? new Date(pk.created_at).toLocaleString("tr-TR") : "-";
+              return `
+                <tr>
+                  <td><span class="st-pill st-kilitli">${esc(pk.disiplin || "-")}</span></td>
+                  <td>${esc(pk.paket_adi)}</td>
+                  <td>${esc(pk.bolge || "-")}</td>
+                  <td>${esc(pk.form_no || "-")}</td>
+                  <td style="color:var(--muted);white-space:nowrap;">${esc(dt)}</td>
+                </tr>
+              `;
+            }).join("");
+          }
 
           const canAct = isApprover && !!period.sira_bende_mi && period.donem_durum === "onayda";
           $("apActionBox").classList.toggle("hidden", !canAct);
@@ -2760,7 +3118,8 @@
             const p = state.accessProjects.find(x => x.proje_id === btn.getAttribute("data-pid"));
             const d = p ? (p.donemler || []).find(x => x.donem_id === btn.getAttribute("data-did")) : null;
             if (p && d) {
-              switchTab("onaylar");
+              switchTab("projeler");
+              switchProjSubTab("access");
               await selectAccessPeriod(p, d);
             }
           });
@@ -2769,8 +3128,23 @@
 
       async function loadCompanies() {
         try {
-          const list = await api("/rest/v1/prj_firmalar?select=*&aktif=eq.true&order=ad.asc");
-          state.companies = Array.isArray(list) ? list : [];
+          const [list, myMemberships] = await Promise.all([
+            api("/rest/v1/prj_firmalar?select=*&aktif=eq.true&order=ad.asc"),
+            api(`/rest/v1/prj_firma_uyeleri?select=firma_id,rol&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}&aktif=eq.true`).catch(() => [])
+          ]);
+
+          const roleByFirm = new Map();
+          if (Array.isArray(myMemberships)) {
+            for (const m of myMemberships) roleByFirm.set(m.firma_id, (m.rol || "izleyici").toLowerCase());
+          }
+
+          // Sadece Yönetici veya Mühendis olunan firmalar "Kendi Firma Projelerim" alanına gelir.
+          // İzleyici olunan firmalar "Onaylayıcı & İzleyici Olduğum Projeler" ağacında (taslak korumalı) listelenir!
+          const allFirms = Array.isArray(list) ? list : [];
+          state.companies = allFirms.filter(c => {
+            const r = roleByFirm.get(c.id);
+            return c.olusturan_id === state.session.user_id || r === "yonetici" || r === "muhendis";
+          });
 
           const sel = $("selCompany");
           sel.innerHTML = state.companies.length === 0
@@ -3618,6 +3992,51 @@
       $("btnSignOut").addEventListener("click", signOut);
       $("btnRefreshAll").addEventListener("click", loadAllData);
       $("btnReloadApprovals").addEventListener("click", loadApprovalTasks);
+      $("btnReloadAccessTree").addEventListener("click", loadApprovalTasks);
+
+      $("subTabOwnBtn").addEventListener("click", () => switchProjSubTab("own"));
+      $("subTabAccessBtn").addEventListener("click", () => switchProjSubTab("access"));
+
+      function goArchiveSubTab() {
+        switchTab("projeler");
+        switchProjSubTab("access");
+      }
+      $("btnGoArchiveFromPending").addEventListener("click", goArchiveSubTab);
+      $("btnGoArchiveEmpty").addEventListener("click", goArchiveSubTab);
+
+      $("btnPqExcel").addEventListener("click", () => exportReportExcel(state.selectedPendingReport, "Inceleme"));
+      $("btnPqEditMyTitle").addEventListener("click", () => {
+        if (!state.selectedPendingItem) return;
+        const p = state.selectedPendingItem.proj;
+        openApproverModal({
+          mode: "self",
+          projeId: p.proje_id,
+          onaylayiciId: null,
+          eposta: state.session?.email || "",
+          unvan: p.benim_unvan || "",
+          telefon: state.session?.phone || ""
+        });
+      });
+
+      async function handlePendingQueueDecision(karar) {
+        if (!state.selectedPendingItem) return;
+        const note = $("txtPqNote").value.trim();
+        if (karar === "revizyon" && !note) {
+          showAlert("globalAlert", "Revizyon istemek için açıklama yazmalısınız.", "err");
+          return;
+        }
+        try {
+          const msg = await api("/rest/v1/rpc/prj_donem_onay_ver", {
+            method: "POST",
+            body: { p_donem_id: state.selectedPendingItem.period.donem_id, p_karar: karar, p_aciklama: note || null }
+          });
+          $("txtPqNote").value = "";
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Kararınız kaydedildi.", "ok");
+          await loadAllData();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      }
+      $("btnPqApprove").addEventListener("click", () => handlePendingQueueDecision("onaylandi"));
+      $("btnPqRevise").addEventListener("click", () => handlePendingQueueDecision("revizyon"));
       $("btnReloadLicenses").addEventListener("click", loadMyLicenses);
       $("btnReloadChainProgress").addEventListener("click", async () => {
         await loadAllData();
