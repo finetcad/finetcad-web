@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FiNeTCAD — Yönetim ve 1-2-3 Hakediş Onay Paneli</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #0F172A;
+      --bg-soft: #141920;
+      --card: #1A2028;
+      --card-2: #222B36;
+      --border: #334155;
+      --text: #ECF1F7;
+      --muted: #94A3B8;
+      --blue: #0EA5E9;
+      --blue-hover: #0284C7;
+      --green: #22C55E;
+      --green-hover: #16A34A;
+      --amber: #F59E0B;
+      --amber-hover: #D97706;
+      --red: #EF4444;
+      --red-hover: #DC2626;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #1E293B 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    /* Top Navbar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(20, 25, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1240px; margin: 0 auto; padding: 0 20px;
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 1.12rem; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 8px; background: #fff; padding: 3px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand span.accent { color: var(--blue); }
+    .brand-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); display: block; line-height: 1.1; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.83rem; color: var(--text);
+    }
+    .role-pill {
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.02em;
+    }
+    .role-yonetici { background: rgba(34, 197, 94, 0.18); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .role-muhendis { background: rgba(14, 165, 233, 0.18); color: #7DD3FC; border: 1px solid rgba(14, 165, 233, 0.45); }
+    .role-izleyici { background: rgba(148, 163, 184, 0.18); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.4); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
+      color: #fff; background: var(--card-2);
+    }
+    .btn:disabled { opacity: 0.46; cursor: not-allowed; pointer-events: none; }
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-green { background: var(--green); color: #052010; }
+    .btn-green:hover { background: var(--green-hover); color: #fff; }
+    .btn-amber { background: var(--amber); color: #1F1300; }
+    .btn-amber:hover { background: var(--amber-hover); color: #fff; }
+    .btn-red { background: var(--red); }
+    .btn-red:hover { background: var(--red-hover); }
+    .btn-ghost { background: var(--card); border-color: var(--border); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--blue); }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
+    .btn-icon { padding: 5px 9px; font-size: 0.9rem; line-height: 1; }
+
+    /* Auth Card */
+    .auth-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    .auth-card {
+      width: 100%; max-width: 450px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+    }
+    .auth-head {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 24px; background: var(--bg-soft); border-bottom: 3px solid var(--blue);
+    }
+    .auth-logo {
+      width: 56px; height: 56px; border-radius: 10px; background: #fff; padding: 4px; flex-shrink: 0;
+    }
+    .auth-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .auth-body { padding: 22px 24px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .auth-tab {
+      padding: 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.88rem;
+    }
+    .auth-tab.active { background: rgba(14, 165, 233, 0.16); border-color: var(--blue); color: #fff; }
+
+    /* Form Controls */
+    label.lbl { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 7px;
+      border: 1px solid var(--border); background: #101620; color: var(--text);
+      font-size: 0.88rem; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+    .field { margin-bottom: 12px; }
+    .pwd-wrap { display: flex; gap: 6px; }
+    .pwd-wrap input { flex: 1; }
+
+    /* Main Workspace */
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 18px;
+    }
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #475569; }
+    .tab-btn.active {
+      background: rgba(14, 165, 233, 0.16); border-color: var(--blue); color: #fff;
+    }
+    .badge-cnt {
+      background: var(--amber); color: #1F1300; font-size: 0.72rem; font-weight: 800;
+      padding: 1px 7px; border-radius: 999px;
+    }
+
+    /* Cards & Layouts */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .card-sub { font-size: 0.82rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .split { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+
+    /* Context Bar */
+    .ctx-bar {
+      display: grid; grid-template-columns: 1.1fr 1.2fr auto; gap: 12px; align-items: end;
+    }
+    .quota-strip {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border);
+      margin-top: 12px; font-size: 0.83rem;
+    }
+    .code-pill {
+      font-family: Consolas, monospace; font-weight: 700; color: #7DD3FC;
+      background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.35);
+      padding: 2px 8px; border-radius: 6px; letter-spacing: 0.06em;
+    }
+
+    /* Status Badges */
+    .st-pill {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .st-taslak { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; border: 1px solid #475569; }
+    .st-onayda { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .st-onaylandi { background: rgba(34, 197, 94, 0.18); color: #86EFAC; border: 1px solid rgba(34, 197, 94, 0.5); }
+    .st-kilitli { background: rgba(14, 165, 233, 0.18); color: #7DD3FC; border: 1px solid rgba(14, 165, 233, 0.5); }
+    .st-revizyon { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    /* Selectable Lists */
+    .list-box { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; }
+    .list-item {
+      padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg-soft); cursor: pointer; transition: 0.14s ease;
+    }
+    .list-item:hover { border-color: #475569; background: #1C2532; }
+    .list-item.selected { border-color: var(--blue); background: rgba(14, 165, 233, 0.15); }
+    .list-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 0.88rem; }
+    .list-item-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #263140; text-align: left; }
+    th { background: var(--bg-soft); color: #7DD3FC; font-weight: 600; font-size: 0.79rem; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    td.num, th.num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+
+    /* Approval Chain Bar */
+    .chain-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .chain-step {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .chain-step.done { border-color: var(--green); color: #86EFAC; background: rgba(34, 197, 94, 0.14); }
+    .chain-step.rev { border-color: var(--red); color: #FCA5A5; background: rgba(239, 68, 68, 0.14); }
+    .chain-step.wait { border-color: #475569; color: var(--muted); }
+
+    /* Toast / Alert */
+    .alert {
+      padding: 10px 13px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 14px;
+      border: 1px solid var(--border); display: none;
+    }
+    .alert.show { display: block; }
+    .alert.ok { background: rgba(34, 197, 94, 0.14); border-color: var(--green); color: #86EFAC; }
+    .alert.err { background: rgba(239, 68, 68, 0.14); border-color: var(--red); color: #FCA5A5; }
+    .alert.info { background: rgba(14, 165, 233, 0.14); border-color: var(--blue); color: #BAE6FD; }
+
+    .empty-box {
+      text-align: center; padding: 26px 14px; color: var(--muted); font-size: 0.87rem;
+      border: 1px dashed var(--border); border-radius: 8px;
+    }
+
+    @media (max-width: 920px) {
+      .split { grid-template-columns: 1fr; }
+      .ctx-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="index.html" class="brand">
+        <div class="brand-logo"><img src="https://finetcad.com/FiNeT_CAD_256x256.png" alt="FiNeTCAD" onerror="this.src='logo.png'" /></div>
+        <div>
+          FiNeT<span class="accent">CAD</span>
+          <span class="brand-sub">Yönetim &amp; 1-2-3 Hakediş Onay Portalı</span>
+        </div>
+      </a>
+      <div class="nav-right">
+        <a href="index.html" class="btn btn-ghost btn-sm">← Ana Sayfa</a>
+        <div id="navUserChip" class="user-chip hidden">
+          <span id="navRolePill" class="role-pill role-izleyici">Üye</span>
+          <span id="navUserEmail"></span>
+        </div>
+        <button id="btnSignOut" type="button" class="btn btn-ghost btn-sm hidden">Çıkış Yap</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- GİRİŞ / KAYIT ALANI -->
+  <main id="authSection" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="auth-logo"><img src="https://finetcad.com/FiNeT_CAD_256x256.png" alt="FiNeTCAD" onerror="this.src='logo.png'" /></div>
+        <div>
+          <div style="font-size:1.22rem;font-weight:700;">FiNeT<span style="color:var(--blue);">CAD</span></div>
+          <div style="font-size:0.78rem;color:var(--muted);">Bulut Proje, Ekip &amp; Onay Merkezi</div>
+        </div>
+      </div>
+
+      <div class="auth-body">
+        <div class="auth-tabs">
+          <button id="tabAuthLogin" type="button" class="auth-tab active">Giriş Yap</button>
+          <button id="tabAuthSignup" type="button" class="auth-tab">Hesap Oluştur</button>
+        </div>
+
+        <div id="authAlert" class="alert"></div>
+
+        <form id="authForm">
+          <div class="field">
+            <label class="lbl" for="authEmail">E-posta Adresi</label>
+            <input id="authEmail" type="email" required autocomplete="email" placeholder="ornek@firma.com" />
+          </div>
+
+          <div class="field">
+            <label class="lbl" for="authPassword">Şifre</label>
+            <div class="pwd-wrap">
+              <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="En az 6 karakter" />
+              <button id="btnTogglePwd" type="button" class="btn btn-ghost btn-icon" title="Şifreyi göster / gizle">👁</button>
+            </div>
+          </div>
+
+          <div id="signupFields" class="hidden">
+            <div class="field">
+              <label class="lbl" for="authFullName">Ad Soyad</label>
+              <input id="authFullName" type="text" placeholder="Örn. Furkan Tarakçı" />
+            </div>
+            <div class="field">
+              <label class="lbl" for="authPhone">Telefon (+90 5XX ...)</label>
+              <input id="authPhone" type="text" placeholder="+905XXXXXXXXX" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:14px;">
+            <button id="btnAuthSubmit" type="submit" class="btn btn-blue" style="flex:1;">Giriş Yap</button>
+            <button id="btnResetPwd" type="button" class="btn btn-ghost">Şifremi Unuttum</button>
+          </div>
+        </form>
+
+        <p style="margin-top:14px;font-size:0.78rem;color:var(--muted);">
+          Civil 3D kurulu olmasa bile onaylayıcı, müşavir, idare veya yönetici olarak tüm hakedişleri bu panelden inceleyip 1→2→3 onay verebilirsiniz.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ANA YÖNETİM & ONAY PANELİ -->
+  <main id="appSection" class="container hidden">
+    <div id="globalAlert" class="alert"></div>
+
+    <!-- Üst Sekme Çubuğu -->
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="onaylar">
+        ✓ Onay Bekleyenlerim <span id="badgePending" class="badge-cnt hidden">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="projeler">
+        📁 Projeler &amp; Hakediş Dönemleri
+      </button>
+      <button type="button" class="tab-btn" data-tab="ekip">
+        👥 Ekip &amp; Yetkiler
+      </button>
+      <button type="button" class="tab-btn" data-tab="zincir">
+        🔗 Onay Zinciri (1-2-3)
+      </button>
+      <button id="btnRefreshAll" type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;">↻ Yenile</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SEKME 1: ONAY BEKLEYENLERİM (KİŞİSEL ALANDAN TAMAMEN İZOLE)          -->
+    <!-- =================================================================== -->
+    <section id="pane-onaylar">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Onayınızı Bekleyen Hakedişler (Misafir / Müşavir / İdare)</div>
+            <div class="card-sub">Başka firmaların sizi 1., 2. veya 3. sıra onaylayıcı olarak atadığı dönemler kendi çalışma alanınızdan tamamen izole listelenir.</div>
+          </div>
+          <button id="btnReloadApprovals" type="button" class="btn btn-ghost btn-sm">↻ Görevleri Yenile</button>
+        </div>
+
+        <div class="split">
+          <div>
+            <label class="lbl">Atanan Onay Görevlerim</label>
+            <div id="approvalTaskList" class="list-box"></div>
+          </div>
+
+          <div>
+            <div id="approvalDetailEmpty" class="empty-box">
+              İncelemek için soldan bir hakediş görevi seçin.
+            </div>
+
+            <div id="approvalDetailPane" class="hidden">
+              <div class="card-head" style="margin-bottom:8px;">
+                <div>
+                  <div id="apTitle" class="card-title"></div>
+                  <div id="apMeta" class="card-sub"></div>
+                </div>
+                <button id="btnApExcel" type="button" class="btn btn-green btn-sm">📊 İnceleme Excel'i İndir</button>
+              </div>
+
+              <div id="apChainBar" class="chain-bar"></div>
+
+              <div class="table-wrap" style="margin-bottom:14px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>POZ NO</th>
+                      <th>İŞ KALEMİ</th>
+                      <th>BRM</th>
+                      <th class="num">ÖNCEKİ</th>
+                      <th class="num">BU DÖNEM</th>
+                      <th class="num">KÜMÜLATİF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="apIcmalBody"></tbody>
+                </table>
+              </div>
+
+              <div class="card" style="background:var(--bg-soft);margin-bottom:0;">
+                <div class="field">
+                  <label class="lbl" for="txtApNote">Onay / Revizyon Notu (Revizyon isterken zorunludur)</label>
+                  <textarea id="txtApNote" rows="2" placeholder="Onay notunuz veya revizyon gerekçeniz..."></textarea>
+                </div>
+                <div class="row">
+                  <button id="btnApApprove" type="button" class="btn btn-green">✓ Onayla (Tik At)</button>
+                  <button id="btnApRevise" type="button" class="btn btn-red">↩ Revizyon İste (Taslağa Döndür)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEKME 2: PROJELER, DÖNEMLER & KÜMÜLATİF İCMAL                        -->
+    <!-- =================================================================== -->
+    <section id="pane-projeler" class="hidden">
+      <div class="card">
+        <div class="ctx-bar">
+          <div>
+            <label class="lbl" for="selCompany">Aktif Firma / Ortak Girişim</label>
+            <div class="row">
+              <select id="selCompany" style="flex:1;"></select>
+              <button id="btnCreateCompany" type="button" class="btn btn-blue btn-sm">+ Firma</button>
+              <button id="btnRenameCompany" type="button" class="btn btn-ghost btn-sm">Düzenle</button>
+              <button id="btnJoinCompany" type="button" class="btn btn-ghost btn-sm">Kodla Katıl</button>
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="selProject">Aktif Proje / Şantiye</label>
+            <select id="selProject"></select>
+          </div>
+          <div>
+            <button id="btnExportOwnExcel" type="button" class="btn btn-green">📊 Kümülatif Excel İndir</button>
+          </div>
+        </div>
+
+        <div class="quota-strip">
+          <div class="row">
+            <span style="color:var(--muted);">Ekip Davet Kodu:</span>
+            <span id="txtCompanyCode" class="code-pill">-</span>
+            <button id="btnCopyCodeTop" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala">📋</button>
+          </div>
+          <div id="txtQuotaSummary" style="color:#7DD3FC;font-weight:600;"></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Hakediş Dönemleri</div>
+            <button id="btnOpenNextPeriod" type="button" class="btn btn-blue btn-sm">+ Sonraki Dönem</button>
+          </div>
+          <div id="periodList" class="list-box"></div>
+          <div class="row" style="margin-top:12px;">
+            <button id="btnSubmitApproval" type="button" class="btn btn-blue btn-sm">▶ Onaya Gönder</button>
+            <button id="btnLockPeriod" type="button" class="btn btn-amber btn-sm">🔒 Kilitle</button>
+            <button id="btnDeleteDraftPeriod" type="button" class="btn btn-red btn-sm">✕ Son Boş Taslağı Sil</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div id="ownPeriodHeading" class="card-title">Kümülatif Hakediş İcmali</div>
+                <div id="ownPeriodSub" class="card-sub">Seçili dönemin önceki + bu dönem + kümülatif özeti</div>
+              </div>
+            </div>
+            <div id="ownChainBar" class="chain-bar"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>POZ NO</th>
+                    <th>İŞ KALEMİ</th>
+                    <th>BRM</th>
+                    <th class="num">ÖNCEKİ</th>
+                    <th class="num">BU DÖNEM</th>
+                    <th class="num">KÜMÜLATİF</th>
+                  </tr>
+                </thead>
+                <tbody id="ownIcmalBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Bu Döneme Kayıtlı Ataşman Paketleri</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>DİSİPLİN</th>
+                    <th>PAKET ADI</th>
+                    <th>BÖLGE</th>
+                    <th>FORM NO</th>
+                    <th>TARİH</th>
+                  </tr>
+                </thead>
+                <tbody id="ownPackagesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEKME 3: EKİP & YETKİLER                                             -->
+    <!-- =================================================================== -->
+    <section id="pane-ekip" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Ekip Yönetimi &amp; E-posta Daveti</div>
+            <div id="teamQuotaSub" class="card-sub">Yönetici/Mühendis ve ücretsiz İzleyici kotalarını yönetin.</div>
+          </div>
+          <div class="row">
+            <span style="color:var(--muted);font-size:0.83rem;">Kod:</span>
+            <span id="txtTeamCode" class="code-pill">-</span>
+            <button id="btnCopyCodeTeam" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala">📋</button>
+            <button id="btnRegenCode" type="button" class="btn btn-amber btn-sm">↻ Kodu Yenile</button>
+          </div>
+        </div>
+
+        <form id="teamInviteForm" class="card" style="background:var(--bg-soft);">
+          <div class="card-sub" style="color:#86EFAC;font-weight:600;margin-bottom:10px;">
+            E-posta ile Personel / İzleyici Ekle (Hesabı varsa doğrudan ekler + bilgilendirme maili, yoksa 'Hesap Oluştur' davet maili gönderir)
+          </div>
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label class="lbl" for="txtTeamInviteEmail">E-posta Adresi</label>
+              <input id="txtTeamInviteEmail" type="email" required placeholder="personel@firma.com" />
+            </div>
+            <div>
+              <label class="lbl" for="selTeamInviteRole">Rol</label>
+              <select id="selTeamInviteRole">
+                <option value="muhendis">Mühendis</option>
+                <option value="izleyici">İzleyici (Ücretsiz / Salt Okunur)</option>
+                <option value="yonetici">Yönetici</option>
+              </select>
+            </div>
+            <div>
+              <button id="btnSendTeamInvite" type="submit" class="btn btn-green" style="width:100%;">+ Ekle / Davet Maili Gönder</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="card-head" style="margin-top:8px;">
+          <div class="card-title">Aktif Firma Personelleri</div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead>
+              <tr>
+                <th>AD SOYAD</th>
+                <th>E-POSTA</th>
+                <th>TELEFON</th>
+                <th>ROL</th>
+                <th style="width:240px;">İŞLEM</th>
+              </tr>
+            </thead>
+            <tbody id="teamMembersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card-head">
+          <div class="card-title">Hesap Oluşturmayı Bekleyen Davetler</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>E-POSTA</th>
+                <th>TİP / YETKİ</th>
+                <th>MAİL TİPİ</th>
+                <th style="width:120px;">İŞLEM</th>
+              </tr>
+            </thead>
+            <tbody id="pendingInvitesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SEKME 4: PROJE ONAY ZİNCİRİ (1 -> 2 -> 3)                            -->
+    <!-- =================================================================== -->
+    <section id="pane-zincir" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div id="chainProjectTitle" class="card-title">Proje Onay Zinciri (1 → 2 → 3)</div>
+            <div class="card-sub">
+              Teknik Ofis / Müşavir / İdare onaylayıcılarını 1→2→3 sırasıyla atayın. Onaylayıcıların kendi hesapları bu projeden tamamen izole kalır ve tarayıcıdan onay verebilirler.
+            </div>
+          </div>
+        </div>
+
+        <form id="approverForm" class="card" style="background:var(--bg-soft);">
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label class="lbl" for="selApproverOrder">Onay Sırası</label>
+              <select id="selApproverOrder">
+                <option value="1">1. Sıra Onaylayıcı</option>
+                <option value="2">2. Sıra Onaylayıcı</option>
+                <option value="3">3. Sıra Onaylayıcı</option>
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="txtApproverTitle">Unvan / Disiplin</label>
+              <input id="txtApproverTitle" type="text" value="Müşavir Altyapı Kontrol" required />
+            </div>
+            <div>
+              <label class="lbl" for="txtApproverEmail">Onaylayıcı E-posta Adresi</label>
+              <input id="txtApproverEmail" type="email" required placeholder="musavir@firma.com" />
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button id="btnAddApprover" type="submit" class="btn btn-green">+ Onaylayıcı Ata &amp; Mail Gönder</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SIRA</th>
+                <th>UNVAN / DİSİPLİN</th>
+                <th>E-POSTA</th>
+                <th>HESAP DURUMU</th>
+                <th style="width:120px;">İŞLEM</th>
+              </tr>
+            </thead>
+            <tbody id="approversBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
+      const RESET_URL = "https://finetcad.com/sifre-sifirla.html";
+      const STORAGE_KEY = "finetcad_web_session_v1";
+
+      const state = {
+        session: null,
+        authMode: "login",
+        activeTab: "onaylar",
+        companies: [],
+        activeCompany: null,
+        activeRole: "izleyici",
+        projects: [],
+        activeProject: null,
+        periods: [],
+        activePeriod: null,
+        packages: [],
+        ownReport: null,
+        ownPeriodApprovals: [],
+        members: [],
+        pendingInvites: [],
+        projectApprovers: [],
+        approvalTasks: [],
+        selectedTask: null,
+        selectedTaskReport: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showAlert(elId, msg, type = "info") {
+        const el = $(elId);
+        if (!el) return;
+        if (!msg) { el.className = "alert"; el.textContent = ""; return; }
+        el.className = "alert show " + type;
+        el.textContent = msg;
+      }
+
+      function saveSession(s) {
+        state.session = s;
+        if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        else localStorage.removeItem(STORAGE_KEY);
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const s = JSON.parse(raw);
+          return s && s.access_token ? s : null;
+        } catch { return null; }
+      }
+
+      async function parseError(resp, fallback) {
+        try {
+          const j = await resp.json();
+          return j.msg || j.error_description || j.message || j.error || fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      async function ensureToken() {
+        if (!state.session || !state.session.access_token) return false;
+        const now = Math.floor(Date.now() / 1000);
+        if ((state.session.expires_at || 0) > now + 90) return true;
+        if (!state.session.refresh_token) return false;
+
+        try {
+          const resp = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+            body: JSON.stringify({ refresh_token: state.session.refresh_token })
+          });
+          if (!resp.ok) return false;
+          const data = await resp.json();
+          applyAuthResponse(data);
+          return true;
+        } catch { return false; }
+      }
+
+      function applyAuthResponse(data) {
+        const expiresIn = Number(data.expires_in || 3600);
+        saveSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token || "",
+          expires_at: Math.floor(Date.now() / 1000) + expiresIn,
+          user_id: data.user?.id || "",
+          email: data.user?.email || ""
+        });
+      }
+
+      async function api(path, options = {}) {
+        const ok = await ensureToken();
+        if (!ok) {
+          signOut();
+          throw new Error("Oturum süresi doldu. Lütfen tekrar giriş yapın.");
+        }
+        const headers = Object.assign({
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + state.session.access_token
+        }, options.headers || {});
+
+        let body = options.body;
+        if (body !== undefined && typeof body !== "string") {
+          headers["Content-Type"] = "application/json";
+          body = JSON.stringify(body);
+        }
+
+        const resp = await fetch(SUPABASE_URL + path, {
+          method: options.method || "GET",
+          headers,
+          body
+        });
+        if (!resp.ok) {
+          throw new Error(await parseError(resp, "İstek başarısız (HTTP " + resp.status + ")"));
+        }
+        const text = await resp.text();
+        if (!text) return null;
+        try { return JSON.parse(text); } catch { return text; }
+      }
+
+      // =====================================================================
+      // KÜMÜLATİF HAKEDİŞ HESAPLAMA + EXCEL (.XLS) İHRACI
+      // =====================================================================
+      function readPackageIcmal(pkt) {
+        if (pkt.icmal_json) {
+          try {
+            const arr = typeof pkt.icmal_json === "string" ? JSON.parse(pkt.icmal_json) : pkt.icmal_json;
+            if (Array.isArray(arr) && arr.length > 0) return arr;
+          } catch {}
+        }
+        if (pkt.detay_json) {
+          try {
+            const d = typeof pkt.detay_json === "string" ? JSON.parse(pkt.detay_json) : pkt.detay_json;
+            if (d && Array.isArray(d.IcmalSatirlari)) return d.IcmalSatirlari;
+            if (d && Array.isArray(d.icmalSatirlari)) return d.icmalSatirlari;
+          } catch {}
+        }
+        return [];
+      }
+
+      function computeCumulativeReport(project, periods, packages, selectedPeriod) {
+        const report = {
+          project,
+          period: selectedPeriod,
+          prevCount: 0,
+          currPackages: [],
+          rows: []
+        };
+        if (!selectedPeriod || !selectedPeriod.id) return report;
+
+        const prevIds = new Set(
+          (periods || []).filter(d => d.hakedis_no < selectedPeriod.hakedis_no).map(d => d.id)
+        );
+        const map = new Map();
+
+        function addRow(s, isCurrent) {
+          const qty = Number(s.Miktar ?? s.miktar ?? 0);
+          if (Math.abs(qty) < 1e-6) return;
+          const poz = String(s.PozNo ?? s.pozNo ?? "-").trim() || "-";
+          const name = String(s.IsKalemi ?? s.isKalemi ?? "").trim();
+          const unit = String(s.Birim ?? s.birim ?? "m³").trim() || "m³";
+          const note = String(s.Aciklama ?? s.aciklama ?? "").trim();
+          const key = (poz + "|" + name + "|" + unit).toLowerCase();
+
+          let row = map.get(key);
+          if (!row) {
+            row = { pozNo: poz, isKalemi: name, birim: unit, onceki: 0, buDonem: 0, aciklama: note };
+            map.set(key, row);
+          }
+          if (isCurrent) row.buDonem += qty;
+          else row.onceki += qty;
+        }
+
+        for (const p of (packages || [])) {
+          const isCurr = p.donem_id === selectedPeriod.id;
+          const isPrev = prevIds.has(p.donem_id);
+          if (!isCurr && !isPrev) continue;
+          if (isCurr) report.currPackages.push(p);
+          else report.prevCount++;
+
+          for (const item of readPackageIcmal(p)) {
+            addRow(item, isCurr);
+          }
+        }
+
+        report.rows = Array.from(map.values())
+          .map(r => ({ ...r, kumulatif: r.onceki + r.buDonem }))
+          .sort((a, b) => a.birim.localeCompare(b.birim) || a.pozNo.localeCompare(b.pozNo) || a.isKalemi.localeCompare(b.isKalemi));
+
+        return report;
+      }
+
+      function renderIcmalTable(tbodyId, rows) {
+        const tb = $(tbodyId);
+        if (!rows || rows.length === 0) {
+          tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">Bu dönem veya önceki dönemlerde kayıtlı hesap paketi bulunmuyor.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map(r => `
+          <tr>
+            <td style="font-family:Consolas,monospace;color:#7DD3FC;">${esc(r.pozNo)}</td>
+            <td>${esc(r.isKalemi)}</td>
+            <td>${esc(r.birim)}</td>
+            <td class="num">${r.onceki.toFixed(3)}</td>
+            <td class="num" style="color:#86EFAC;font-weight:600;">${r.buDonem.toFixed(3)}</td>
+            <td class="num" style="color:#fff;font-weight:700;">${r.kumulatif.toFixed(3)}</td>
+          </tr>
+        `).join("");
+      }
+
+      function exportReportExcel(report, prefix) {
+        if (!report || !report.period) return;
+        const p = report.project || {};
+        const d = report.period;
+        const baslik = p.tam_baslik || p.ad || "FiNeTCAD Hakediş İcmali";
+        const solLogo = p.sol_logo_url ? `<img src="${p.sol_logo_url}" height="52" />` : "";
+        const sagLogo = p.sag_logo_url ? `<img src="${p.sag_logo_url}" height="52" />` : "";
+
+        const satirlar = (report.rows || []).map(r => `
+          <tr>
+            <td>${esc(r.pozNo)}</td>
+            <td>${esc(r.isKalemi)}</td>
+            <td style="text-align:center;">${esc(r.birim)}</td>
+            <td style="text-align:right;mso-number-format:'0.000';">${r.onceki.toFixed(3)}</td>
+            <td style="text-align:right;mso-number-format:'0.000';">${r.buDonem.toFixed(3)}</td>
+            <td style="text-align:right;mso-number-format:'0.000';font-weight:bold;">${r.kumulatif.toFixed(3)}</td>
+            <td>${esc(r.aciklama)}</td>
+          </tr>
+        `).join("");
+
+        const html = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><meta charset="UTF-8" />
+<style>
+  body { font-family: Calibri, Arial, sans-serif; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #94A3B8; padding: 6px 8px; font-size: 11pt; }
+  .head-row td { border: 1px solid #0F2942; background: #F8FAFC; vertical-align: middle; }
+  .th-main { background: #0F2942; color: #FFFFFF; font-weight: bold; text-align: center; }
+</style>
+</head>
+<body>
+  <table>
+    <tr class="head-row">
+      <td style="text-align:center;">${solLogo}</td>
+      <td colspan="5" style="text-align:center;font-weight:bold;font-size:13pt;color:#0F2942;">${esc(baslik)}<br/><span style="font-size:10pt;font-weight:normal;">HAKEDİŞ #${String(d.hakedis_no).padStart(2, "0")} — ${esc(d.donem_adi)} (${esc(d.yil_ay)})</span></td>
+      <td style="text-align:center;">${sagLogo}</td>
+    </tr>
+    <tr><td colspan="7" style="border:none;height:10px;"></td></tr>
+    <tr>
+      <th class="th-main">POZ NO</th>
+      <th class="th-main">İŞ KALEMİ / İMALAT TANIMI</th>
+      <th class="th-main">BİRİM</th>
+      <th class="th-main">ÖNCEKİ DÖNEM</th>
+      <th class="th-main">BU DÖNEM</th>
+      <th class="th-main">KÜMÜLATİF TOPLAM</th>
+      <th class="th-main">AÇIKLAMA</th>
+    </tr>
+    ${satirlar}
+    <tr><td colspan="7" style="border:none;height:18px;"></td></tr>
+    <tr>
+      <td colspan="3" style="text-align:center;font-weight:bold;">${esc(p.imza_sol || "YÜKLENİCİ")}<br/><span style="font-weight:normal;">${esc(p.firma_sol || "")}</span></td>
+      <td style="border:none;"></td>
+      <td colspan="3" style="text-align:center;font-weight:bold;">${esc(p.imza_sag || "ONAYLAYAN / MÜŞAVİR / İDARE")}<br/><span style="font-weight:normal;">${esc(p.firma_sag || "")}</span></td>
+    </tr>
+  </table>
+</body></html>`;
+
+        const blob = new Blob(["\uFEFF" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const safePrefix = (prefix || p.kayit_firma_ismi || p.proje_kodu || "FiNeTCAD").replace(/[^\w\-]+/g, "_");
+        a.download = `${safePrefix}_Hakedis_${String(d.hakedis_no).padStart(2, "0")}_Kumulatif.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      async function sha256Hex(str) {
+        const buf = new TextEncoder().encode(str);
+        const hash = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      }
+
+      // =====================================================================
+      // SEKME GEÇİŞLERİ VE OTURUM YÖNETİMİ
+      // =====================================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+        });
+        ["onaylar", "projeler", "ekip", "zincir"].forEach(id => {
+          $("pane-" + id).classList.toggle("hidden", id !== tabName);
+        });
+      }
+
+      function setAuthMode(mode) {
+        state.authMode = mode;
+        $("tabAuthLogin").classList.toggle("active", mode === "login");
+        $("tabAuthSignup").classList.toggle("active", mode === "signup");
+        $("signupFields").classList.toggle("hidden", mode !== "signup");
+        $("btnResetPwd").classList.toggle("hidden", mode === "signup");
+        $("btnAuthSubmit").textContent = mode === "signup" ? "Hesap Oluştur" : "Giriş Yap";
+        $("btnAuthSubmit").className = mode === "signup" ? "btn btn-green" : "btn btn-blue";
+        $("authPassword").setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+        showAlert("authAlert", "");
+      }
+
+      function updateHeaderUI() {
+        const loggedIn = !!state.session;
+        $("authSection").classList.toggle("hidden", loggedIn);
+        $("appSection").classList.toggle("hidden", !loggedIn);
+        $("navUserChip").classList.toggle("hidden", !loggedIn);
+        $("btnSignOut").classList.toggle("hidden", !loggedIn);
+
+        if (loggedIn) {
+          $("navUserEmail").textContent = state.session.email || "";
+          const pill = $("navRolePill");
+          const r = (state.activeRole || "izleyici").toLowerCase();
+          pill.className = "role-pill role-" + (r === "yonetici" || r === "muhendis" ? r : "izleyici");
+          pill.textContent = r === "yonetici" ? "Yönetici" : (r === "muhendis" ? "Mühendis" : "İzleyici");
+        }
+      }
+
+      function signOut() {
+        saveSession(null);
+        state.companies = [];
+        state.projects = [];
+        state.periods = [];
+        state.approvalTasks = [];
+        updateHeaderUI();
+      }
+
+      // =====================================================================
+      // VERİ YÜKLEYİCİLER
+      // =====================================================================
+      async function loadAllData() {
+        showAlert("globalAlert", "");
+        await loadApprovalTasks();
+        await loadCompanies();
+      }
+
+      async function loadApprovalTasks() {
+        try {
+          const list = await api("/rest/v1/rpc/prj_onay_bekleyen_gorevlerim", { method: "POST", body: {} });
+          state.approvalTasks = Array.isArray(list) ? list : [];
+
+          const myTurnCount = state.approvalTasks.filter(t => t.sira_bende_mi && t.donem_durum === "onayda").length;
+          const badge = $("badgePending");
+          badge.textContent = String(myTurnCount);
+          badge.classList.toggle("hidden", myTurnCount === 0);
+
+          const box = $("approvalTaskList");
+          if (state.approvalTasks.length === 0) {
+            box.innerHTML = '<div class="empty-box">Şu anda onayınızı bekleyen dış proje / hakediş dönemi bulunmuyor.</div>';
+            $("approvalDetailEmpty").classList.remove("hidden");
+            $("approvalDetailPane").classList.add("hidden");
+            return;
+          }
+
+          box.innerHTML = state.approvalTasks.map((t, idx) => {
+            const pillClass = t.sira_bende_mi ? "st-onayda" : (t.benim_onay_durum === "onaylandi" ? "st-onaylandi" : "st-taslak");
+            const pillText = t.sira_bende_mi ? "SIRA SİZDE" : (t.benim_onay_durum === "onaylandi" ? "ONAYLADINIZ" : "Önceki Sıra Bekleniyor");
+            const sel = state.selectedTask && state.selectedTask.donem_id === t.donem_id ? " selected" : "";
+            return `
+              <div class="list-item${sel}" data-task-idx="${idx}">
+                <div class="list-item-top">
+                  <span>${esc(t.firma_adi)} / ${esc(t.proje_kodu)}</span>
+                  <span class="st-pill ${pillClass}">${pillText}</span>
+                </div>
+                <div class="list-item-sub">
+                  #${String(t.hakedis_no).padStart(2, "0")} ${esc(t.donem_adi)} • ${t.benim_sira_no}. Sıra (${esc(t.benim_unvan)})
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          box.querySelectorAll("[data-task-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+              const t = state.approvalTasks[Number(el.getAttribute("data-task-idx"))];
+              selectApprovalTask(t);
+            });
+          });
+
+          if (!state.selectedTask || !state.approvalTasks.some(x => x.donem_id === state.selectedTask.donem_id)) {
+            await selectApprovalTask(state.approvalTasks[0]);
+          } else {
+            const refreshed = state.approvalTasks.find(x => x.donem_id === state.selectedTask.donem_id);
+            if (refreshed) await selectApprovalTask(refreshed);
+          }
+        } catch (err) {
+          showAlert("globalAlert", "Onay görevleri yüklenemedi: " + err.message, "err");
+        }
+      }
+
+      async function selectApprovalTask(task) {
+        state.selectedTask = task;
+        document.querySelectorAll("#approvalTaskList .list-item").forEach((el, idx) => {
+          el.classList.toggle("selected", state.approvalTasks[idx]?.donem_id === task.donem_id);
+        });
+
+        $("approvalDetailEmpty").classList.add("hidden");
+        $("approvalDetailPane").classList.remove("hidden");
+        $("apTitle").textContent = `${task.firma_adi} / ${task.proje_kodu} — ${task.proje_adi}`;
+        $("apMeta").textContent = `Dönem: #${String(task.hakedis_no).padStart(2, "0")} ${task.donem_adi}  |  Rolünüz: ${task.benim_sira_no}. Sıra (${task.benim_unvan})`;
+
+        try {
+          const [projArr, periods, packages, approvals] = await Promise.all([
+            api(`/rest/v1/prj_projeler?select=*&id=eq.${encodeURIComponent(task.proje_id)}`),
+            api(`/rest/v1/prj_donemler?select=*&proje_id=eq.${encodeURIComponent(task.proje_id)}&order=hakedis_no.asc`),
+            api(`/rest/v1/prj_hesap_paketleri?select=*&proje_id=eq.${encodeURIComponent(task.proje_id)}&order=id.asc`),
+            api(`/rest/v1/prj_donem_onaylari?select=*&donem_id=eq.${encodeURIComponent(task.donem_id)}&order=sira_no.asc`)
+          ]);
+          const prj = Array.isArray(projArr) ? projArr[0] : null;
+          const targetPeriod = (periods || []).find(d => d.id === task.donem_id);
+          state.selectedTaskReport = computeCumulativeReport(prj, periods || [], packages || [], targetPeriod);
+          renderIcmalTable("apIcmalBody", state.selectedTaskReport.rows);
+          renderChainBar("apChainBar", approvals || [], [], targetPeriod);
+
+          const canAct = !!task.sira_bende_mi && task.donem_durum === "onayda";
+          $("btnApApprove").disabled = !canAct;
+          $("btnApRevise").disabled = !canAct;
+        } catch (err) {
+          showAlert("globalAlert", "Görev detayı okunamadı: " + err.message, "err");
+        }
+      }
+
+      async function loadCompanies() {
+        try {
+          const list = await api("/rest/v1/prj_firmalar?select=*&aktif=eq.true&order=ad.asc");
+          state.companies = Array.isArray(list) ? list : [];
+
+          const sel = $("selCompany");
+          sel.innerHTML = state.companies.length === 0
+            ? '<option value="">Henüz firmanız yok</option>'
+            : state.companies.map(c => `<option value="${esc(c.id)}">${esc(c.ad)}</option>`).join("");
+
+          const hasOwn = state.companies.some(c => c.olusturan_id === state.session.user_id);
+          $("btnCreateCompany").classList.toggle("hidden", hasOwn);
+
+          if (state.companies.length === 0) {
+            state.activeCompany = null;
+            state.activeRole = "izleyici";
+            updateHeaderUI();
+            renderEmptyWorkspace();
+            return;
+          }
+
+          const keep = state.activeCompany && state.companies.find(c => c.id === state.activeCompany.id);
+          state.activeCompany = keep || state.companies[0];
+          sel.value = state.activeCompany.id;
+
+          await loadCompanyContext(state.activeCompany);
+        } catch (err) {
+          showAlert("globalAlert", "Firmalar yüklenemedi: " + err.message, "err");
+        }
+      }
+
+      function renderEmptyWorkspace() {
+        $("selProject").innerHTML = '<option value="">Proje yok</option>';
+        $("periodList").innerHTML = '<div class="empty-box">Önce firma ve proje oluşturun veya davet koduyla katılın.</div>';
+        renderIcmalTable("ownIcmalBody", []);
+        $("ownPackagesBody").innerHTML = "";
+        $("teamMembersBody").innerHTML = "";
+        $("pendingInvitesBody").innerHTML = "";
+        $("approversBody").innerHTML = "";
+      }
+
+      async function loadCompanyContext(company) {
+        if (!company || !company.id) return;
+        const fid = encodeURIComponent(company.id);
+
+        const [roleRows, projects, members, invites] = await Promise.all([
+          api(`/rest/v1/prj_firma_uyeleri?select=rol&firma_id=eq.${fid}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}&aktif=eq.true`),
+          api(`/rest/v1/prj_projeler?select=*&firma_id=eq.${fid}&aktif=eq.true&order=ad.asc`),
+          api(`/rest/v1/prj_firma_uyeleri?select=*&firma_id=eq.${fid}&aktif=eq.true&order=rol.asc,ad_soyad.asc`),
+          api(`/rest/v1/prj_davetler?select=*&firma_id=eq.${fid}&durum=eq.bekliyor&order=created_at.desc`)
+        ]);
+
+        state.activeRole = (Array.isArray(roleRows) && roleRows[0]?.rol) ? roleRows[0].rol : "izleyici";
+        state.projects = Array.isArray(projects) ? projects : [];
+        state.members = Array.isArray(members) ? members : [];
+        state.pendingInvites = Array.isArray(invites) ? invites : [];
+        updateHeaderUI();
+
+        const isAdmin = state.activeRole === "yonetici";
+        $("btnRenameCompany").classList.toggle("hidden", !isAdmin);
+        $("btnRegenCode").classList.toggle("hidden", !isAdmin);
+        $("btnSendTeamInvite").disabled = !isAdmin;
+        $("btnAddApprover").disabled = !isAdmin;
+        $("btnOpenNextPeriod").classList.toggle("hidden", !isAdmin);
+        $("btnDeleteDraftPeriod").classList.toggle("hidden", !isAdmin);
+
+        const code = company.davet_kodu || "-";
+        $("txtCompanyCode").textContent = code;
+        $("txtTeamCode").textContent = code;
+
+        const maxProj = company.max_proje_sayisi || 2;
+        const maxUser = company.max_kullanici_sayisi || 3;
+        const maxView = company.max_izleyici_sayisi || 3;
+        const paidCount = state.members.filter(m => m.rol !== "izleyici").length;
+        const viewCount = state.members.filter(m => m.rol === "izleyici").length;
+
+        const quotaTxt = `Proje: ${state.projects.length}/${maxProj}  •  Kullanıcı: ${paidCount}/${maxUser}  •  İzleyici (Ücretsiz): ${viewCount}/${maxView}`;
+        $("txtQuotaSummary").textContent = quotaTxt;
+        $("teamQuotaSub").textContent = quotaTxt;
+
+        renderTeamTables();
+
+        const pSel = $("selProject");
+        pSel.innerHTML = state.projects.length === 0
+          ? '<option value="">Bu firmada henüz proje yok</option>'
+          : state.projects.map(p => `<option value="${esc(p.id)}">${esc(p.proje_kodu)} — ${esc(p.ad)}</option>`).join("");
+
+        if (state.projects.length === 0) {
+          state.activeProject = null;
+          state.periods = [];
+          state.packages = [];
+          state.projectApprovers = [];
+          $("periodList").innerHTML = '<div class="empty-box">Henüz proje tanımlanmadı (Civil 3D üzerinden proje açabilirsiniz).</div>';
+          renderIcmalTable("ownIcmalBody", []);
+          $("ownPackagesBody").innerHTML = "";
+          renderApproversTable();
+          return;
+        }
+
+        const keepP = state.activeProject && state.projects.find(p => p.id === state.activeProject.id);
+        state.activeProject = keepP || state.projects[0];
+        pSel.value = state.activeProject.id;
+
+        await loadProjectContext(state.activeProject);
+      }
+
+      async function loadProjectContext(project) {
+        if (!project || !project.id) return;
+        const pid = encodeURIComponent(project.id);
+        $("chainProjectTitle").textContent = `Proje Onay Zinciri (1 → 2 → 3) — ${project.proje_kodu} (${project.ad})`;
+
+        const [periods, packages, approvers] = await Promise.all([
+          api(`/rest/v1/prj_donemler?select=*&proje_id=eq.${pid}&order=hakedis_no.asc`),
+          api(`/rest/v1/prj_hesap_paketleri?select=*&proje_id=eq.${pid}&order=id.asc`).catch(() => []),
+          api(`/rest/v1/prj_proje_onaylayicilari?select=*&proje_id=eq.${pid}&aktif=eq.true&order=sira_no.asc`).catch(() => [])
+        ]);
+
+        state.periods = Array.isArray(periods) ? periods : [];
+        state.packages = Array.isArray(packages) ? packages : [];
+        state.projectApprovers = Array.isArray(approvers) ? approvers : [];
+
+        renderApproversTable();
+        renderPeriodList();
+
+        if (state.periods.length === 0) {
+          state.activePeriod = null;
+          renderIcmalTable("ownIcmalBody", []);
+          $("ownPackagesBody").innerHTML = "";
+          $("ownChainBar").innerHTML = '<span style="color:var(--muted);font-size:0.82rem;">Henüz hakediş dönemi açılmadı.</span>';
+          updatePeriodButtons();
+          return;
+        }
+
+        const keepD = state.activePeriod && state.periods.find(d => d.id === state.activePeriod.id);
+        await selectOwnPeriod(keepD || state.periods[state.periods.length - 1]);
+      }
+
+      function statusBadge(durum) {
+        const d = (durum || "taslak").toLowerCase();
+        const map = {
+          taslak: ["st-taslak", "TASLAK"],
+          onayda: ["st-onayda", "ONAYDA"],
+          onaylandi: ["st-onaylandi", "ONAYLANDI"],
+          kilitli: ["st-kilitli", "KİLİTLİ"]
+        };
+        const [cls, txt] = map[d] || ["st-taslak", d.toUpperCase()];
+        return `<span class="st-pill ${cls}">${txt}</span>`;
+      }
+
+      function renderPeriodList() {
+        const box = $("periodList");
+        if (state.periods.length === 0) {
+          box.innerHTML = '<div class="empty-box">Henüz hakediş dönemi yok.</div>';
+          return;
+        }
+        box.innerHTML = state.periods.map(d => {
+          const sel = state.activePeriod && state.activePeriod.id === d.id ? " selected" : "";
+          return `
+            <div class="list-item${sel}" data-period-id="${esc(d.id)}">
+              <div class="list-item-top">
+                <span>#${String(d.hakedis_no).padStart(2, "0")} — ${esc(d.donem_adi)}</span>
+                ${statusBadge(d.durum)}
+              </div>
+              <div class="list-item-sub">Dönem: ${esc(d.yil_ay)}</div>
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll("[data-period-id]").forEach(el => {
+          el.addEventListener("click", () => {
+            const d = state.periods.find(x => x.id === el.getAttribute("data-period-id"));
+            if (d) selectOwnPeriod(d);
+          });
+        });
+      }
+
+      async function selectOwnPeriod(period) {
+        state.activePeriod = period;
+        renderPeriodList();
+
+        $("ownPeriodHeading").textContent = `Kümülatif İcmal — #${String(period.hakedis_no).padStart(2, "0")} ${period.donem_adi}`;
+        state.ownReport = computeCumulativeReport(state.activeProject, state.periods, state.packages, period);
+        $("ownPeriodSub").textContent = `Önceki Dönem Paket: ${state.ownReport.prevCount}  |  Bu Dönem Paket: ${state.ownReport.currPackages.length}  |  Toplam Poz: ${state.ownReport.rows.length}`;
+
+        renderIcmalTable("ownIcmalBody", state.ownReport.rows);
+
+        const pkgBody = $("ownPackagesBody");
+        if (state.ownReport.currPackages.length === 0) {
+          pkgBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">Bu döneme ait kayıtlı ataşman paketi yok.</td></tr>';
+        } else {
+          pkgBody.innerHTML = state.ownReport.currPackages.map(p => {
+            const dt = p.created_at ? new Date(p.created_at).toLocaleString("tr-TR") : "-";
+            return `
+              <tr>
+                <td><span class="st-pill st-kilitli">${esc(p.disiplin || "-")}</span></td>
+                <td>${esc(p.paket_adi)}</td>
+                <td>${esc(p.bolge || "-")}</td>
+                <td>${esc(p.form_no || "-")}</td>
+                <td style="color:var(--muted);white-space:nowrap;">${esc(dt)}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        try {
+          const ap = await api(`/rest/v1/prj_donem_onaylari?select=*&donem_id=eq.${encodeURIComponent(period.id)}&order=sira_no.asc`);
+          state.ownPeriodApprovals = Array.isArray(ap) ? ap : [];
+        } catch { state.ownPeriodApprovals = []; }
+
+        renderChainBar("ownChainBar", state.ownPeriodApprovals, state.projectApprovers, period);
+        updatePeriodButtons();
+      }
+
+      function renderChainBar(elId, periodApprovals, projectApprovers, period) {
+        const el = $(elId);
+        if (periodApprovals && periodApprovals.length > 0) {
+          const rev = periodApprovals.find(a => a.durum === "revizyon" && a.aciklama);
+          const steps = periodApprovals.map(a => {
+            const cls = a.durum === "onaylandi" ? "done" : (a.durum === "revizyon" ? "rev" : "wait");
+            const sym = a.durum === "onaylandi" ? "✓" : (a.durum === "revizyon" ? "↩" : "○");
+            return `<span class="chain-step ${cls}">${sym} ${a.sira_no}. ${esc(a.unvan || "Onay")}</span>`;
+          }).join('<span style="color:var(--muted);">→</span>');
+          const revHtml = rev ? `<span style="color:#FCA5A5;font-size:0.8rem;margin-left:8px;">Revizyon Notu: ${esc(rev.aciklama)}</span>` : "";
+          el.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);font-weight:600;">Onay Zinciri:</span> ${steps}${revHtml}`;
+          return;
+        }
+
+        if (projectApprovers && projectApprovers.length > 0) {
+          const steps = projectApprovers.map(a => `<span class="chain-step wait">○ ${a.sira_no}. ${esc(a.unvan)}</span>`).join('<span style="color:var(--muted);">→</span>');
+          el.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);font-weight:600;">Tanımlı Zincir (Taslak):</span> ${steps}`;
+          return;
+        }
+
+        const kilitli = period && period.durum === "kilitli";
+        el.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">${kilitli ? "Dönem KİLİTLİ." : "Onaylayıcı atanmadı — Yönetici doğrudan kilitleyebilir veya 'Onay Zinciri (1-2-3)' sekmesinden onaylayıcı ekleyebilir."}</span>`;
+      }
+
+      function updatePeriodButtons() {
+        const isAdmin = state.activeRole === "yonetici";
+        const p = state.activePeriod;
+        const durum = (p?.durum || "").toLowerCase();
+        const hasApprovers = state.projectApprovers.length > 0;
+
+        $("btnSubmitApproval").classList.toggle("hidden", !isAdmin || !hasApprovers);
+        $("btnSubmitApproval").disabled = !p || durum !== "taslak";
+
+        $("btnLockPeriod").classList.toggle("hidden", !isAdmin);
+        $("btnLockPeriod").disabled = !p || durum === "kilitli" || (hasApprovers && durum !== "onaylandi");
+
+        $("btnDeleteDraftPeriod").disabled = !isAdmin || state.periods.length === 0 || state.periods[state.periods.length - 1].durum !== "taslak";
+      }
+
+      function renderTeamTables() {
+        const isAdmin = state.activeRole === "yonetici";
+        const myId = state.session.user_id;
+
+        const mBody = $("teamMembersBody");
+        if (state.members.length === 0) {
+          mBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Kayıtlı personel yok.</td></tr>';
+        } else {
+          mBody.innerHTML = state.members.map(m => {
+            const isMe = m.kullanici_id === myId;
+            const rolePill = `<span class="role-pill role-${esc(m.rol)}">${esc(m.rol)}</span>`;
+            const actions = isAdmin && !isMe
+              ? `<div class="row">
+                   <select class="member-role-sel" data-uid="${esc(m.kullanici_id)}" style="width:118px;padding:5px 7px;font-size:0.8rem;">
+                     <option value="muhendis"${m.rol === "muhendis" ? " selected" : ""}>Mühendis</option>
+                     <option value="izleyici"${m.rol === "izleyici" ? " selected" : ""}>İzleyici</option>
+                     <option value="yonetici"${m.rol === "yonetici" ? " selected" : ""}>Yönetici</option>
+                   </select>
+                   <button type="button" class="btn btn-amber btn-sm btn-upd-role" data-uid="${esc(m.kullanici_id)}">↻</button>
+                   <button type="button" class="btn btn-red btn-sm btn-rem-member" data-uid="${esc(m.kullanici_id)}" data-name="${esc(m.ad_soyad || m.eposta || '')}">✕</button>
+                 </div>`
+              : `<span style="color:var(--muted);font-size:0.78rem;">${isMe ? "Siz" : "-"}</span>`;
+
+            return `
+              <tr>
+                <td>${esc(m.ad_soyad || "-")}</td>
+                <td>${esc(m.eposta || "-")}</td>
+                <td>${esc(m.telefon || "-")}</td>
+                <td>${rolePill}</td>
+                <td>${actions}</td>
+              </tr>
+            `;
+          }).join("");
+
+          mBody.querySelectorAll(".btn-upd-role").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const uid = btn.getAttribute("data-uid");
+              const sel = mBody.querySelector(`.member-role-sel[data-uid="${uid}"]`);
+              if (!sel) return;
+              try {
+                await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(uid)}`, {
+                  method: "PATCH", body: { rol: sel.value }
+                });
+                showAlert("globalAlert", "Personel rolü güncellendi.", "ok");
+                await loadCompanyContext(state.activeCompany);
+              } catch (err) { showAlert("globalAlert", err.message, "err"); }
+            });
+          });
+
+          mBody.querySelectorAll(".btn-rem-member").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const uid = btn.getAttribute("data-uid");
+              const nm = btn.getAttribute("data-name") || "Bu personel";
+              if (!confirm(`'${nm}' ekipten çıkarılsın mı? Koltuk hemen boşalır, geçmiş hakediş kayıtları korunur.`)) return;
+              try {
+                await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(uid)}`, {
+                  method: "PATCH", body: { aktif: false }
+                });
+                showAlert("globalAlert", "Personel ekipten çıkarıldı; koltuk boşaltıldı.", "ok");
+                await loadCompanyContext(state.activeCompany);
+              } catch (err) { showAlert("globalAlert", err.message, "err"); }
+            });
+          });
+        }
+
+        const iBody = $("pendingInvitesBody");
+        if (state.pendingInvites.length === 0) {
+          iBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Bekleyen davet yok.</td></tr>';
+        } else {
+          iBody.innerHTML = state.pendingInvites.map(inv => {
+            const tip = inv.davet_tipi === "onaylayici"
+              ? `Onay ${inv.onay_sira_no}. Sıra (${inv.unvan || "-"})`
+              : `Ekip (${inv.rol || "muhendis"})`;
+            const mTip = inv.hesap_var_mi ? "Bilgilendirme" : "Hesap Oluştur";
+            const btn = isAdmin
+              ? `<button type="button" class="btn btn-red btn-sm btn-cancel-inv" data-id="${esc(inv.id)}">✕ İptal</button>`
+              : "-";
+            return `
+              <tr>
+                <td>${esc(inv.eposta)}</td>
+                <td>${esc(tip)}</td>
+                <td><span class="st-pill st-onayda">${esc(mTip)}</span></td>
+                <td>${btn}</td>
+              </tr>
+            `;
+          }).join("");
+
+          iBody.querySelectorAll(".btn-cancel-inv").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              try {
+                await api(`/rest/v1/prj_davetler?id=eq.${encodeURIComponent(btn.getAttribute("data-id"))}`, {
+                  method: "PATCH", body: { durum: "iptal" }
+                });
+                showAlert("globalAlert", "Davet iptal edildi.", "ok");
+                await loadCompanyContext(state.activeCompany);
+              } catch (err) { showAlert("globalAlert", err.message, "err"); }
+            });
+          });
+        }
+      }
+
+      function renderApproversTable() {
+        const isAdmin = state.activeRole === "yonetici";
+        const body = $("approversBody");
+        if (state.projectApprovers.length === 0) {
+          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Bu proje için henüz onaylayıcı atanmadı.</td></tr>';
+          return;
+        }
+        body.innerHTML = state.projectApprovers.map(a => {
+          const linked = !!a.kullanici_id;
+          const badge = linked
+            ? '<span class="st-pill st-onaylandi">Hesap Eşleşti</span>'
+            : '<span class="st-pill st-onayda">Hesap Bekliyor</span>';
+          const btn = isAdmin
+            ? `<button type="button" class="btn btn-red btn-sm btn-rem-ap" data-id="${esc(a.id)}">✕ Kaldır</button>`
+            : "-";
+          return `
+            <tr>
+              <td style="font-weight:700;color:#7DD3FC;">${a.sira_no}. Sıra</td>
+              <td>${esc(a.unvan)}</td>
+              <td>${esc(a.eposta)}</td>
+              <td>${badge}</td>
+              <td>${btn}</td>
+            </tr>
+          `;
+        }).join("");
+
+        body.querySelectorAll(".btn-rem-ap").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Seçili onaylayıcı projeden kaldırılsın mı?")) return;
+            try {
+              await api(`/rest/v1/prj_proje_onaylayicilari?id=eq.${encodeURIComponent(btn.getAttribute("data-id"))}`, {
+                method: "PATCH", body: { aktif: false }
+              });
+              showAlert("globalAlert", "Onaylayıcı kaldırıldı.", "ok");
+              await loadProjectContext(state.activeProject);
+            } catch (err) { showAlert("globalAlert", err.message, "err"); }
+          });
+        });
+
+        // Bir sonraki boş sırayı otomatik seç
+        const used = new Set(state.projectApprovers.map(a => a.sira_no));
+        for (const s of [1, 2, 3]) {
+          if (!used.has(s)) { $("selApproverOrder").value = String(s); break; }
+        }
+      }
+
+      async function sendInviteWithEmail(payload) {
+        const res = await api("/rest/v1/rpc/prj_eposta_davet_et", { method: "POST", body: payload });
+        let mailMsg = "";
+        let mailOk = false;
+        try {
+          await api("/functions/v1/davet-mail-gonder", {
+            method: "POST",
+            body: {
+              davet_id: res.davet_id,
+              hedef_eposta: res.hedef_eposta,
+              hesap_var: res.hesap_var,
+              mail_tipi: res.mail_tipi,
+              firma_adi: res.firma_adi || state.activeCompany?.ad || "FiNeTCAD",
+              proje_adi: res.proje_adi || state.activeProject?.ad || "",
+              rol_etiketi: res.rol_etiketi || "",
+              davet_eden_eposta: state.session.email || ""
+            }
+          });
+          mailOk = true;
+          mailMsg = res.hesap_var ? "Bilgilendirme e-postası gönderildi." : "Hesap oluşturma davet e-postası gönderildi.";
+        } catch (mErr) {
+          mailMsg = "Kayıt işlendi fakat mail gönderilemedi: " + mErr.message;
+        }
+        return { mesaj: res.mesaj || "İşlem tamamlandı.", mailOk, mailMsg };
+      }
+
+      // =====================================================================
+      // OLAY DİNLEYİCİLER
+      // =====================================================================
+      $("tabAuthLogin").addEventListener("click", () => setAuthMode("login"));
+      $("tabAuthSignup").addEventListener("click", () => setAuthMode("signup"));
+
+      $("btnTogglePwd").addEventListener("click", () => {
+        const inp = $("authPassword");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      $("authForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = $("authEmail").value.trim();
+        const password = $("authPassword").value;
+        const btn = $("btnAuthSubmit");
+        btn.disabled = true;
+        showAlert("authAlert", "İşlem yapılıyor...", "info");
+
+        try {
+          if (state.authMode === "login") {
+            const resp = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+              body: JSON.stringify({ email, password })
+            });
+            if (!resp.ok) throw new Error(await parseError(resp, "E-posta veya şifre hatalı."));
+            applyAuthResponse(await resp.json());
+            try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
+            updateHeaderUI();
+            await loadAllData();
+          } else {
+            const fullName = $("authFullName").value.trim();
+            const phone = $("authPhone").value.trim();
+            if (!fullName || !phone) throw new Error("Kayıt için Ad Soyad ve Telefon alanları zorunludur.");
+
+            const resp = await fetch(SUPABASE_URL + "/auth/v1/signup", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+              body: JSON.stringify({
+                email, password,
+                data: { full_name: fullName, phone_number: phone, lang: "tr" }
+              })
+            });
+            if (!resp.ok) throw new Error(await parseError(resp, "Kayıt oluşturulamadı."));
+            const data = await resp.json();
+            if (data.access_token) {
+              applyAuthResponse(data);
+              try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
+              updateHeaderUI();
+              await loadAllData();
+            } else {
+              showAlert("authAlert", "Kayıt alındı! E-posta kutunuza gelen doğrulama bağlantısına tıkladıktan sonra giriş yapabilirsiniz.", "ok");
+              setAuthMode("login");
+            }
+          }
+        } catch (err) {
+          showAlert("authAlert", err.message, "err");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("btnResetPwd").addEventListener("click", async () => {
+        const email = $("authEmail").value.trim();
+        if (!email) { showAlert("authAlert", "Önce e-posta adresinizi yazın.", "err"); return; }
+        try {
+          const resp = await fetch(SUPABASE_URL + "/auth/v1/recover", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+            body: JSON.stringify({ email, redirect_to: RESET_URL })
+          });
+          if (!resp.ok) throw new Error(await parseError(resp, "Sıfırlama bağlantısı gönderilemedi."));
+          showAlert("authAlert", "Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.", "ok");
+        } catch (err) { showAlert("authAlert", err.message, "err"); }
+      });
+
+      $("btnSignOut").addEventListener("click", signOut);
+      $("btnRefreshAll").addEventListener("click", loadAllData);
+      $("btnReloadApprovals").addEventListener("click", loadApprovalTasks);
+
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+      });
+
+      $("selCompany").addEventListener("change", async () => {
+        const c = state.companies.find(x => x.id === $("selCompany").value);
+        if (c) { state.activeCompany = c; await loadCompanyContext(c); }
+      });
+
+      $("selProject").addEventListener("change", async () => {
+        const p = state.projects.find(x => x.id === $("selProject").value);
+        if (p) { state.activeProject = p; await loadProjectContext(p); }
+      });
+
+      async function copyInviteCode() {
+        const code = state.activeCompany?.davet_kodu;
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          showAlert("globalAlert", `Ekip davet kodu (${code}) panoya kopyalandı.`, "ok");
+        } catch {}
+      }
+      $("btnCopyCodeTop").addEventListener("click", copyInviteCode);
+      $("btnCopyCodeTeam").addEventListener("click", copyInviteCode);
+
+      $("btnCreateCompany").addEventListener("click", async () => {
+        const ad = prompt("Yeni Firma / Ortak Girişim Adı:");
+        if (!ad || !ad.trim()) return;
+        try {
+          await api("/rest/v1/prj_firmalar", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: { ad: ad.trim(), olusturan_id: state.session.user_id }
+          });
+          showAlert("globalAlert", "Firma oluşturuldu.", "ok");
+          await loadCompanies();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnRenameCompany").addEventListener("click", async () => {
+        if (!state.activeCompany) return;
+        const yeniAd = prompt("Yeni Firma Adı:", state.activeCompany.ad);
+        if (!yeniAd || !yeniAd.trim() || yeniAd.trim() === state.activeCompany.ad) return;
+        try {
+          await api(`/rest/v1/prj_firmalar?id=eq.${encodeURIComponent(state.activeCompany.id)}`, {
+            method: "PATCH", body: { ad: yeniAd.trim() }
+          });
+          showAlert("globalAlert", "Firma adı güncellendi.", "ok");
+          await loadCompanies();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnJoinCompany").addEventListener("click", async () => {
+        const kod = prompt("Yöneticinizden aldığınız Ekip Davet Kodu:");
+        if (!kod || !kod.trim()) return;
+        try {
+          const msg = await api("/rest/v1/rpc/prj_davet_kodu_ile_katil", {
+            method: "POST", body: { p_davet_kodu: kod.trim().toUpperCase() }
+          });
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Firmaya katıldınız.", "ok");
+          await loadCompanies();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnRegenCode").addEventListener("click", async () => {
+        if (!state.activeCompany) return;
+        if (!confirm("Yeni davet kodu üretilsin mi? Eski kod geçersiz olur.")) return;
+        const yeniKod = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).replace(/-/g, "").slice(0, 8).toUpperCase();
+        try {
+          await api(`/rest/v1/prj_firmalar?id=eq.${encodeURIComponent(state.activeCompany.id)}`, {
+            method: "PATCH", body: { davet_kodu: yeniKod }
+          });
+          showAlert("globalAlert", `Yeni davet kodu oluşturuldu: ${yeniKod}`, "ok");
+          await loadCompanies();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnOpenNextPeriod").addEventListener("click", async () => {
+        if (!state.activeProject) return;
+        const openP = state.periods.find(d => d.durum !== "kilitli");
+        if (openP) {
+          showAlert("globalAlert", `Mevcut açık dönem (#${String(openP.hakedis_no).padStart(2, "0")}) kilitlenmeden sonraki dönem açılamaz.`, "err");
+          return;
+        }
+        const nextNo = state.periods.length === 0 ? 1 : Math.max(...state.periods.map(d => d.hakedis_no)) + 1;
+        let baseDate = new Date();
+        if (state.activeProject.baslangic_yil_ay && /^\d{4}-\d{2}$/.test(state.activeProject.baslangic_yil_ay)) {
+          const [y, m] = state.activeProject.baslangic_yil_ay.split("-").map(Number);
+          baseDate = new Date(y, m - 1 + (nextNo - 1), 1);
+        }
+        const yilAy = `${baseDate.getFullYear()}-${String(baseDate.getMonth() + 1).padStart(2, "0")}`;
+        const donemAdi = baseDate.toLocaleDateString("tr-TR", { month: "long", year: "numeric" }).toUpperCase("tr-TR");
+        if (!confirm(`Hakediş #${String(nextNo).padStart(2, "0")} (${donemAdi}) açılsın mı?`)) return;
+
+        try {
+          await api("/rest/v1/prj_donemler", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: { proje_id: state.activeProject.id, hakedis_no: nextNo, yil_ay: yilAy, donem_adi: donemAdi, durum: "taslak" }
+          });
+          showAlert("globalAlert", `Hakediş #${String(nextNo).padStart(2, "0")} (${donemAdi}) açıldı.`, "ok");
+          await loadProjectContext(state.activeProject);
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnSubmitApproval").addEventListener("click", async () => {
+        if (!state.activePeriod) return;
+        if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} (${state.activePeriod.donem_adi}) 1→2→3 onay zincirine gönderilsin mi?`)) return;
+        try {
+          const hash = await sha256Hex(JSON.stringify(state.ownReport?.rows || []));
+          const msg = await api("/rest/v1/rpc/prj_donem_onaya_gonder", {
+            method: "POST", body: { p_donem_id: state.activePeriod.id, p_sha256: hash }
+          });
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem onaya gönderildi.", "ok");
+          await loadProjectContext(state.activeProject);
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnLockPeriod").addEventListener("click", async () => {
+        if (!state.activePeriod) return;
+        if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} kalıcı olarak KİLİTLENSİN Mİ?`)) return;
+        try {
+          await api(`/rest/v1/prj_donemler?id=eq.${encodeURIComponent(state.activePeriod.id)}`, {
+            method: "PATCH",
+            body: { durum: "kilitli", kilitlenme_tarihi: new Date().toISOString(), kilitleyen_id: state.session.user_id }
+          });
+          showAlert("globalAlert", "Hakediş dönemi kilitlendi.", "ok");
+          await loadProjectContext(state.activeProject);
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnDeleteDraftPeriod").addEventListener("click", async () => {
+        if (state.periods.length === 0) return;
+        const last = state.periods[state.periods.length - 1];
+        if (!confirm(`En sondaki boş taslak dönem (#${String(last.hakedis_no).padStart(2, "0")} — ${last.donem_adi}) silinsin mi?`)) return;
+        try {
+          await api(`/rest/v1/prj_donemler?id=eq.${encodeURIComponent(last.id)}&durum=eq.taslak`, { method: "DELETE" });
+          showAlert("globalAlert", "Son boş taslak dönem silindi.", "ok");
+          await loadProjectContext(state.activeProject);
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      });
+
+      $("btnExportOwnExcel").addEventListener("click", () => exportReportExcel(state.ownReport, state.activeProject?.kayit_firma_ismi));
+      $("btnApExcel").addEventListener("click", () => exportReportExcel(state.selectedTaskReport, "Inceleme"));
+
+      async function handleApprovalDecision(karar) {
+        if (!state.selectedTask) return;
+        const note = $("txtApNote").value.trim();
+        if (karar === "revizyon" && !note) {
+          showAlert("globalAlert", "Revizyon istemek için açıklama yazmalısınız.", "err");
+          return;
+        }
+        try {
+          const msg = await api("/rest/v1/rpc/prj_donem_onay_ver", {
+            method: "POST",
+            body: { p_donem_id: state.selectedTask.donem_id, p_karar: karar, p_aciklama: note || null }
+          });
+          $("txtApNote").value = "";
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Kararınız kaydedildi.", "ok");
+          await loadAllData();
+        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+      }
+      $("btnApApprove").addEventListener("click", () => handleApprovalDecision("onaylandi"));
+      $("btnApRevise").addEventListener("click", () => handleApprovalDecision("revizyon"));
+
+      $("teamInviteForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.activeCompany) return;
+        const email = $("txtTeamInviteEmail").value.trim().toLowerCase();
+        const rol = $("selTeamInviteRole").value;
+        const btn = $("btnSendTeamInvite");
+        btn.disabled = true;
+        try {
+          const res = await sendInviteWithEmail({
+            p_firma_id: state.activeCompany.id,
+            p_proje_id: null,
+            p_eposta: email,
+            p_davet_tipi: "ekip",
+            p_rol: rol,
+            p_onay_sira_no: null,
+            p_unvan: null
+          });
+          $("txtTeamInviteEmail").value = "";
+          showAlert("globalAlert", `${res.mesaj} (${res.mailMsg})`, res.mailOk ? "ok" : "err");
+          await loadCompanyContext(state.activeCompany);
+        } catch (err) {
+          showAlert("globalAlert", err.message, "err");
+        } finally { btn.disabled = false; }
+      });
+
+      $("approverForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!state.activeCompany || !state.activeProject) return;
+        const email = $("txtApproverEmail").value.trim().toLowerCase();
+        const unvan = $("txtApproverTitle").value.trim();
+        const sira = Number($("selApproverOrder").value);
+        const btn = $("btnAddApprover");
+        btn.disabled = true;
+        try {
+          const res = await sendInviteWithEmail({
+            p_firma_id: state.activeCompany.id,
+            p_proje_id: state.activeProject.id,
+            p_eposta: email,
+            p_davet_tipi: "onaylayici",
+            p_rol: "izleyici",
+            p_onay_sira_no: sira,
+            p_unvan: unvan
+          });
+          $("txtApproverEmail").value = "";
+          showAlert("globalAlert", `${res.mesaj} (${res.mailMsg})`, res.mailOk ? "ok" : "err");
+          await loadCompanyContext(state.activeCompany);
+        } catch (err) {
+          showAlert("globalAlert", err.message, "err");
+        } finally { btn.disabled = false; }
+      });
+
+      // Başlangıç: URL parametreleri (?mode=signup&email=... veya ?tab=onaylar)
+      const params = new URLSearchParams(window.location.search);
+      const qEmail = params.get("email");
+      const qMode = params.get("mode");
+      const qTab = params.get("tab");
+      if (qEmail) $("authEmail").value = qEmail;
+      if (qMode === "signup") setAuthMode("signup");
+      if (qTab && ["onaylar", "projeler", "ekip", "zincir"].includes(qTab)) switchTab(qTab);
+
+      state.session = loadSession();
+      updateHeaderUI();
+      if (state.session) {
+        loadAllData();
+      }
+    })();
+  </script>
+</body>
+</html>
