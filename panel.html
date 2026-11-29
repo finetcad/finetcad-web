@@ -88,7 +88,8 @@
     .btn-ghost { background: var(--card); border-color: var(--border); color: var(--text); }
     .btn-ghost:hover:not(:disabled) { border-color: var(--blue); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
-    .btn-icon { padding: 5px 10px; font-size: 0.9rem; line-height: 1; min-width: 38px; }
+    .btn-icon { padding: 5px 9px; font-size: 0.9rem; line-height: 1; min-width: 34px; height: 32px; }
+    .copy-svg { width: 15px; height: 15px; display: block; }
 
     /* Auth Card */
     .auth-wrap {
@@ -96,13 +97,14 @@
       display: flex; align-items: center; justify-content: center; padding: 24px 16px;
     }
     .auth-card {
-      width: 100%; max-width: 470px;
+      width: 100%; max-width: 480px;
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      overflow: hidden; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+      overflow: visible; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
     .auth-head {
       display: flex; align-items: center; gap: 14px;
       padding: 20px 24px; background: var(--bg-soft); border-bottom: 3px solid var(--blue);
+      border-radius: 12px 12px 0 0;
     }
     .auth-logo {
       width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
@@ -130,6 +132,7 @@
     .field { margin-bottom: 12px; }
     .pwd-wrap { display: flex; gap: 6px; }
     .pwd-wrap input { flex: 1; }
+    .pwd-wrap .btn-icon { height: auto; min-width: 40px; }
 
     /* Password Strength Meter */
     .pwd-meter { margin-top: 7px; }
@@ -146,23 +149,71 @@
       background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.5); color: #86EFAC;
     }
 
-    /* Phone Row with Flag */
-    .phone-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; }
-    .country-box {
-      display: flex; align-items: center; gap: 6px;
-      background: #101620; border: 1px solid var(--border); border-radius: 7px; padding: 0 6px 0 8px;
-      height: 38px;
+    /* Custom Flag Country Dropdown + Phone Row */
+    .phone-row { display: grid; grid-template-columns: 148px 1fr; gap: 8px; align-items: center; }
+    .cc-picker { position: relative; }
+    .cc-trigger {
+      width: 100%; height: 38px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #101620; border: 1px solid var(--border); border-radius: 7px;
+      padding: 0 9px; color: var(--text); font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; transition: border-color 0.15s ease;
     }
-    .country-box:focus-within { border-color: var(--blue); }
-    .country-flag { width: 22px; height: 15px; border-radius: 2px; overflow: hidden; flex-shrink: 0; border: 1px solid #475569; }
-    .country-box select {
-      border: none; background: transparent; padding: 4px 2px; font-size: 0.83rem; font-weight: 600;
-      color: var(--text); width: 100%; cursor: pointer;
+    .cc-trigger:hover, .cc-picker.open .cc-trigger { border-color: var(--blue); }
+    .cc-trigger-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .cc-caret { width: 12px; height: 12px; color: var(--muted); flex-shrink: 0; transition: transform 0.15s ease; }
+    .cc-picker.open .cc-caret { transform: rotate(180deg); color: var(--blue); }
+    .cc-flag {
+      width: 22px; height: 15px; border-radius: 2px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid #475569; display: inline-flex; align-items: center; justify-content: center;
     }
-    .country-box select option { background: #1A2028; color: #ECF1F7; }
+    .cc-flag svg { width: 22px; height: 15px; display: block; }
+    .cc-menu {
+      position: absolute; top: calc(100% + 5px); left: 0; z-index: 140;
+      width: 270px; max-height: 250px; overflow-y: auto;
+      background: #141B25; border: 1px solid var(--blue); border-radius: 9px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65); padding: 4px;
+    }
+    .cc-opt {
+      width: 100%; display: flex; align-items: center; gap: 9px;
+      padding: 7px 9px; border: none; border-radius: 6px;
+      background: transparent; color: var(--text); font-size: 0.83rem;
+      cursor: pointer; text-align: left;
+    }
+    .cc-opt:hover { background: #233042; }
+    .cc-opt.selected { background: rgba(14, 165, 233, 0.22); color: #fff; font-weight: 600; }
+    .cc-opt-code { color: #7DD3FC; font-family: Consolas, monospace; font-weight: 700; min-width: 44px; }
+    .cc-opt-name { color: var(--muted); font-size: 0.78rem; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cc-opt.selected .cc-opt-name { color: #E2E8F0; }
+
     .tel-counter { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
     .tel-counter.ok { color: #86EFAC; }
     .tel-counter.warn { color: #FCD34D; }
+
+    /* KVKK & Commercial Consent */
+    .consent-box {
+      margin: 12px 0 4px; padding: 11px 12px; border-radius: 8px;
+      background: #111824; border: 1px solid #2B394E;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .consent-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      font-size: 0.77rem; line-height: 1.45; color: #CBD5E1; cursor: pointer;
+    }
+    .consent-item input[type="checkbox"] {
+      width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0;
+      accent-color: var(--blue); cursor: pointer;
+    }
+    .link-btn {
+      background: none; border: none; padding: 0; color: #38BDF8;
+      font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+    }
+    .link-btn:hover { color: #7DD3FC; }
+    .req-star { color: #F87171; font-weight: 700; }
+    .opt-tag {
+      font-size: 0.69rem; color: var(--muted); background: #1A2434;
+      border: 1px solid #334155; border-radius: 999px; padding: 1px 6px; margin-left: 4px;
+    }
 
     /* Remember Me */
     .remember-row {
@@ -240,7 +291,7 @@
     .code-pill {
       font-family: Consolas, monospace; font-weight: 700; color: #7DD3FC;
       background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(14, 165, 233, 0.35);
-      padding: 2px 8px; border-radius: 6px; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 6px; letter-spacing: 0.06em;
     }
 
     /* Status Badges */
@@ -274,7 +325,7 @@
     tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
     td.num, th.num { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
 
-    /* Approval Chain Bar */
+    /* Approval Chain Bar & Progress Cards (Tab 4) */
     .chain-bar {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border);
@@ -286,8 +337,33 @@
       border: 1px solid var(--border); background: var(--card);
     }
     .chain-step.done { border-color: var(--green); color: #86EFAC; background: rgba(34, 197, 94, 0.14); }
+    .chain-step.active { border-color: var(--amber); color: #FCD34D; background: rgba(245, 158, 11, 0.15); }
     .chain-step.rev { border-color: var(--red); color: #FCA5A5; background: rgba(239, 68, 68, 0.14); }
     .chain-step.wait { border-color: #475569; color: var(--muted); }
+
+    .progress-list { display: flex; flex-direction: column; gap: 12px; }
+    .progress-card {
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 9px; padding: 13px 14px;
+    }
+    .progress-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .progress-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+    }
+    .step-tile {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 11px; font-size: 0.81rem;
+    }
+    .step-tile.done { border-color: rgba(34, 197, 94, 0.55); background: rgba(34, 197, 94, 0.07); }
+    .step-tile.active { border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.08); }
+    .step-tile.rev { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.08); }
+    .step-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 700; margin-bottom: 4px; }
+    .step-tile-mail { color: var(--muted); font-size: 0.77rem; word-break: break-all; }
+    .step-tile-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #334155; font-size: 0.76rem; color: #E2E8F0; }
+    .step-tile-time { margin-top: 4px; font-size: 0.72rem; color: var(--muted); }
 
     /* Toast / Alert */
     .alert {
@@ -306,17 +382,26 @@
       border: 1px dashed var(--border); border-radius: 8px; background: rgba(20, 25, 32, 0.45);
     }
 
-    /* Profile Edit Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 90;
-      background: rgba(5, 10, 18, 0.72); backdrop-filter: blur(4px);
+      background: rgba(5, 10, 18, 0.75); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-card {
-      width: 100%; max-width: 430px; background: var(--card);
+      width: 100%; max-width: 470px; background: var(--card);
       border: 1px solid var(--border); border-radius: 12px; padding: 20px;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      overflow: visible;
     }
+    .modal-card.legal {
+      max-width: 640px; max-height: 85vh; display: flex; flex-direction: column;
+    }
+    .legal-scroll {
+      overflow-y: auto; padding-right: 6px; font-size: 0.84rem; color: #CBD5E1; line-height: 1.65;
+    }
+    .legal-scroll h4 { color: #7DD3FC; margin: 12px 0 4px; font-size: 0.9rem; }
+    .legal-scroll ul { padding-left: 18px; margin: 4px 0 8px; }
 
     @media (max-width: 920px) {
       .split { grid-template-columns: 1fr; }
@@ -397,7 +482,7 @@
             <span id="rememberHint" style="font-size:0.74rem;color:var(--muted);"></span>
           </div>
 
-          <!-- Kayıt Modu: Ad Soyad + Bayraklı Telefon -->
+          <!-- Kayıt Modu: Ad Soyad + Bayraklı Özel Ülke Menülü Telefon + KVKK/İYS -->
           <div id="signupFields" class="hidden">
             <div class="field">
               <label class="lbl" for="authFullName">Ad Soyad</label>
@@ -410,12 +495,35 @@
                 <span id="telCounter" class="tel-counter">0/10 hane (5XX XXX XX XX)</span>
               </div>
               <div class="phone-row">
-                <div class="country-box">
-                  <span id="countryFlag" class="country-flag" aria-hidden="true"></span>
-                  <select id="selCountry" aria-label="Ülke Kodu"></select>
+                <div id="authCountryPicker" class="cc-picker">
+                  <button id="authCountryBtn" type="button" class="cc-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cc-trigger-left">
+                      <span id="authCountryFlag" class="cc-flag"></span>
+                      <span id="authCountryLabel">TR +90</span>
+                    </span>
+                    <svg class="cc-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 6 8 10 12 6"/></svg>
+                  </button>
+                  <div id="authCountryMenu" class="cc-menu hidden" role="listbox"></div>
                 </div>
                 <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="5XX XXX XX XX" />
               </div>
+            </div>
+
+            <div class="consent-box">
+              <label class="consent-item" for="chkKvkk">
+                <input id="chkKvkk" type="checkbox" />
+                <span>
+                  <button type="button" id="btnOpenKvkk" class="link-btn">KVKK Aydınlatma Metni</button> ve
+                  <button type="button" id="btnOpenTerms" class="link-btn">Kullanıcı Sözleşmesi</button>'ni okudum, kişisel verilerimin hizmet sunumu kapsamında işlenmesini onaylıyorum. <span class="req-star">*</span>
+                </span>
+              </label>
+
+              <label class="consent-item" for="chkMarketing">
+                <input id="chkMarketing" type="checkbox" />
+                <span>
+                  Yeni sürüm, indirim, kampanya ve teknik bilgilendirmeler için <strong>SMS, telefon ve e-posta</strong> ile tarafıma ticari elektronik ileti gönderilmesine onay veriyorum. <span class="opt-tag">İsteğe bağlı</span>
+                </span>
+              </label>
             </div>
           </div>
 
@@ -470,7 +578,7 @@
         👥 Ekip &amp; Yetkiler
       </button>
       <button type="button" class="tab-btn" data-tab="zincir">
-        🔗 Onay Zinciri
+        🔗 Onay Zinciri &amp; Süreç
       </button>
       <button id="btnRefreshAll" type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;">↻ Yenile</button>
     </div>
@@ -571,7 +679,9 @@
           <div class="row">
             <span style="color:var(--muted);">Ekip Davet Kodu:</span>
             <span id="txtCompanyCode" class="code-pill">-</span>
-            <button id="btnCopyCodeTop" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala">📋</button>
+            <button id="btnCopyCodeTop" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala" aria-label="Kopyala">
+              <svg class="copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
           </div>
           <div id="txtQuotaSummary" style="color:#7DD3FC;font-weight:600;"></div>
         </div>
@@ -653,7 +763,9 @@
           <div class="row">
             <span style="color:var(--muted);font-size:0.83rem;">Kod:</span>
             <span id="txtTeamCode" class="code-pill">-</span>
-            <button id="btnCopyCodeTeam" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala">📋</button>
+            <button id="btnCopyCodeTeam" type="button" class="btn btn-ghost btn-icon" title="Davet kodunu kopyala" aria-label="Kopyala">
+              <svg class="copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
             <button id="btnRegenCode" type="button" class="btn btn-amber btn-sm">↻ Kodu Yenile</button>
           </div>
         </div>
@@ -719,7 +831,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SEKME 4: PROJE ONAY ZİNCİRİ                                          -->
+    <!-- SEKME 4: PROJE ONAY ZİNCİRİ & HAKEDİŞ ONAY SÜRECİ TAKİBİ             -->
     <!-- =================================================================== -->
     <section id="pane-zincir" class="hidden">
       <div class="card">
@@ -729,6 +841,10 @@
             <div class="card-sub">
               Teknik Ofis / Müşavir / İdare onaylayıcılarını sırasıyla atayın. Onaylayıcıların kendi hesapları bu projeden tamamen izole kalır ve tarayıcıdan onay verebilirler.
             </div>
+          </div>
+          <div style="min-width:240px;">
+            <label class="lbl" for="selChainProject">Proje Seçimi</label>
+            <select id="selChainProject"></select>
           </div>
         </div>
 
@@ -771,10 +887,22 @@
           </table>
         </div>
       </div>
+
+      <!-- Hakediş Onay Süreci Takip Kartı -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Hakediş Dönemleri Onay Süreci Takibi</div>
+            <div class="card-sub">Seçili projedeki tüm hakediş dönemlerinin onay kademelerini, kimde beklediğini, onay tarihlerini ve revizyon notlarını canlı izleyin.</div>
+          </div>
+          <button id="btnReloadChainProgress" type="button" class="btn btn-ghost btn-sm">↻ Süreci Yenile</button>
+        </div>
+        <div id="chainProgressList" class="progress-list"></div>
+      </div>
     </section>
   </main>
 
-  <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI -->
+  <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI (Bayraklı Özel Ülke Menülü Telefon + İletişim Tercihi) -->
   <div id="profileModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="card-head">
@@ -784,20 +912,59 @@
       <p class="card-sub" style="margin-bottom:14px;">
         Ad Soyad ve Telefon bilgileriniz hem hesabınıza hem de üyesi olduğunuz firma personel listesine kaydedilir.
       </p>
+      <div id="profAlert" class="alert"></div>
       <form id="profileForm">
         <div class="field">
           <label class="lbl" for="profFullName">Ad Soyad</label>
           <input id="profFullName" type="text" required placeholder="Adınız Soyadınız" />
         </div>
+
         <div class="field">
-          <label class="lbl" for="profPhone">Telefon Numarası</label>
-          <input id="profPhone" type="tel" required placeholder="+905XXXXXXXXX" />
+          <div class="lbl-row">
+            <label class="lbl" for="profPhone">Telefon Numarası (başında 0 olmadan)</label>
+            <span id="profTelCounter" class="tel-counter">0/10 hane (5XX XXX XX XX)</span>
+          </div>
+          <div class="phone-row">
+            <div id="profCountryPicker" class="cc-picker">
+              <button id="profCountryBtn" type="button" class="cc-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="cc-trigger-left">
+                  <span id="profCountryFlag" class="cc-flag"></span>
+                  <span id="profCountryLabel">TR +90</span>
+                </span>
+                <svg class="cc-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div id="profCountryMenu" class="cc-menu hidden" role="listbox"></div>
+            </div>
+            <input id="profPhone" type="tel" inputmode="numeric" maxlength="10" required placeholder="5XX XXX XX XX" />
+          </div>
         </div>
+
+        <div class="consent-box" style="margin-top:6px;">
+          <label class="consent-item" for="profMarketing">
+            <input id="profMarketing" type="checkbox" />
+            <span>Kampanya, indirim ve yeni sürüm duyuruları için <strong>SMS, telefon ve e-posta</strong> ile iletişime geçilmesine onay veriyorum.</span>
+          </label>
+        </div>
+
         <div class="row" style="justify-content:flex-end;margin-top:14px;">
           <button id="btnCancelProfile" type="button" class="btn btn-ghost">İptal</button>
           <button id="btnSaveProfile" type="submit" class="btn btn-green">Kaydet</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- KVKK / KULLANICI SÖZLEŞMESİ MODALI -->
+  <div id="legalModal" class="modal-backdrop hidden">
+    <div class="modal-card legal">
+      <div class="card-head">
+        <div id="legalTitle" class="card-title">KVKK Aydınlatma Metni</div>
+        <button id="btnCloseLegal" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <div id="legalBody" class="legal-scroll"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
+        <button id="btnOkLegal" type="button" class="btn btn-blue btn-sm">Anladım / Kapat</button>
+      </div>
     </div>
   </div>
 
@@ -850,6 +1017,7 @@
         packages: [],
         ownReport: null,
         ownPeriodApprovals: [],
+        allProjectApprovalsByPeriod: new Map(),
         members: [],
         pendingInvites: [],
         projectApprovers: [],
@@ -877,7 +1045,7 @@
       }
 
       // =====================================================================
-      // BAYRAKLI TELEFON YARDIMCILARI (Civil 3D Penceresiyle Birebir)
+      // ÖZEL BAYRAKLI ÜLKE SEÇİCİ + TELEFON DOĞRULAMA (Kayıt & Profil Ortak)
       // =====================================================================
       function flagSvg(iso) {
         const h = (c1, c2, c3) =>
@@ -907,59 +1075,203 @@
         }
       }
 
-      function initCountrySelect() {
-        const sel = $("selCountry");
-        sel.innerHTML = COUNTRIES.map((c, idx) =>
-          `<option value="${idx}">${c.iso} ${c.code}</option>`
-        ).join("");
-        sel.value = "0";
-        applyCountryRule();
-      }
+      const pickers = [];
 
-      function currentCountry() {
-        return COUNTRIES[Number($("selCountry").value) || 0] || COUNTRIES[0];
-      }
+      function createPhonePicker(cfg) {
+        const root = $(cfg.pickerId);
+        const btn = $(cfg.btnId);
+        const flagEl = $(cfg.flagId);
+        const labelEl = $(cfg.labelId);
+        const menuEl = $(cfg.menuId);
+        const inputEl = $(cfg.inputId);
+        const counterEl = $(cfg.counterId);
 
-      function applyCountryRule() {
-        const c = currentCountry();
-        $("countryFlag").innerHTML = flagSvg(c.iso);
-        const inp = $("authPhone");
-        inp.maxLength = c.max;
-        inp.placeholder = c.sample;
-        inp.title = `${c.name} (${c.code}) — Örnek: ${c.sample}`;
-        const digits = inp.value.replace(/\D/g, "").slice(0, c.max);
-        inp.value = digits;
-        updateTelCounter();
-      }
+        let selectedIdx = 0;
 
-      function updateTelCounter() {
-        const c = currentCountry();
-        const val = $("authPhone").value.replace(/\D/g, "");
-        const target = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
-        const el = $("telCounter");
-        el.textContent = `${val.length}/${target} hane (${c.sample})`;
+        function current() { return COUNTRIES[selectedIdx] || COUNTRIES[0]; }
 
-        const valid = val.length >= c.min && val.length <= c.max &&
-                      !val.startsWith("0") &&
-                      (!c.prefix || val.startsWith(c.prefix));
-        el.className = "tel-counter" + (val.length === 0 ? "" : (valid ? " ok" : " warn"));
-      }
-
-      function validateSignupPhone() {
-        const c = currentCountry();
-        const digits = $("authPhone").value.replace(/\D/g, "");
-        if (digits.startsWith("0")) {
-          return { ok: false, err: `Telefon numarasını başında 0 olmadan girin (örn. ${c.sample}).` };
+        function renderMenu() {
+          menuEl.innerHTML = COUNTRIES.map((c, idx) => `
+            <button type="button" class="cc-opt${idx === selectedIdx ? " selected" : ""}" data-idx="${idx}" role="option">
+              <span class="cc-flag">${flagSvg(c.iso)}</span>
+              <span class="cc-opt-code">${esc(c.iso)} ${esc(c.code)}</span>
+              <span class="cc-opt-name">${esc(c.name)}</span>
+            </button>
+          `).join("");
+          menuEl.querySelectorAll(".cc-opt").forEach(opt => {
+            opt.addEventListener("click", () => {
+              select(Number(opt.getAttribute("data-idx")));
+              close();
+              inputEl.focus();
+            });
+          });
         }
-        if (digits.length < c.min || digits.length > c.max) {
-          const adet = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
-          return { ok: false, err: `${c.name} (${c.code}) için telefon numarası tam ${adet} hane olmalıdır (Örnek: ${c.sample}).` };
+
+        function updateCounter() {
+          const c = current();
+          const val = inputEl.value.replace(/\D/g, "");
+          const target = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
+          counterEl.textContent = `${val.length}/${target} hane (${c.sample})`;
+          const valid = val.length >= c.min && val.length <= c.max &&
+                        !val.startsWith("0") &&
+                        (!c.prefix || val.startsWith(c.prefix));
+          counterEl.className = "tel-counter" + (val.length === 0 ? "" : (valid ? " ok" : " warn"));
         }
-        if (c.prefix && !digits.startsWith(c.prefix)) {
-          return { ok: false, err: `${c.name} cep telefonu '${c.prefix}' ile başlamalıdır (örn. ${c.sample}).` };
+
+        function select(idx) {
+          selectedIdx = idx >= 0 && idx < COUNTRIES.length ? idx : 0;
+          const c = current();
+          flagEl.innerHTML = flagSvg(c.iso);
+          labelEl.textContent = `${c.iso} ${c.code}`;
+          inputEl.maxLength = c.max;
+          inputEl.placeholder = c.sample;
+          inputEl.title = `${c.name} (${c.code}) — Örnek: ${c.sample}`;
+          inputEl.value = inputEl.value.replace(/\D/g, "").slice(0, c.max);
+          updateCounter();
+          renderMenu();
         }
-        return { ok: true, full: c.code + digits };
+
+        function open() {
+          pickers.forEach(p => { if (p !== apiObj) p.close(); });
+          root.classList.add("open");
+          menuEl.classList.remove("hidden");
+          btn.setAttribute("aria-expanded", "true");
+        }
+
+        function close() {
+          root.classList.remove("open");
+          menuEl.classList.add("hidden");
+          btn.setAttribute("aria-expanded", "false");
+        }
+
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (menuEl.classList.contains("hidden")) open(); else close();
+        });
+
+        inputEl.addEventListener("input", () => {
+          const c = current();
+          let digits = inputEl.value.replace(/\D/g, "");
+          if (digits.startsWith("0") && c.iso === "TR" && digits.length === 11) {
+            digits = digits.slice(1);
+          }
+          inputEl.value = digits.slice(0, c.max);
+          updateCounter();
+        });
+
+        function setFullNumber(fullPhone) {
+          const raw = String(fullPhone || "").trim().replace(/[\s\-()]/g, "");
+          if (!raw) { select(0); inputEl.value = ""; updateCounter(); return; }
+
+          // En uzun ülke alan kodunu eşleştir
+          const sorted = COUNTRIES.map((c, idx) => ({ c, idx }))
+            .sort((a, b) => b.c.code.length - a.c.code.length);
+          let matched = null;
+          for (const item of sorted) {
+            if (raw.startsWith(item.c.code)) {
+              matched = item;
+              break;
+            }
+          }
+          if (matched) {
+            select(matched.idx);
+            let rest = raw.slice(matched.c.code.length).replace(/\D/g, "");
+            if (rest.startsWith("0") && matched.c.iso === "TR") rest = rest.slice(1);
+            inputEl.value = rest.slice(0, matched.c.max);
+          } else {
+            select(0);
+            let d = raw.replace(/\D/g, "");
+            if (d.startsWith("90") && d.length >= 12) d = d.slice(2);
+            if (d.startsWith("0")) d = d.slice(1);
+            inputEl.value = d.slice(0, current().max);
+          }
+          updateCounter();
+        }
+
+        function validate() {
+          const c = current();
+          const digits = inputEl.value.replace(/\D/g, "");
+          if (digits.startsWith("0")) {
+            return { ok: false, err: `Telefon numarasını başında 0 olmadan girin (örn. ${c.sample}).` };
+          }
+          if (digits.length < c.min || digits.length > c.max) {
+            const adet = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
+            return { ok: false, err: `${c.name} (${c.code}) için telefon numarası tam ${adet} hane olmalıdır (Örnek: ${c.sample}).` };
+          }
+          if (c.prefix && !digits.startsWith(c.prefix)) {
+            return { ok: false, err: `${c.name} cep telefonu '${c.prefix}' ile başlamalıdır (örn. ${c.sample}).` };
+          }
+          return { ok: true, full: c.code + digits };
+        }
+
+        const apiObj = { select, open, close, setFullNumber, validate, root };
+        pickers.push(apiObj);
+        select(0);
+        return apiObj;
       }
+
+      document.addEventListener("click", (ev) => {
+        pickers.forEach(p => { if (!p.root.contains(ev.target)) p.close(); });
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          pickers.forEach(p => p.close());
+          $("legalModal").classList.add("hidden");
+        }
+      });
+
+      const signupPhonePicker = createPhonePicker({
+        pickerId: "authCountryPicker", btnId: "authCountryBtn", flagId: "authCountryFlag",
+        labelId: "authCountryLabel", menuId: "authCountryMenu", inputId: "authPhone", counterId: "telCounter"
+      });
+
+      const profilePhonePicker = createPhonePicker({
+        pickerId: "profCountryPicker", btnId: "profCountryBtn", flagId: "profCountryFlag",
+        labelId: "profCountryLabel", menuId: "profCountryMenu", inputId: "profPhone", counterId: "profTelCounter"
+      });
+
+      // =====================================================================
+      // KVKK AYDINLATMA METNİ & KULLANICI SÖZLEŞMESİ MODALI
+      // =====================================================================
+      function openLegalModal(type) {
+        if (type === "kvkk") {
+          $("legalTitle").textContent = "KVKK Aydınlatma Metni (6698 Sayılı Kanun)";
+          $("legalBody").innerHTML = `
+            <p><strong>Veri Sorumlusu:</strong> FiNeTCAD (<em>info@finetcad.com</em>)</p>
+            <h4>1. İşlenen Kişisel Veriler</h4>
+            <p>Ad soyad, e-posta adresi, telefon numarası, firma/proje üyelik rolleri, onay işlem kayıtları ve yazılım lisans/oturum güvenliği kayıtları.</p>
+            <h4>2. İşleme Amaçları</h4>
+            <ul>
+              <li>Kullanıcı hesabının oluşturulması, kimlik doğrulama ve bulut proje/hakediş hizmetlerinin sunulması,</li>
+              <li>Ekip davetleri, hakediş onay akışları ve teknik destek talepleri kapsamında tarafınızla iletişime geçilmesi,</li>
+              <li>Açık rızanız bulunması halinde (6563 sayılı ETK / İYS kapsamında) yeni sürüm, indirim ve kampanya bilgilendirmelerinin SMS, telefon veya e-posta ile iletilmesi,</li>
+              <li>Bilgi güvenliği, yetkisiz erişim önleme ve yasal yükümlülüklerin yerine getirilmesi.</li>
+            </ul>
+            <h4>3. Veri Aktarımı ve Saklama</h4>
+            <p>Verileriniz şifreli bağlantılar üzerinden bulut altyapısında saklanır; açık rızanız veya kanuni zorunluluk olmaksızın üçüncü taraflarla paylaşılmaz. Ticari ileti onayınızı dilediğiniz zaman Profil ekranından veya <strong>info@finetcad.com</strong> üzerinden geri alabilirsiniz.</p>
+            <h4>4. KVKK Madde 11 Haklarınız</h4>
+            <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme haklarınız için <strong>info@finetcad.com</strong> adresine başvurabilirsiniz.</p>
+          `;
+        } else {
+          $("legalTitle").textContent = "FiNeTCAD Kullanıcı Sözleşmesi";
+          $("legalBody").innerHTML = `
+            <h4>1. Hizmet Kapsamı</h4>
+            <p>FiNeTCAD; AutoCAD Civil 3D eklenti paketi ve bulut tabanlı proje, ekip, hakediş onayı ile şantiye dokümantasyonu portalı sunar.</p>
+            <h4>2. Hesap ve Güvenlik Sorumluluğu</h4>
+            <p>Kullanıcı, kayıt sırasında doğru ve güncel iletişim bilgileri vermeyi ve hesap erişim bilgilerinin gizliliğini korumayı kabul eder. Yetkili yöneticiler tarafından tanımlanan proje rolleri ve onay kararları zaman damgasıyla kayıt altına alınır.</p>
+            <h4>3. İletişim ve Bildirimler</h4>
+            <p>Hizmetin yürütülmesi için zorunlu sistem/onay/güvenlik bildirimleri e-posta üzerinden iletilir. Tanıtım, indirim ve kampanya amaçlı SMS/e-posta/arama iletişimleri ise yalnızca ayrıca vereceğiniz açık rıza ile yapılır.</p>
+            <h4>4. Fikri Mülkiyet</h4>
+            <p>FiNeTCAD yazılımı, web arayüzü ve eklenti bileşenlerinin tüm fikri hakları saklıdır. İzinsiz kopyalama, tersine mühendislik veya lisans paylaşımı yasaktır.</p>
+          `;
+        }
+        $("legalModal").classList.remove("hidden");
+      }
+
+      $("btnOpenKvkk").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("kvkk"); });
+      $("btnOpenTerms").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("terms"); });
+      $("btnCloseLegal").addEventListener("click", () => $("legalModal").classList.add("hidden"));
+      $("btnOkLegal").addEventListener("click", () => $("legalModal").classList.add("hidden"));
 
       // =====================================================================
       // GÜÇLÜ ŞİFRE KONTROLÜ (Kayıt Ekranı)
@@ -1067,9 +1379,7 @@
         } catch { return { fails: 0, lockUntil: 0 }; }
       }
 
-      function saveGuard(g) {
-        localStorage.setItem(GUARD_KEY, JSON.stringify(g));
-      }
+      function saveGuard(g) { localStorage.setItem(GUARD_KEY, JSON.stringify(g)); }
 
       function generateBotCaptcha() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -1084,7 +1394,6 @@
         ctx.fillStyle = "#0B1220";
         ctx.fillRect(0, 0, cv.width, cv.height);
 
-        // Arka plan gürültü çizgileri
         for (let i = 0; i < 7; i++) {
           ctx.strokeStyle = i % 2 === 0 ? "rgba(14,165,233,0.28)" : "rgba(148,163,184,0.24)";
           ctx.lineWidth = 1.2;
@@ -1093,12 +1402,10 @@
           ctx.lineTo(Math.random() * cv.width, Math.random() * cv.height);
           ctx.stroke();
         }
-        // Noktalar
         for (let i = 0; i < 32; i++) {
           ctx.fillStyle = "rgba(148,163,184,0.3)";
           ctx.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2);
         }
-        // Harfleri açılı çiz
         const palette = ["#7DD3FC", "#ECF1F7", "#86EFAC", "#FCD34D", "#BAE6FD"];
         for (let i = 0; i < code.length; i++) {
           ctx.save();
@@ -1118,9 +1425,7 @@
         const g = loadGuard();
         const needBot = state.authMode === "login" && g.fails >= 3;
         $("botBox").classList.toggle("hidden", !needBot);
-        if (needBot && !state.botCode) {
-          generateBotCaptcha();
-        }
+        if (needBot && !state.botCode) generateBotCaptcha();
 
         if (state.lockTimer) { clearInterval(state.lockTimer); state.lockTimer = null; }
         const updateLockBtn = () => {
@@ -1207,7 +1512,8 @@
           user_id: data.user?.id || "",
           email: data.user?.email || "",
           full_name: meta.full_name || state.session?.full_name || "",
-          phone: meta.phone_number || data.user?.phone || state.session?.phone || ""
+          phone: meta.phone_number || data.user?.phone || state.session?.phone || "",
+          marketing_consent: meta.ticari_ileti_onay ?? state.session?.marketing_consent ?? false
         }, persistent);
       }
 
@@ -1219,6 +1525,7 @@
             state.session.email = u.email || state.session.email || "";
             state.session.full_name = meta.full_name || state.session.full_name || "";
             state.session.phone = meta.phone_number || u.phone || state.session.phone || "";
+            state.session.marketing_consent = !!meta.ticari_ileti_onay;
             saveSession(state.session, state.persistentSession);
           }
         } catch {}
@@ -1480,6 +1787,7 @@
         state.projects = [];
         state.periods = [];
         state.approvalTasks = [];
+        state.allProjectApprovalsByPeriod.clear();
         updateHeaderUI();
         setAuthMode("login");
         applyRememberedToLoginForm();
@@ -1613,12 +1921,14 @@
 
       function renderEmptyWorkspace() {
         $("selProject").innerHTML = '<option value="">Proje yok</option>';
+        $("selChainProject").innerHTML = '<option value="">Proje yok</option>';
         $("periodList").innerHTML = '<div class="empty-box">Önce firma ve proje oluşturun veya davet koduyla katılın.</div>';
         renderIcmalTable("ownIcmalBody", []);
         $("ownPackagesBody").innerHTML = "";
         $("teamMembersBody").innerHTML = "";
         $("pendingInvitesBody").innerHTML = "";
         $("approversBody").innerHTML = "";
+        $("chainProgressList").innerHTML = '<div class="empty-box">Proje seçilmedi.</div>';
       }
 
       async function syncOwnMemberRowIfEmpty(companyId) {
@@ -1642,13 +1952,21 @@
         }
       }
 
+      async function fetchCompanyProjectsOrdered(fid) {
+        try {
+          return await api(`/rest/v1/prj_projeler?select=*&firma_id=eq.${fid}&aktif=eq.true&order=created_at.asc,id.asc`);
+        } catch {
+          return await api(`/rest/v1/prj_projeler?select=*&firma_id=eq.${fid}&aktif=eq.true&order=id.asc`);
+        }
+      }
+
       async function loadCompanyContext(company) {
         if (!company || !company.id) return;
         const fid = encodeURIComponent(company.id);
 
         const [roleRows, projects, members, invites] = await Promise.all([
           api(`/rest/v1/prj_firma_uyeleri?select=rol&firma_id=eq.${fid}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}&aktif=eq.true`),
-          api(`/rest/v1/prj_projeler?select=*&firma_id=eq.${fid}&aktif=eq.true&order=ad.asc`),
+          fetchCompanyProjectsOrdered(fid),
           api(`/rest/v1/prj_firma_uyeleri?select=*&firma_id=eq.${fid}&aktif=eq.true&order=rol.asc,ad_soyad.asc`),
           api(`/rest/v1/prj_davetler?select=*&firma_id=eq.${fid}&durum=eq.bekliyor&order=created_at.desc`)
         ]);
@@ -1684,26 +2002,30 @@
 
         renderTeamTables();
 
-        const pSel = $("selProject");
-        pSel.innerHTML = state.projects.length === 0
+        const optionsHtml = state.projects.length === 0
           ? '<option value="">Bu firmada henüz proje yok</option>'
           : state.projects.map(p => `<option value="${esc(p.id)}">${esc(p.proje_kodu)} — ${esc(p.ad)}</option>`).join("");
+        $("selProject").innerHTML = optionsHtml;
+        $("selChainProject").innerHTML = optionsHtml;
 
         if (state.projects.length === 0) {
           state.activeProject = null;
           state.periods = [];
           state.packages = [];
           state.projectApprovers = [];
+          state.allProjectApprovalsByPeriod.clear();
           $("periodList").innerHTML = '<div class="empty-box">Henüz proje tanımlanmadı (Civil 3D üzerinden proje açabilirsiniz).</div>';
           renderIcmalTable("ownIcmalBody", []);
           $("ownPackagesBody").innerHTML = "";
           renderApproversTable();
+          renderChainProgressTab();
           return;
         }
 
         const keepP = state.activeProject && state.projects.find(p => p.id === state.activeProject.id);
         state.activeProject = keepP || state.projects[0];
-        pSel.value = state.activeProject.id;
+        $("selProject").value = state.activeProject.id;
+        $("selChainProject").value = state.activeProject.id;
 
         await loadProjectContext(state.activeProject);
       }
@@ -1723,7 +2045,10 @@
         state.packages = Array.isArray(packages) ? packages : [];
         state.projectApprovers = Array.isArray(approvers) ? approvers : [];
 
+        // Tüm dönemlerin onay süreçlerini 4. sekme için paralel çek
+        await loadAllPeriodApprovalsForProject();
         renderApproversTable();
+        renderChainProgressTab();
         renderPeriodList();
 
         if (state.periods.length === 0) {
@@ -1735,8 +2060,119 @@
           return;
         }
 
+        // Kilitliden bir sonraki aktif çalışma dönemini (öncelikle açık TASLAK, sonra kilitli olmayan ilk dönem) varsayılan seç
         const keepD = state.activePeriod && state.periods.find(d => d.id === state.activePeriod.id);
-        await selectOwnPeriod(keepD || state.periods[state.periods.length - 1]);
+        const openDraft = state.periods.find(d => (d.durum || "").toLowerCase() === "taslak");
+        const firstNonLocked = state.periods.find(d => (d.durum || "").toLowerCase() !== "kilitli");
+        const targetPeriod = keepD || openDraft || firstNonLocked || state.periods[state.periods.length - 1];
+
+        await selectOwnPeriod(targetPeriod);
+      }
+
+      async function loadAllPeriodApprovalsForProject() {
+        state.allProjectApprovalsByPeriod.clear();
+        if (!state.periods || state.periods.length === 0) return;
+
+        const results = await Promise.all(
+          state.periods.map(d =>
+            api(`/rest/v1/prj_donem_onaylari?select=*&donem_id=eq.${encodeURIComponent(d.id)}&order=sira_no.asc`)
+              .then(arr => ({ id: d.id, list: Array.isArray(arr) ? arr : [] }))
+              .catch(() => ({ id: d.id, list: [] }))
+          )
+        );
+        for (const r of results) {
+          state.allProjectApprovalsByPeriod.set(r.id, r.list);
+        }
+      }
+
+      function renderChainProgressTab() {
+        const box = $("chainProgressList");
+        if (!state.activeProject || state.periods.length === 0) {
+          box.innerHTML = '<div class="empty-box">Bu projede henüz hakediş dönemi bulunmuyor.</div>';
+          return;
+        }
+
+        // En güncel dönem en üstte görünecek şekilde sırala
+        const sortedPeriods = [...state.periods].sort((a, b) => b.hakedis_no - a.hakedis_no);
+
+        box.innerHTML = sortedPeriods.map(d => {
+          const apList = state.allProjectApprovalsByPeriod.get(d.id) || [];
+          const durum = (d.durum || "taslak").toLowerCase();
+
+          let stepsHtml = "";
+          if (apList.length > 0) {
+            // İlk "bekliyor" olan adım, dönem "onayda" ise aktif sıradaki onaylayıcıdır
+            let firstWaitingFound = false;
+            stepsHtml = `<div class="progress-steps">` + apList.map(a => {
+              const st = (a.durum || "bekliyor").toLowerCase();
+              let tileCls = "wait";
+              let badgeCls = "st-taslak";
+              let badgeTxt = "Bekliyor";
+              if (st === "onaylandi") {
+                tileCls = "done"; badgeCls = "st-onaylandi"; badgeTxt = "✓ Onaylandı";
+              } else if (st === "revizyon") {
+                tileCls = "rev"; badgeCls = "st-revizyon"; badgeTxt = "↩ Revizyon İstedi";
+              } else if (durum === "onayda" && !firstWaitingFound) {
+                firstWaitingFound = true;
+                tileCls = "active"; badgeCls = "st-onayda"; badgeTxt = "⏳ Sırada (Onay Bekliyor)";
+              }
+
+              const dt = a.islem_tarihi ? new Date(a.islem_tarihi).toLocaleString("tr-TR") : "";
+              const noteHtml = a.aciklama ? `<div class="step-tile-note">Not: ${esc(a.aciklama)}</div>` : "";
+              const timeHtml = dt ? `<div class="step-tile-time">İşlem: ${esc(dt)}</div>` : "";
+
+              return `
+                <div class="step-tile ${tileCls}">
+                  <div class="step-tile-top">
+                    <span>${a.sira_no}. ${esc(a.unvan || "Onaylayıcı")}</span>
+                    <span class="st-pill ${badgeCls}">${badgeTxt}</span>
+                  </div>
+                  <div class="step-tile-mail">${esc(a.onaylayici_eposta || "-")}</div>
+                  ${noteHtml}
+                  ${timeHtml}
+                </div>
+              `;
+            }).join("") + `</div>`;
+          } else if (state.projectApprovers.length > 0) {
+            stepsHtml = `<div class="progress-steps">` + state.projectApprovers.map(a => `
+              <div class="step-tile wait">
+                <div class="step-tile-top">
+                  <span>${a.sira_no}. ${esc(a.unvan || "Onaylayıcı")}</span>
+                  <span class="st-pill st-taslak">${durum === "kilitli" ? "Doğrudan Kilitlendi" : "Henüz Onaya Gönderilmedi"}</span>
+                </div>
+                <div class="step-tile-mail">${esc(a.eposta || "-")}</div>
+              </div>
+            `).join("") + `</div>`;
+          } else {
+            stepsHtml = `<div style="font-size:0.82rem;color:var(--muted);">Bu dönem için tanımlı onaylayıcı bulunmuyor (Yönetici doğrudan kilitleyebilir).</div>`;
+          }
+
+          return `
+            <div class="progress-card">
+              <div class="progress-head">
+                <div>
+                  <strong>Hakediş #${String(d.hakedis_no).padStart(2, "0")} — ${esc(d.donem_adi)}</strong>
+                  <span style="color:var(--muted);font-size:0.8rem;margin-left:8px;">(${esc(d.yil_ay)})</span>
+                </div>
+                <div class="row">
+                  ${statusBadge(d.durum)}
+                  <button type="button" class="btn btn-ghost btn-sm btn-open-period-tab2" data-pid="${esc(d.id)}">İcmale Git →</button>
+                </div>
+              </div>
+              ${stepsHtml}
+            </div>
+          `;
+        }).join("");
+
+        box.querySelectorAll(".btn-open-period-tab2").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const p = state.periods.find(x => x.id === btn.getAttribute("data-pid"));
+            if (p) {
+              switchTab("projeler");
+              await selectOwnPeriod(p);
+            }
+          });
+        });
       }
 
       function statusBadge(durum) {
@@ -1806,22 +2242,22 @@
           }).join("");
         }
 
-        try {
-          const ap = await api(`/rest/v1/prj_donem_onaylari?select=*&donem_id=eq.${encodeURIComponent(period.id)}&order=sira_no.asc`);
-          state.ownPeriodApprovals = Array.isArray(ap) ? ap : [];
-        } catch { state.ownPeriodApprovals = []; }
-
+        state.ownPeriodApprovals = state.allProjectApprovalsByPeriod.get(period.id) || [];
         renderChainBar("ownChainBar", state.ownPeriodApprovals, state.projectApprovers, period);
         updatePeriodButtons();
       }
 
       function renderChainBar(elId, periodApprovals, projectApprovers, period) {
         const el = $(elId);
+        const durum = (period?.durum || "").toLowerCase();
         if (periodApprovals && periodApprovals.length > 0) {
           const rev = periodApprovals.find(a => a.durum === "revizyon" && a.aciklama);
+          let firstWait = false;
           const steps = periodApprovals.map(a => {
-            const cls = a.durum === "onaylandi" ? "done" : (a.durum === "revizyon" ? "rev" : "wait");
-            const sym = a.durum === "onaylandi" ? "✓" : (a.durum === "revizyon" ? "↩" : "○");
+            let cls = "wait", sym = "○";
+            if (a.durum === "onaylandi") { cls = "done"; sym = "✓"; }
+            else if (a.durum === "revizyon") { cls = "rev"; sym = "↩"; }
+            else if (durum === "onayda" && !firstWait) { firstWait = true; cls = "active"; sym = "⏳"; }
             return `<span class="chain-step ${cls}">${sym} ${a.sira_no}. ${esc(a.unvan || "Onay")}</span>`;
           }).join('<span style="color:var(--muted);">→</span>');
           const revHtml = rev ? `<span style="color:#FCA5A5;font-size:0.8rem;margin-left:8px;">Revizyon Notu: ${esc(rev.aciklama)}</span>` : "";
@@ -1835,7 +2271,7 @@
           return;
         }
 
-        const kilitli = period && period.durum === "kilitli";
+        const kilitli = durum === "kilitli";
         el.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">${kilitli ? "Dönem KİLİTLİ." : "Onaylayıcı atanmadı — Yönetici doğrudan kilitleyebilir veya 'Onay Zinciri' sekmesinden onaylayıcı ekleyebilir."}</span>`;
       }
 
@@ -1971,11 +2407,14 @@
       function openProfileModal() {
         const me = state.members.find(m => m.kullanici_id === state.session?.user_id);
         $("profFullName").value = (me?.ad_soyad || state.session?.full_name || "");
-        $("profPhone").value = (me?.telefon || state.session?.phone || "");
+        profilePhonePicker.setFullNumber(me?.telefon || state.session?.phone || "");
+        $("profMarketing").checked = !!state.session?.marketing_consent;
+        showAlert("profAlert", "");
         $("profileModal").classList.remove("hidden");
       }
 
       function closeProfileModal() {
+        profilePhonePicker.close();
         $("profileModal").classList.add("hidden");
       }
 
@@ -2056,23 +2495,11 @@
       $("tabAuthLogin").addEventListener("click", () => setAuthMode("login"));
       $("tabAuthSignup").addEventListener("click", () => setAuthMode("signup"));
 
-      $("selCountry").addEventListener("change", applyCountryRule);
-      $("authPhone").addEventListener("input", () => {
-        const c = currentCountry();
-        let digits = $("authPhone").value.replace(/\D/g, "");
-        if (digits.startsWith("0") && c.iso === "TR" && digits.length === 11) {
-          digits = digits.slice(1);
-        }
-        $("authPhone").value = digits.slice(0, c.max);
-        updateTelCounter();
-      });
-
       $("authPassword").addEventListener("input", () => {
         if (state.authMode === "signup") {
           updatePasswordMeter();
           return;
         }
-        // Beni hatırla ile gelen kayıtlı şifre silinip temizlenirse şifre gösterme gözü tekrar aktif olur
         if (state.rememberedPwdLocked && $("authPassword").value.length === 0) {
           state.rememberedPwdLocked = false;
           syncEyeLockUI();
@@ -2083,7 +2510,6 @@
         if (state.authMode !== "login") return;
         const checked = $("chkRememberMe").checked;
         if (!checked && state.rememberedPwdLocked) {
-          // Kayıtlı şifreyi göstermek için tiki kaldırma denemelerini önle: alanı temizle
           $("authPassword").value = "";
           state.rememberedPwdLocked = false;
           localStorage.removeItem(REMEMBER_KEY);
@@ -2185,7 +2611,6 @@
               throw new Error(await parseError(resp, "E-posta veya şifre hatalı."));
             }
 
-            // Başarılı giriş: koruma sayacını sıfırla
             saveGuard({ fails: 0, lockUntil: 0 });
             state.botVerified = false;
             saveRememberedCreds(remember, email, password);
@@ -2202,15 +2627,30 @@
               throw new Error("Şifreniz en az 8 karakter olmalı; en az 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir.");
             }
 
-            const phoneRes = validateSignupPhone();
+            const phoneRes = signupPhonePicker.validate();
             if (!phoneRes.ok) throw new Error(phoneRes.err);
+
+            if (!$("chkKvkk").checked) {
+              throw new Error("Devam etmek için KVKK Aydınlatma Metni ve Kullanıcı Sözleşmesi onayı zorunludur.");
+            }
+
+            const nowIso = new Date().toISOString();
+            const marketingOk = $("chkMarketing").checked;
 
             const resp = await fetch(SUPABASE_URL + "/auth/v1/signup", {
               method: "POST",
               headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
               body: JSON.stringify({
                 email, password,
-                data: { full_name: fullName, phone_number: phoneRes.full, lang: "tr" }
+                data: {
+                  full_name: fullName,
+                  phone_number: phoneRes.full,
+                  lang: "tr",
+                  kvkk_onay: true,
+                  kvkk_onay_tarihi: nowIso,
+                  ticari_ileti_onay: marketingOk,
+                  ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
+                }
               })
             });
             if (!resp.ok) throw new Error(await parseError(resp, "Kayıt oluşturulamadı."));
@@ -2249,6 +2689,9 @@
       $("btnSignOut").addEventListener("click", signOut);
       $("btnRefreshAll").addEventListener("click", loadAllData);
       $("btnReloadApprovals").addEventListener("click", loadApprovalTasks);
+      $("btnReloadChainProgress").addEventListener("click", async () => {
+        if (state.activeProject) await loadProjectContext(state.activeProject);
+      });
 
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
@@ -2259,10 +2702,18 @@
         if (c) { state.activeCompany = c; await loadCompanyContext(c); }
       });
 
-      $("selProject").addEventListener("change", async () => {
-        const p = state.projects.find(x => x.id === $("selProject").value);
-        if (p) { state.activeProject = p; await loadProjectContext(p); }
-      });
+      async function onProjectChanged(newProjectId) {
+        const p = state.projects.find(x => x.id === newProjectId);
+        if (p) {
+          state.activeProject = p;
+          $("selProject").value = p.id;
+          $("selChainProject").value = p.id;
+          state.activePeriod = null;
+          await loadProjectContext(p);
+        }
+      }
+      $("selProject").addEventListener("change", () => onProjectChanged($("selProject").value));
+      $("selChainProject").addEventListener("change", () => onProjectChanged($("selChainProject").value));
 
       async function copyInviteCode() {
         const code = state.activeCompany?.davet_kodu;
@@ -2327,11 +2778,12 @@
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       });
 
+      // Yeni dönem kuralı: yalnızca açık TASLAK varsa engelle; onaya gönderilmiş (onayda/onaylandi/kilitli) ise yenisi açılabilir
       $("btnOpenNextPeriod").addEventListener("click", async () => {
         if (!state.activeProject) return;
-        const openP = state.periods.find(d => d.durum !== "kilitli");
-        if (openP) {
-          showAlert("globalAlert", `Mevcut açık dönem (#${String(openP.hakedis_no).padStart(2, "0")}) kilitlenmeden sonraki dönem açılamaz.`, "err");
+        const openDraft = state.periods.find(d => (d.durum || "").toLowerCase() === "taslak");
+        if (openDraft) {
+          showAlert("globalAlert", `Mevcut taslak dönem (#${String(openDraft.hakedis_no).padStart(2, "0")} — ${openDraft.donem_adi}) onaya gönderilmeden veya kilitlenmeden sonraki dönem açılamaz.`, "err");
           return;
         }
         const nextNo = state.periods.length === 0 ? 1 : Math.max(...state.periods.map(d => d.hakedis_no)) + 1;
@@ -2351,6 +2803,7 @@
             body: { proje_id: state.activeProject.id, hakedis_no: nextNo, yil_ay: yilAy, donem_adi: donemAdi, durum: "taslak" }
           });
           showAlert("globalAlert", `Hakediş #${String(nextNo).padStart(2, "0")} (${donemAdi}) açıldı.`, "ok");
+          state.activePeriod = null;
           await loadProjectContext(state.activeProject);
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       });
@@ -2363,7 +2816,7 @@
           const msg = await api("/rest/v1/rpc/prj_donem_onaya_gonder", {
             method: "POST", body: { p_donem_id: state.activePeriod.id, p_sha256: hash }
           });
-          showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem onaya gönderildi.", "ok");
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem onaya gönderildi. Artık yeni dönem açıp çalışmaya devam edebilirsiniz.", "ok");
           await loadProjectContext(state.activeProject);
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       });
@@ -2388,6 +2841,7 @@
         try {
           await api(`/rest/v1/prj_donemler?id=eq.${encodeURIComponent(last.id)}&durum=eq.taslak`, { method: "DELETE" });
           showAlert("globalAlert", "Son boş taslak dönem silindi.", "ok");
+          state.activePeriod = null;
           await loadProjectContext(state.activeProject);
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       });
@@ -2472,34 +2926,47 @@
       $("profileForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const fullName = $("profFullName").value.trim();
-        const phone = $("profPhone").value.trim();
+        if (!fullName) { showAlert("profAlert", "Ad Soyad boş bırakılamaz.", "err"); return; }
+
+        const phoneRes = profilePhonePicker.validate();
+        if (!phoneRes.ok) { showAlert("profAlert", phoneRes.err, "err"); return; }
+
+        const marketingOk = $("profMarketing").checked;
+        const nowIso = new Date().toISOString();
         const btn = $("btnSaveProfile");
         btn.disabled = true;
         try {
           await api("/auth/v1/user", {
             method: "PUT",
-            body: { data: { full_name: fullName, phone_number: phone } }
+            body: {
+              data: {
+                full_name: fullName,
+                phone_number: phoneRes.full,
+                ticari_ileti_onay: marketingOk,
+                ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
+              }
+            }
           });
           state.session.full_name = fullName;
-          state.session.phone = phone;
+          state.session.phone = phoneRes.full;
+          state.session.marketing_consent = marketingOk;
           saveSession(state.session, state.persistentSession);
 
           if (state.activeCompany?.id) {
             await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`, {
               method: "PATCH",
-              body: { ad_soyad: fullName, eposta: state.session.email, telefon: phone }
+              body: { ad_soyad: fullName, eposta: state.session.email, telefon: phoneRes.full }
             });
           }
           closeProfileModal();
           showAlert("globalAlert", "Profil bilgileriniz güncellendi.", "ok");
           if (state.activeCompany) await loadCompanyContext(state.activeCompany);
         } catch (err) {
-          showAlert("globalAlert", "Profil güncellenemedi: " + err.message, "err");
+          showAlert("profAlert", "Profil güncellenemedi: " + err.message, "err");
         } finally { btn.disabled = false; }
       });
 
       // Başlangıç kurulumu
-      initCountrySelect();
       const params = new URLSearchParams(window.location.search);
       const qEmail = params.get("email");
       const qMode = params.get("mode");
