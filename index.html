@@ -112,7 +112,9 @@
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 22px; display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.16s ease, transform 0.16s ease;
     }
+    .card:hover { border-color: #4A5B72; }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .tag {
       font-size: 0.76rem; font-weight: 600; letter-spacing: 0.01em;
@@ -120,7 +122,19 @@
     }
     .tag.green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
     .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
-    .cmd { font-family: Consolas, monospace; font-size: 0.78rem; color: var(--muted); }
+    .tool-icon {
+      width: 36px; height: 36px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3);
+      color: #38BDF8; flex-shrink: 0;
+    }
+    .tool-icon.green {
+      background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.35); color: #4ADE80;
+    }
+    .tool-icon.amber {
+      background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: #FBBF24;
+    }
+    .tool-icon svg { width: 20px; height: 20px; }
     .card h3 { font-size: 1.07rem; }
     .card p { font-size: 0.92rem; color: var(--muted); }
 
@@ -256,13 +270,6 @@
               <span class="btn-sub" id="zipBtnSub" data-tr="Kurumsal ve kısıtlı bilgisayarlar için" data-en="For corporate &amp; restricted PCs">Kurumsal ve kısıtlı bilgisayarlar için</span>
             </span>
           </a>
-
-          <a href="panel.html" class="btn btn-secondary">
-            <span class="btn-col">
-              <span data-tr="Web Yönetim &amp; Onay Paneli" data-en="Web Management &amp; Approval Portal">Web Yönetim &amp; Onay Paneli</span>
-              <span class="btn-sub" data-tr="Ekip, proje ve 1-2-3 hakediş onayı (Civil 3D gerekmez)" data-en="Team, project &amp; 1-2-3 approvals (no Civil 3D needed)">Ekip, proje ve 1-2-3 hakediş onayı (Civil 3D gerekmez)</span>
-            </span>
-          </a>
         </div>
 
         <div class="meta-note" data-tr="Yönetici yetkisi gerektirmez • Kurumsal bilgisayarlarla uyumlu • Tek tıkla otomatik güncelleme"
@@ -284,7 +291,12 @@
 
         <div class="grid">
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Nokta" data-en="Point">Nokta</span><span class="cmd">FNT_NOKTAEDITOR</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+              <span class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/><circle cx="15" cy="15" r="2"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
             <p data-tr="COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı."
                data-en="Bulk edit, filter, re-code, and manage Civil 3D COGO points through an interactive grid.">
@@ -293,7 +305,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Nokta" data-en="Point">Nokta</span><span class="cmd">FNT_3DPOINT</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+              <span class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 8 15 14 20 6"/><circle cx="4" cy="17" r="2" fill="currentColor"/><circle cx="10" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="14" r="2" fill="currentColor"/><circle cx="20" cy="6" r="2" fill="currentColor"/></svg>
+              </span>
+            </div>
             <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
             <p data-tr="3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma."
                data-en="Extract accurate elevated COGO points directly from 3D Polyline vertices.">
@@ -302,7 +319,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Kesit" data-en="Section">Kesit</span><span class="cmd">FNT_KESITYONET</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              <span class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17 12 22 21 17"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
             <p data-tr="Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni."
                data-en="Manage sample line groups, batch-add surfaces, update styles, and filter by station range.">
@@ -311,7 +333,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Kesit" data-en="Section">Kesit</span><span class="cmd">FNT_KESITYUZEY</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              <span class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 18 10 6 16 14 21 9 21 18 3 18"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="16" y1="14" x2="10" y2="18"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
             <p data-tr="Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme."
                data-en="Generate 3D breaklines and TIN surfaces directly from cross-section geometry.">
@@ -320,7 +347,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Kesit" data-en="Section">Kesit</span><span class="cmd">FNT_KESITPLAN</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              <span class="tool-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
             <p data-tr="Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme."
                data-en="Bidirectional live projection between plan view and cross-section views.">
@@ -329,7 +361,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span><span class="cmd">FNT_EXPORTXML</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+              <span class="tool-icon amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 13 9 11"/><polyline points="15 11 13 13 15 15"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
             <p data-tr="Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma."
                data-en="Batch export selected TIN surfaces cleanly into individual LandXML files.">
@@ -338,7 +375,12 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span><span class="cmd">FNT_EXPORTKML</span></div>
+            <div class="card-top">
+              <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+              <span class="tool-icon green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14.5 14.5 0 0 1 0 18"/><path d="M12 3a14.5 14.5 0 0 0 0 18"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
             <p data-tr="Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme."
                data-en="Export alignments, geometry, hatches, and COGO points into lightweight KML/KMZ files.">
@@ -347,11 +389,16 @@
           </article>
 
           <article class="card">
-            <div class="card-top"><span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span><span class="cmd">FNT_ALTYAPI_*</span></div>
+            <div class="card-top">
+              <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
+              <span class="tool-icon green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 6 6 9 19 15 19 18 6 22 6"/><circle cx="12" cy="14" r="2.7"/></svg>
+              </span>
+            </div>
             <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
-            <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve 1-2-3 sıralı web onay sistemi."
-               data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and 1-2-3 web approvals.">
-              Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve 1-2-3 sıralı web onay sistemi.
+            <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi."
+               data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and web approval workflows.">
+              Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi.
             </p>
           </article>
         </div>
