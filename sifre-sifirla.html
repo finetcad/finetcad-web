@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FiNeTCAD — Hesap İşlemleri</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0F172A;
+      color: #ECF1F7;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    .kart {
+      width: 100%;
+      max-width: 440px;
+      background: #1A2028;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .ust {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      background: #141920;
+      border-bottom: 3px solid #0EA5E9;
+    }
+    .logo-kutu {
+      width: 60px;
+      height: 60px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .logo-kutu img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .marka { font-size: 22px; font-weight: 700; letter-spacing: 0.4px; }
+    .marka span { color: #0EA5E9; }
+    .alt-marka { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+    .govde { padding: 24px; }
+    h1 { margin: 0 0 4px 0; font-size: 19px; }
+    .en { margin: 0 0 18px 0; font-size: 12.5px; color: #94A3B8; }
+    label { display: block; font-size: 12.5px; color: #CBD5E1; margin-bottom: 5px; }
+    input[type="password"] {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 7px;
+      border: 1px solid #475569;
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="password"]:focus { border-color: #0EA5E9; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 7px;
+      background: #0EA5E9;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .mesaj {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .mesaj.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid #22C55E; color: #86EFAC; }
+    .mesaj.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid #EF4444; color: #FCA5A5; }
+    .bilgi { font-size: 13.5px; line-height: 1.6; color: #CBD5E1; }
+    .alt {
+      padding: 14px 24px;
+      background: #141920;
+      border-top: 1px solid #273244;
+      text-align: center;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .alt a { color: #38BDF8; text-decoration: none; }
+    .gizli { display: none; }
+  </style>
+</head>
+<body>
+  <div class="kart">
+    <div class="ust">
+      <div class="logo-kutu">
+        <img src="https://finetcad.com/FiNeT_CAD_256x256.png" alt="FiNeTCAD" />
+      </div>
+      <div>
+        <div class="marka">FiNeT<span>CAD</span></div>
+        <div class="alt-marka">Hesap &amp; Güvenlik Merkezi (Account Security)</div>
+      </div>
+    </div>
+
+    <div class="govde">
+      <!-- Şifre Sıfırlama Formu -->
+      <div id="bolumSifre" class="gizli">
+        <h1>Yeni Şifrenizi Belirleyin</h1>
+        <p class="en">(Set Your New Password)</p>
+
+        <form id="sifreForm">
+          <label for="sifre1">Yeni Şifre — en az 6 karakter (New Password)</label>
+          <input id="sifre1" type="password" minlength="6" required autocomplete="new-password" />
+
+          <label for="sifre2">Yeni Şifre Tekrar (Confirm Password)</label>
+          <input id="sifre2" type="password" minlength="6" required autocomplete="new-password" />
+
+          <button id="btnKaydet" type="submit">Şifremi Güncelle / Update Password</button>
+        </form>
+        <div id="formMesaj" class="mesaj"></div>
+      </div>
+
+      <!-- Doğrulama veya Hata Mesajı -->
+      <div id="bolumDurum" class="gizli">
+        <h1 id="durumBaslik"></h1>
+        <p id="durumEn" class="en"></p>
+        <p id="durumMetin" class="bilgi"></p>
+      </div>
+    </div>
+
+    <div class="alt">
+      <a href="https://finetcad.com">finetcad.com</a> &bull;
+      <a href="mailto:info@finetcad.com">info@finetcad.com</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
+
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const queryParams = new URLSearchParams(window.location.search);
+
+      const accessToken = hashParams.get("access_token");
+      const type = hashParams.get("type") || queryParams.get("type") || "";
+      const errDesc = hashParams.get("error_description") || queryParams.get("error_description");
+
+      const bolumSifre = document.getElementById("bolumSifre");
+      const bolumDurum = document.getElementById("bolumDurum");
+      const durumBaslik = document.getElementById("durumBaslik");
+      const durumEn = document.getElementById("durumEn");
+      const durumMetin = document.getElementById("durumMetin");
+
+      function durumGoster(trBaslik, enBaslik, metin) {
+        bolumSifre.classList.add("gizli");
+        bolumDurum.classList.remove("gizli");
+        durumBaslik.textContent = trBaslik;
+        durumEn.textContent = "(" + enBaslik + ")";
+        durumMetin.innerHTML = metin;
+      }
+
+      if (errDesc) {
+        durumGoster(
+          "Bağlantı Geçersiz veya Süresi Dolmuş",
+          "Link Invalid or Expired",
+          "Bu doğrulama/sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış.<br/>Lütfen Civil 3D üzerinden yeniden istek gönderin.<br/><br/><span style='color:#94A3B8'>(" + errDesc + ")</span>"
+        );
+        return;
+      }
+
+      if (accessToken && type === "recovery") {
+        bolumSifre.classList.remove("gizli");
+
+        const form = document.getElementById("sifreForm");
+        const btn = document.getElementById("btnKaydet");
+        const msg = document.getElementById("formMesaj");
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const s1 = document.getElementById("sifre1").value;
+          const s2 = document.getElementById("sifre2").value;
+
+          if (s1.length < 6) {
+            msg.className = "mesaj err";
+            msg.textContent = "Şifre en az 6 karakter olmalıdır. (Password must be at least 6 characters.)";
+            return;
+          }
+          if (s1 !== s2) {
+            msg.className = "mesaj err";
+            msg.textContent = "Girilen şifreler birbiriyle uyuşmuyor. (Passwords do not match.)";
+            return;
+          }
+
+          btn.disabled = true;
+          msg.className = "mesaj";
+          try {
+            const resp = await fetch(SUPABASE_URL + "/auth/v1/user", {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY,
+                "Authorization": "Bearer " + accessToken
+              },
+              body: JSON.stringify({ password: s1 })
+            });
+
+            if (!resp.ok) {
+              const errJson = await resp.json().catch(() => ({}));
+              throw new Error(errJson.msg || errJson.message || "Şifre güncellenemedi.");
+            }
+
+            window.history.replaceState(null, "", window.location.pathname);
+            durumGoster(
+              "Şifreniz Güncellendi",
+              "Password Updated Successfully",
+              "Yeni şifreniz kaydedildi. Bu sayfayı kapatıp Civil 3D içindeki FiNeTCAD penceresinden giriş yapabilirsiniz.<br/><br/><span style='color:#94A3B8'>(Your password has been updated. You can now close this page and sign in from Civil 3D.)</span>"
+            );
+          } catch (ex) {
+            msg.className = "mesaj err";
+            msg.textContent = "Hata: " + ex.message;
+            btn.disabled = false;
+          }
+        });
+        return;
+      }
+
+      if (accessToken && (type === "signup" || type === "email_change")) {
+        window.history.replaceState(null, "", window.location.pathname);
+        durumGoster(
+          "E-posta Adresiniz Doğrulandı",
+          "Email Verified Successfully",
+          "FiNeTCAD hesabınız başarıyla etkinleştirildi. Artık bu pencereyi kapatıp Civil 3D üzerinden giriş yapabilirsiniz.<br/><br/><span style='color:#94A3B8'>(Your account is now active. You can close this page and sign in via Civil 3D.)</span>"
+        );
+        return;
+      }
+
+      durumGoster(
+        "Geçerli Bir İşlem Bulunamadı",
+        "No Active Token Found",
+        "Bu sayfa yalnızca e-postanıza gelen doğrulama veya şifre sıfırlama bağlantısı ile açılır. Mevcut şifrenizde herhangi bir değişiklik yapılmamıştır."
+      );
+    })();
+  </script>
+</body>
+</html>
