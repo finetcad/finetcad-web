@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FiNeTCAD — Yönetim ve 1-2-3 Hakediş Onay Paneli</title>
+  <title>FiNeTCAD — Yönetim ve Hakediş Onay Paneli</title>
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
@@ -49,12 +49,12 @@
     }
     .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 1.12rem; }
     .brand-logo {
-      width: 38px; height: 38px; border-radius: 8px; background: #fff; padding: 3px;
+      width: 38px; height: 38px; border-radius: 8px;
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .brand-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-logo img { width: 38px; height: 38px; border-radius: 8px; object-fit: contain; display: block; }
     .brand span.accent { color: var(--blue); }
-    .brand-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); display: block; line-height: 1.1; }
+    .brand-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); display: block; line-height: 1.15; }
     .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .user-chip {
       display: inline-flex; align-items: center; gap: 8px;
@@ -76,19 +76,19 @@
       border: 1px solid transparent; cursor: pointer; transition: 0.15s ease;
       color: #fff; background: var(--card-2);
     }
-    .btn:disabled { opacity: 0.46; cursor: not-allowed; pointer-events: none; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-blue { background: var(--blue); }
-    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
     .btn-green { background: var(--green); color: #052010; }
-    .btn-green:hover { background: var(--green-hover); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: var(--green-hover); color: #fff; }
     .btn-amber { background: var(--amber); color: #1F1300; }
-    .btn-amber:hover { background: var(--amber-hover); color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: var(--amber-hover); color: #fff; }
     .btn-red { background: var(--red); }
-    .btn-red:hover { background: var(--red-hover); }
+    .btn-red:hover:not(:disabled) { background: var(--red-hover); }
     .btn-ghost { background: var(--card); border-color: var(--border); color: var(--text); }
-    .btn-ghost:hover { border-color: var(--blue); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--blue); }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 6px; }
-    .btn-icon { padding: 5px 9px; font-size: 0.9rem; line-height: 1; }
+    .btn-icon { padding: 5px 10px; font-size: 0.9rem; line-height: 1; min-width: 38px; }
 
     /* Auth Card */
     .auth-wrap {
@@ -96,7 +96,7 @@
       display: flex; align-items: center; justify-content: center; padding: 24px 16px;
     }
     .auth-card {
-      width: 100%; max-width: 450px;
+      width: 100%; max-width: 470px;
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
@@ -105,9 +105,10 @@
       padding: 20px 24px; background: var(--bg-soft); border-bottom: 3px solid var(--blue);
     }
     .auth-logo {
-      width: 56px; height: 56px; border-radius: 10px; background: #fff; padding: 4px; flex-shrink: 0;
+      width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
     }
-    .auth-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .auth-logo img { width: 48px; height: 48px; border-radius: 10px; object-fit: contain; display: block; }
     .auth-body { padding: 22px 24px; }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
     .auth-tab {
@@ -118,7 +119,9 @@
 
     /* Form Controls */
     label.lbl { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+    .lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .lbl-row label.lbl { margin-bottom: 0; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 7px;
       border: 1px solid var(--border); background: #101620; color: var(--text);
       font-size: 0.88rem; font-family: inherit; outline: none;
@@ -127,6 +130,66 @@
     .field { margin-bottom: 12px; }
     .pwd-wrap { display: flex; gap: 6px; }
     .pwd-wrap input { flex: 1; }
+
+    /* Password Strength Meter */
+    .pwd-meter { margin-top: 7px; }
+    .pwd-bar-track {
+      height: 5px; border-radius: 999px; background: #263140; overflow: hidden; margin-bottom: 6px;
+    }
+    .pwd-bar-fill { height: 100%; width: 0%; transition: width 0.2s ease, background 0.2s ease; }
+    .pwd-checks { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pwd-chip {
+      font-size: 0.71rem; padding: 2px 7px; border-radius: 999px;
+      background: #141B26; border: 1px solid #334155; color: var(--muted);
+    }
+    .pwd-chip.ok {
+      background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.5); color: #86EFAC;
+    }
+
+    /* Phone Row with Flag */
+    .phone-row { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; }
+    .country-box {
+      display: flex; align-items: center; gap: 6px;
+      background: #101620; border: 1px solid var(--border); border-radius: 7px; padding: 0 6px 0 8px;
+      height: 38px;
+    }
+    .country-box:focus-within { border-color: var(--blue); }
+    .country-flag { width: 22px; height: 15px; border-radius: 2px; overflow: hidden; flex-shrink: 0; border: 1px solid #475569; }
+    .country-box select {
+      border: none; background: transparent; padding: 4px 2px; font-size: 0.83rem; font-weight: 600;
+      color: var(--text); width: 100%; cursor: pointer;
+    }
+    .country-box select option { background: #1A2028; color: #ECF1F7; }
+    .tel-counter { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .tel-counter.ok { color: #86EFAC; }
+    .tel-counter.warn { color: #FCD34D; }
+
+    /* Remember Me */
+    .remember-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin: 4px 0 12px; font-size: 0.83rem; color: var(--muted);
+    }
+    .chk-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; color: var(--text); }
+    .chk-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; }
+
+    /* Anti-Bot Captcha Box */
+    .bot-box {
+      margin: 10px 0 14px; padding: 12px; border-radius: 9px;
+      background: #111824; border: 1px solid #3B4B61;
+    }
+    .bot-box.verified { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+    .bot-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bot-brand { font-size: 0.7rem; color: var(--muted); text-align: right; line-height: 1.2; }
+    .bot-challenge { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #334155; }
+    .bot-canvas-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    #botCanvas {
+      border-radius: 6px; border: 1px solid #334155; background: #0B1220;
+      width: 170px; height: 48px; flex-shrink: 0;
+    }
+    .bot-input-row { display: flex; gap: 6px; }
+    .bot-status { font-size: 0.76rem; margin-top: 6px; color: var(--muted); }
+    .bot-status.ok { color: #86EFAC; }
+    .bot-status.err { color: #FCA5A5; }
 
     /* Main Workspace */
     .container { max-width: 1240px; margin: 0 auto; padding: 20px; }
@@ -163,6 +226,7 @@
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .split { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+    .split-col { display: flex; flex-direction: column; min-width: 0; }
 
     /* Context Bar */
     .ctx-bar {
@@ -236,8 +300,22 @@
     .alert.info { background: rgba(14, 165, 233, 0.14); border-color: var(--blue); color: #BAE6FD; }
 
     .empty-box {
-      text-align: center; padding: 26px 14px; color: var(--muted); font-size: 0.87rem;
-      border: 1px dashed var(--border); border-radius: 8px;
+      min-height: 112px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 20px 16px; color: var(--muted); font-size: 0.87rem;
+      border: 1px dashed var(--border); border-radius: 8px; background: rgba(20, 25, 32, 0.45);
+    }
+
+    /* Profile Edit Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(5, 10, 18, 0.72); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      width: 100%; max-width: 430px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
     }
 
     @media (max-width: 920px) {
@@ -250,10 +328,10 @@
   <header>
     <div class="nav">
       <a href="index.html" class="brand">
-        <div class="brand-logo"><img src="https://finetcad.com/FiNeT_CAD_256x256.png" alt="FiNeTCAD" onerror="this.src='logo.png'" /></div>
+        <div class="brand-logo"><img src="logo.png" alt="FiNeTCAD" /></div>
         <div>
           FiNeT<span class="accent">CAD</span>
-          <span class="brand-sub">Yönetim &amp; 1-2-3 Hakediş Onay Portalı</span>
+          <span class="brand-sub">Yönetim &amp; Hakediş Onay Portalı</span>
         </div>
       </a>
       <div class="nav-right">
@@ -271,7 +349,7 @@
   <main id="authSection" class="auth-wrap">
     <div class="auth-card">
       <div class="auth-head">
-        <div class="auth-logo"><img src="https://finetcad.com/FiNeT_CAD_256x256.png" alt="FiNeTCAD" onerror="this.src='logo.png'" /></div>
+        <div class="auth-logo"><img src="logo.png" alt="FiNeTCAD" /></div>
         <div>
           <div style="font-size:1.22rem;font-weight:700;">FiNeT<span style="color:var(--blue);">CAD</span></div>
           <div style="font-size:0.78rem;color:var(--muted);">Bulut Proje, Ekip &amp; Onay Merkezi</div>
@@ -295,20 +373,72 @@
           <div class="field">
             <label class="lbl" for="authPassword">Şifre</label>
             <div class="pwd-wrap">
-              <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="En az 6 karakter" />
+              <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Şifrenizi girin" />
               <button id="btnTogglePwd" type="button" class="btn btn-ghost btn-icon" title="Şifreyi göster / gizle">👁</button>
+            </div>
+            <div id="pwdMeter" class="pwd-meter hidden">
+              <div class="pwd-bar-track"><div id="pwdBarFill" class="pwd-bar-fill"></div></div>
+              <div class="pwd-checks">
+                <span id="chkLen" class="pwd-chip">8+ karakter</span>
+                <span id="chkUpper" class="pwd-chip">Büyük harf</span>
+                <span id="chkLower" class="pwd-chip">Küçük harf</span>
+                <span id="chkNum" class="pwd-chip">Rakam</span>
+                <span id="chkSym" class="pwd-chip">Özel karakter (önerilen)</span>
+              </div>
             </div>
           </div>
 
+          <!-- Giriş Modu: Beni Hatırla -->
+          <div id="loginRememberRow" class="remember-row">
+            <label class="chk-label" for="chkRememberMe">
+              <input id="chkRememberMe" type="checkbox" />
+              <span>Beni hatırla</span>
+            </label>
+            <span id="rememberHint" style="font-size:0.74rem;color:var(--muted);"></span>
+          </div>
+
+          <!-- Kayıt Modu: Ad Soyad + Bayraklı Telefon -->
           <div id="signupFields" class="hidden">
             <div class="field">
               <label class="lbl" for="authFullName">Ad Soyad</label>
-              <input id="authFullName" type="text" placeholder="Örn. Furkan Tarakçı" />
+              <input id="authFullName" type="text" placeholder="Adınız Soyadınız" />
             </div>
+
             <div class="field">
-              <label class="lbl" for="authPhone">Telefon (+90 5XX ...)</label>
-              <input id="authPhone" type="text" placeholder="+905XXXXXXXXX" />
+              <div class="lbl-row">
+                <label class="lbl" for="authPhone">Telefon Numarası (başında 0 olmadan)</label>
+                <span id="telCounter" class="tel-counter">0/10 hane (5XX XXX XX XX)</span>
+              </div>
+              <div class="phone-row">
+                <div class="country-box">
+                  <span id="countryFlag" class="country-flag" aria-hidden="true"></span>
+                  <select id="selCountry" aria-label="Ülke Kodu"></select>
+                </div>
+                <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="5XX XXX XX XX" />
+              </div>
             </div>
+          </div>
+
+          <!-- Robot Koruması (3+ hatalı girişte açılır) -->
+          <div id="botBox" class="bot-box hidden">
+            <div class="bot-top">
+              <label class="chk-label" for="chkNotRobot">
+                <input id="chkNotRobot" type="checkbox" />
+                <span>Ben robot değilim</span>
+              </label>
+              <div class="bot-brand">FiNeTCAD<br/>Güvenlik Kalkanı</div>
+            </div>
+            <div id="botChallenge" class="bot-challenge hidden">
+              <div class="bot-canvas-row">
+                <canvas id="botCanvas" width="170" height="48"></canvas>
+                <button id="btnBotRefresh" type="button" class="btn btn-ghost btn-icon" title="Kodu yenile">↻</button>
+              </div>
+              <div class="bot-input-row">
+                <input id="txtBotCode" type="text" maxlength="6" placeholder="Resimdeki kodu yazın" autocomplete="off" />
+                <button id="btnBotVerify" type="button" class="btn btn-blue btn-sm">Doğrula</button>
+              </div>
+            </div>
+            <div id="botStatus" class="bot-status">Çok fazla hatalı giriş denemesi tespit edildi. Devam etmek için doğrulama yapın.</div>
           </div>
 
           <div class="row" style="margin-top:14px;">
@@ -318,7 +448,7 @@
         </form>
 
         <p style="margin-top:14px;font-size:0.78rem;color:var(--muted);">
-          Civil 3D kurulu olmasa bile onaylayıcı, müşavir, idare veya yönetici olarak tüm hakedişleri bu panelden inceleyip 1→2→3 onay verebilirsiniz.
+          Civil 3D kurulu olmasa bile onaylayıcı, müşavir, idare veya yönetici olarak tüm hakedişleri bu panelden inceleyip onaylayabilirsiniz.
         </p>
       </div>
     </div>
@@ -340,7 +470,7 @@
         👥 Ekip &amp; Yetkiler
       </button>
       <button type="button" class="tab-btn" data-tab="zincir">
-        🔗 Onay Zinciri (1-2-3)
+        🔗 Onay Zinciri
       </button>
       <button id="btnRefreshAll" type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;">↻ Yenile</button>
     </div>
@@ -353,18 +483,19 @@
         <div class="card-head">
           <div>
             <div class="card-title">Onayınızı Bekleyen Hakedişler (Misafir / Müşavir / İdare)</div>
-            <div class="card-sub">Başka firmaların sizi 1., 2. veya 3. sıra onaylayıcı olarak atadığı dönemler kendi çalışma alanınızdan tamamen izole listelenir.</div>
+            <div class="card-sub">Başka firmaların sizi onaylayıcı olarak atadığı dönemler kendi çalışma alanınızdan tamamen izole listelenir.</div>
           </div>
           <button id="btnReloadApprovals" type="button" class="btn btn-ghost btn-sm">↻ Görevleri Yenile</button>
         </div>
 
         <div class="split">
-          <div>
+          <div class="split-col">
             <label class="lbl">Atanan Onay Görevlerim</label>
             <div id="approvalTaskList" class="list-box"></div>
           </div>
 
-          <div>
+          <div class="split-col">
+            <label class="lbl">Hakediş İnceleme &amp; Onay Detayı</label>
             <div id="approvalDetailEmpty" class="empty-box">
               İncelemek için soldan bir hakediş görevi seçin.
             </div>
@@ -588,15 +719,15 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- SEKME 4: PROJE ONAY ZİNCİRİ (1 -> 2 -> 3)                            -->
+    <!-- SEKME 4: PROJE ONAY ZİNCİRİ                                          -->
     <!-- =================================================================== -->
     <section id="pane-zincir" class="hidden">
       <div class="card">
         <div class="card-head">
           <div>
-            <div id="chainProjectTitle" class="card-title">Proje Onay Zinciri (1 → 2 → 3)</div>
+            <div id="chainProjectTitle" class="card-title">Proje Onay Zinciri</div>
             <div class="card-sub">
-              Teknik Ofis / Müşavir / İdare onaylayıcılarını 1→2→3 sırasıyla atayın. Onaylayıcıların kendi hesapları bu projeden tamamen izole kalır ve tarayıcıdan onay verebilirler.
+              Teknik Ofis / Müşavir / İdare onaylayıcılarını sırasıyla atayın. Onaylayıcıların kendi hesapları bu projeden tamamen izole kalır ve tarayıcıdan onay verebilirler.
             </div>
           </div>
         </div>
@@ -643,17 +774,72 @@
     </section>
   </main>
 
+  <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <div class="card-title">Profil Bilgilerimi Güncelle</div>
+        <button id="btnCloseProfile" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <p class="card-sub" style="margin-bottom:14px;">
+        Ad Soyad ve Telefon bilgileriniz hem hesabınıza hem de üyesi olduğunuz firma personel listesine kaydedilir.
+      </p>
+      <form id="profileForm">
+        <div class="field">
+          <label class="lbl" for="profFullName">Ad Soyad</label>
+          <input id="profFullName" type="text" required placeholder="Adınız Soyadınız" />
+        </div>
+        <div class="field">
+          <label class="lbl" for="profPhone">Telefon Numarası</label>
+          <input id="profPhone" type="tel" required placeholder="+905XXXXXXXXX" />
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:14px;">
+          <button id="btnCancelProfile" type="button" class="btn btn-ghost">İptal</button>
+          <button id="btnSaveProfile" type="submit" class="btn btn-green">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
       const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
       const RESET_URL = "https://finetcad.com/sifre-sifirla.html";
-      const STORAGE_KEY = "finetcad_web_session_v1";
+      const SESSION_KEY = "finetcad_web_session_v1";
+      const REMEMBER_KEY = "finetcad_web_remember_v1";
+      const GUARD_KEY = "finetcad_login_guard_v1";
+
+      const COUNTRIES = [
+        { iso: "TR", name: "Türkiye",          code: "+90",  min: 10, max: 10, sample: "5XX XXX XX XX", prefix: "5" },
+        { iso: "AZ", name: "Azerbaycan",       code: "+994", min: 9,  max: 9,  sample: "50 XXX XX XX" },
+        { iso: "DE", name: "Almanya",          code: "+49",  min: 10, max: 11, sample: "15X XXXX XXXX" },
+        { iso: "GB", name: "Birleşik Krallık", code: "+44",  min: 10, max: 10, sample: "7XXX XXXXXX" },
+        { iso: "US", name: "ABD / Kanada",     code: "+1",   min: 10, max: 10, sample: "XXX XXX XXXX" },
+        { iso: "RU", name: "Rusya",            code: "+7",   min: 10, max: 10, sample: "9XX XXX XX XX" },
+        { iso: "AE", name: "BAE",              code: "+971", min: 9,  max: 9,  sample: "5X XXX XXXX" },
+        { iso: "SA", name: "Suudi Arabistan",  code: "+966", min: 9,  max: 9,  sample: "5X XXX XXXX" },
+        { iso: "QA", name: "Katar",            code: "+974", min: 8,  max: 8,  sample: "XXXX XXXX" },
+        { iso: "IQ", name: "Irak",             code: "+964", min: 10, max: 10, sample: "7XX XXX XXXX" },
+        { iso: "GE", name: "Gürcistan",        code: "+995", min: 9,  max: 9,  sample: "5XX XX XX XX" },
+        { iso: "UZ", name: "Özbekistan",       code: "+998", min: 9,  max: 9,  sample: "9X XXX XX XX" },
+        { iso: "KZ", name: "Kazakistan",       code: "+7",   min: 10, max: 10, sample: "7XX XXX XX XX" },
+        { iso: "TM", name: "Türkmenistan",     code: "+993", min: 8,  max: 8,  sample: "6X XX XX XX" },
+        { iso: "NL", name: "Hollanda",         code: "+31",  min: 9,  max: 9,  sample: "6 XXXX XXXX" },
+        { iso: "FR", name: "Fransa",           code: "+33",  min: 9,  max: 9,  sample: "6 XX XX XX XX" },
+        { iso: "PL", name: "Polonya",          code: "+48",  min: 9,  max: 9,  sample: "XXX XXX XXX" },
+        { iso: "RO", name: "Romanya",          code: "+40",  min: 9,  max: 9,  sample: "7XX XXX XXX" }
+      ];
 
       const state = {
         session: null,
+        persistentSession: true,
+        rememberedPwdLocked: false,
         authMode: "login",
         activeTab: "onaylar",
+        botCode: "",
+        botVerified: false,
+        lockTimer: null,
         companies: [],
         activeCompany: null,
         activeRole: "izleyici",
@@ -690,19 +876,298 @@
         el.textContent = msg;
       }
 
-      function saveSession(s) {
+      // =====================================================================
+      // BAYRAKLI TELEFON YARDIMCILARI (Civil 3D Penceresiyle Birebir)
+      // =====================================================================
+      function flagSvg(iso) {
+        const h = (c1, c2, c3) =>
+          `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="5" fill="${c1}"/><rect y="5" width="21" height="5" fill="${c2}"/><rect y="10" width="21" height="5" fill="${c3}"/></svg>`;
+        const v = (c1, c2, c3) =>
+          `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="7" height="15" fill="${c1}"/><rect x="7" width="7" height="15" fill="${c2}"/><rect x="14" width="7" height="15" fill="${c3}"/></svg>`;
+        switch (iso) {
+          case "TR": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#E30A17"/><circle cx="8.2" cy="7.5" r="3.6" fill="#fff"/><circle cx="9.3" cy="7.5" r="2.8" fill="#E30A17"/><circle cx="13.2" cy="7.5" r="1.2" fill="#fff"/></svg>`;
+          case "AZ": return h("#0097C3", "#E00034", "#00AE65");
+          case "DE": return h("#111111", "#DD0000", "#FFCE00");
+          case "RU": return h("#FFFFFF", "#0039A6", "#D52B1E");
+          case "NL": return h("#AE1C28", "#FFFFFF", "#21468B");
+          case "PL": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="7.5" fill="#fff"/><rect y="7.5" width="21" height="7.5" fill="#DC143C"/></svg>`;
+          case "FR": return v("#0055A4", "#FFFFFF", "#EF4135");
+          case "RO": return v("#002B7F", "#FCD116", "#CE1126");
+          case "AE": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="5" fill="#00732F"/><rect y="5" width="21" height="5" fill="#fff"/><rect y="10" width="21" height="5" fill="#111"/><rect width="5.5" height="15" fill="#FF0000"/></svg>`;
+          case "SA": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#006C35"/><rect x="5" y="7" width="11" height="1.6" fill="#fff"/></svg>`;
+          case "QA": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#8D1B3D"/><rect width="6.5" height="15" fill="#fff"/></svg>`;
+          case "IQ": return h("#CE1126", "#FFFFFF", "#111111");
+          case "GE": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#fff"/><rect y="6" width="21" height="3" fill="#FF0000"/><rect x="9" width="3" height="15" fill="#FF0000"/></svg>`;
+          case "UZ": return h("#0099B5", "#FFFFFF", "#1EB53A");
+          case "KZ": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#00AFCA"/><circle cx="10.5" cy="7.5" r="2.7" fill="#FEC50C"/></svg>`;
+          case "TM": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#00843D"/><rect x="2.5" width="4" height="15" fill="#D22630"/></svg>`;
+          case "GB": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#012169"/><rect y="5.5" width="21" height="4" fill="#fff"/><rect x="8.5" width="4" height="15" fill="#fff"/><rect y="6.4" width="21" height="2.2" fill="#C8102E"/><rect x="9.4" width="2.2" height="15" fill="#C8102E"/></svg>`;
+          case "US": return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="3" fill="#B22234"/><rect y="3" width="21" height="3" fill="#fff"/><rect y="6" width="21" height="3" fill="#B22234"/><rect y="9" width="21" height="3" fill="#fff"/><rect y="12" width="21" height="3" fill="#B22234"/><rect width="9" height="8" fill="#3C3B6E"/></svg>`;
+          default: return `<svg viewBox="0 0 21 15" width="22" height="15"><rect width="21" height="15" fill="#0EA5E9"/></svg>`;
+        }
+      }
+
+      function initCountrySelect() {
+        const sel = $("selCountry");
+        sel.innerHTML = COUNTRIES.map((c, idx) =>
+          `<option value="${idx}">${c.iso} ${c.code}</option>`
+        ).join("");
+        sel.value = "0";
+        applyCountryRule();
+      }
+
+      function currentCountry() {
+        return COUNTRIES[Number($("selCountry").value) || 0] || COUNTRIES[0];
+      }
+
+      function applyCountryRule() {
+        const c = currentCountry();
+        $("countryFlag").innerHTML = flagSvg(c.iso);
+        const inp = $("authPhone");
+        inp.maxLength = c.max;
+        inp.placeholder = c.sample;
+        inp.title = `${c.name} (${c.code}) — Örnek: ${c.sample}`;
+        const digits = inp.value.replace(/\D/g, "").slice(0, c.max);
+        inp.value = digits;
+        updateTelCounter();
+      }
+
+      function updateTelCounter() {
+        const c = currentCountry();
+        const val = $("authPhone").value.replace(/\D/g, "");
+        const target = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
+        const el = $("telCounter");
+        el.textContent = `${val.length}/${target} hane (${c.sample})`;
+
+        const valid = val.length >= c.min && val.length <= c.max &&
+                      !val.startsWith("0") &&
+                      (!c.prefix || val.startsWith(c.prefix));
+        el.className = "tel-counter" + (val.length === 0 ? "" : (valid ? " ok" : " warn"));
+      }
+
+      function validateSignupPhone() {
+        const c = currentCountry();
+        const digits = $("authPhone").value.replace(/\D/g, "");
+        if (digits.startsWith("0")) {
+          return { ok: false, err: `Telefon numarasını başında 0 olmadan girin (örn. ${c.sample}).` };
+        }
+        if (digits.length < c.min || digits.length > c.max) {
+          const adet = c.min === c.max ? `${c.max}` : `${c.min}-${c.max}`;
+          return { ok: false, err: `${c.name} (${c.code}) için telefon numarası tam ${adet} hane olmalıdır (Örnek: ${c.sample}).` };
+        }
+        if (c.prefix && !digits.startsWith(c.prefix)) {
+          return { ok: false, err: `${c.name} cep telefonu '${c.prefix}' ile başlamalıdır (örn. ${c.sample}).` };
+        }
+        return { ok: true, full: c.code + digits };
+      }
+
+      // =====================================================================
+      // GÜÇLÜ ŞİFRE KONTROLÜ (Kayıt Ekranı)
+      // =====================================================================
+      function evaluatePassword(pwd) {
+        const s = String(pwd || "");
+        const len = s.length >= 8;
+        const upper = /[A-ZÇĞİÖŞÜ]/.test(s);
+        const lower = /[a-zçğıöşü]/.test(s);
+        const num = /[0-9]/.test(s);
+        const sym = /[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(s);
+        const score = [len, upper, lower, num, sym].filter(Boolean).length;
+        const ok = len && upper && lower && num;
+        return { len, upper, lower, num, sym, score, ok };
+      }
+
+      function updatePasswordMeter() {
+        if (state.authMode !== "signup") return;
+        const r = evaluatePassword($("authPassword").value);
+        $("chkLen").classList.toggle("ok", r.len);
+        $("chkUpper").classList.toggle("ok", r.upper);
+        $("chkLower").classList.toggle("ok", r.lower);
+        $("chkNum").classList.toggle("ok", r.num);
+        $("chkSym").classList.toggle("ok", r.sym);
+
+        const fill = $("pwdBarFill");
+        const pct = (r.score / 5) * 100;
+        fill.style.width = pct + "%";
+        fill.style.background = r.score <= 2 ? "#EF4444" : (r.score <= 3 ? "#F59E0B" : "#22C55E");
+      }
+
+      // =====================================================================
+      // BENİ HATIRLA + ŞİFRE GÖSTERME KİLİDİ
+      // =====================================================================
+      function encodeCred(str) {
+        try { return btoa(unescape(encodeURIComponent(str))); } catch { return ""; }
+      }
+      function decodeCred(str) {
+        try { return decodeURIComponent(escape(atob(str))); } catch { return ""; }
+      }
+
+      function loadRememberedCreds() {
+        try {
+          const raw = localStorage.getItem(REMEMBER_KEY);
+          if (!raw) return null;
+          const j = JSON.parse(raw);
+          if (j && j.e) return { email: j.e, pwd: j.p ? decodeCred(j.p) : "" };
+        } catch {}
+        return null;
+      }
+
+      function saveRememberedCreds(remember, email, pwd) {
+        if (remember && email && pwd) {
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ e: email, p: encodeCred(pwd) }));
+        } else {
+          localStorage.removeItem(REMEMBER_KEY);
+        }
+      }
+
+      function syncEyeLockUI() {
+        const btn = $("btnTogglePwd");
+        const pwdInp = $("authPassword");
+        const hint = $("rememberHint");
+
+        if (state.authMode === "login" && state.rememberedPwdLocked) {
+          pwdInp.type = "password";
+          btn.disabled = true;
+          btn.title = "Beni hatırla aktifken kayıtlı şifre gösterilemez. Yeni şifre girmek için alanı temizleyin.";
+          hint.textContent = "Kayıtlı şifre gizli (silip yeni yazarsanız açılır)";
+        } else {
+          btn.disabled = false;
+          btn.title = "Şifreyi göster / gizle";
+          hint.textContent = "";
+        }
+      }
+
+      function applyRememberedToLoginForm() {
+        const rec = loadRememberedCreds();
+        if (rec && rec.email) {
+          if (!$("authEmail").value) $("authEmail").value = rec.email;
+          if (rec.pwd) {
+            $("authPassword").value = rec.pwd;
+            $("chkRememberMe").checked = true;
+            state.rememberedPwdLocked = true;
+          } else {
+            $("chkRememberMe").checked = false;
+            state.rememberedPwdLocked = false;
+          }
+        } else {
+          $("chkRememberMe").checked = false;
+          state.rememberedPwdLocked = false;
+        }
+        syncEyeLockUI();
+      }
+
+      // =====================================================================
+      // ROBOT SALDIRISI KORUMASI ("Ben Robot Değilim" + Bekleme Kalkanı)
+      // =====================================================================
+      function loadGuard() {
+        try {
+          const raw = localStorage.getItem(GUARD_KEY);
+          if (!raw) return { fails: 0, lockUntil: 0 };
+          const g = JSON.parse(raw);
+          return { fails: Number(g.fails || 0), lockUntil: Number(g.lockUntil || 0) };
+        } catch { return { fails: 0, lockUntil: 0 }; }
+      }
+
+      function saveGuard(g) {
+        localStorage.setItem(GUARD_KEY, JSON.stringify(g));
+      }
+
+      function generateBotCaptcha() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        state.botCode = code;
+        state.botVerified = false;
+        $("botBox").classList.remove("verified");
+
+        const cv = $("botCanvas");
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#0B1220";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+
+        // Arka plan gürültü çizgileri
+        for (let i = 0; i < 7; i++) {
+          ctx.strokeStyle = i % 2 === 0 ? "rgba(14,165,233,0.28)" : "rgba(148,163,184,0.24)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.random() * cv.width, Math.random() * cv.height);
+          ctx.lineTo(Math.random() * cv.width, Math.random() * cv.height);
+          ctx.stroke();
+        }
+        // Noktalar
+        for (let i = 0; i < 32; i++) {
+          ctx.fillStyle = "rgba(148,163,184,0.3)";
+          ctx.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2);
+        }
+        // Harfleri açılı çiz
+        const palette = ["#7DD3FC", "#ECF1F7", "#86EFAC", "#FCD34D", "#BAE6FD"];
+        for (let i = 0; i < code.length; i++) {
+          ctx.save();
+          const x = 22 + i * 29;
+          const y = 31 + (Math.random() * 6 - 3);
+          const angle = (Math.random() * 0.42) - 0.21;
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.font = "bold 24px Consolas, monospace";
+          ctx.fillStyle = palette[i % palette.length];
+          ctx.fillText(code[i], -7, 4);
+          ctx.restore();
+        }
+      }
+
+      function refreshGuardUI() {
+        const g = loadGuard();
+        const needBot = state.authMode === "login" && g.fails >= 3;
+        $("botBox").classList.toggle("hidden", !needBot);
+        if (needBot && !state.botCode) {
+          generateBotCaptcha();
+        }
+
+        if (state.lockTimer) { clearInterval(state.lockTimer); state.lockTimer = null; }
+        const updateLockBtn = () => {
+          const cur = loadGuard();
+          const rem = Math.ceil((cur.lockUntil - Date.now()) / 1000);
+          if (state.authMode === "login" && rem > 0) {
+            $("btnAuthSubmit").disabled = true;
+            $("btnAuthSubmit").textContent = `Bekleyin (${rem} sn)`;
+          } else {
+            $("btnAuthSubmit").disabled = false;
+            $("btnAuthSubmit").textContent = state.authMode === "signup" ? "Hesap Oluştur" : "Giriş Yap";
+            if (state.lockTimer) { clearInterval(state.lockTimer); state.lockTimer = null; }
+          }
+        };
+        updateLockBtn();
+        if (state.authMode === "login" && g.lockUntil > Date.now()) {
+          state.lockTimer = setInterval(updateLockBtn, 500);
+        }
+      }
+
+      // =====================================================================
+      // OTURUM VE API
+      // =====================================================================
+      function saveSession(s, persistent = state.persistentSession) {
         state.session = s;
-        if (s) localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-        else localStorage.removeItem(STORAGE_KEY);
+        state.persistentSession = persistent;
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        if (s) {
+          (persistent ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(s));
+        }
       }
 
       function loadSession() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return null;
-          const s = JSON.parse(raw);
-          return s && s.access_token ? s : null;
-        } catch { return null; }
+          const localRaw = localStorage.getItem(SESSION_KEY);
+          if (localRaw) {
+            const s = JSON.parse(localRaw);
+            if (s && s.access_token) { state.persistentSession = true; return s; }
+          }
+          const sessRaw = sessionStorage.getItem(SESSION_KEY);
+          if (sessRaw) {
+            const s = JSON.parse(sessRaw);
+            if (s && s.access_token) { state.persistentSession = false; return s; }
+          }
+        } catch {}
+        return null;
       }
 
       async function parseError(resp, fallback) {
@@ -727,21 +1192,36 @@
             body: JSON.stringify({ refresh_token: state.session.refresh_token })
           });
           if (!resp.ok) return false;
-          const data = await resp.json();
-          applyAuthResponse(data);
+          applyAuthResponse(await resp.json(), state.persistentSession);
           return true;
         } catch { return false; }
       }
 
-      function applyAuthResponse(data) {
+      function applyAuthResponse(data, persistent = true) {
         const expiresIn = Number(data.expires_in || 3600);
+        const meta = data.user?.user_metadata || {};
         saveSession({
           access_token: data.access_token,
           refresh_token: data.refresh_token || "",
           expires_at: Math.floor(Date.now() / 1000) + expiresIn,
           user_id: data.user?.id || "",
-          email: data.user?.email || ""
-        });
+          email: data.user?.email || "",
+          full_name: meta.full_name || state.session?.full_name || "",
+          phone: meta.phone_number || data.user?.phone || state.session?.phone || ""
+        }, persistent);
+      }
+
+      async function fetchCurrentUserProfile() {
+        try {
+          const u = await api("/auth/v1/user");
+          if (u && state.session) {
+            const meta = u.user_metadata || {};
+            state.session.email = u.email || state.session.email || "";
+            state.session.full_name = meta.full_name || state.session.full_name || "";
+            state.session.phone = meta.phone_number || u.phone || state.session.phone || "";
+            saveSession(state.session, state.persistentSession);
+          }
+        } catch {}
       }
 
       async function api(path, options = {}) {
@@ -775,7 +1255,7 @@
       }
 
       // =====================================================================
-      // KÜMÜLATİF HAKEDİŞ HESAPLAMA + EXCEL (.XLS) İHRACI
+      // KÜMÜLATİF HAKEDİŞ HESAPLAMA + EXCEL İHRACI
       // =====================================================================
       function readPackageIcmal(pkt) {
         if (pkt.icmal_json) {
@@ -795,13 +1275,7 @@
       }
 
       function computeCumulativeReport(project, periods, packages, selectedPeriod) {
-        const report = {
-          project,
-          period: selectedPeriod,
-          prevCount: 0,
-          currPackages: [],
-          rows: []
-        };
+        const report = { project, period: selectedPeriod, prevCount: 0, currPackages: [], rows: [] };
         if (!selectedPeriod || !selectedPeriod.id) return report;
 
         const prevIds = new Set(
@@ -941,7 +1415,7 @@
       }
 
       // =====================================================================
-      // SEKME GEÇİŞLERİ VE OTURUM YÖNETİMİ
+      // SEKME VE GÖRÜNÜM YÖNETİMİ
       // =====================================================================
       function switchTab(tabName) {
         state.activeTab = tabName;
@@ -955,13 +1429,32 @@
 
       function setAuthMode(mode) {
         state.authMode = mode;
-        $("tabAuthLogin").classList.toggle("active", mode === "login");
-        $("tabAuthSignup").classList.toggle("active", mode === "signup");
-        $("signupFields").classList.toggle("hidden", mode !== "signup");
-        $("btnResetPwd").classList.toggle("hidden", mode === "signup");
-        $("btnAuthSubmit").textContent = mode === "signup" ? "Hesap Oluştur" : "Giriş Yap";
-        $("btnAuthSubmit").className = mode === "signup" ? "btn btn-green" : "btn btn-blue";
-        $("authPassword").setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+        const isSignup = mode === "signup";
+        $("tabAuthLogin").classList.toggle("active", !isSignup);
+        $("tabAuthSignup").classList.toggle("active", isSignup);
+        $("signupFields").classList.toggle("hidden", !isSignup);
+        $("pwdMeter").classList.toggle("hidden", !isSignup);
+        $("loginRememberRow").classList.toggle("hidden", isSignup);
+        $("btnResetPwd").classList.toggle("hidden", isSignup);
+        $("btnAuthSubmit").textContent = isSignup ? "Hesap Oluştur" : "Giriş Yap";
+        $("btnAuthSubmit").className = isSignup ? "btn btn-green" : "btn btn-blue";
+
+        const pwdInp = $("authPassword");
+        pwdInp.minLength = isSignup ? 8 : 6;
+        pwdInp.placeholder = isSignup ? "En az 8 karakter (Büyük/küçük harf + rakam)" : "Şifrenizi girin";
+        pwdInp.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+
+        if (isSignup) {
+          if (state.rememberedPwdLocked) {
+            pwdInp.value = "";
+            state.rememberedPwdLocked = false;
+          }
+          updatePasswordMeter();
+        } else {
+          if (!pwdInp.value) applyRememberedToLoginForm();
+        }
+        syncEyeLockUI();
+        refreshGuardUI();
         showAlert("authAlert", "");
       }
 
@@ -988,6 +1481,8 @@
         state.periods = [];
         state.approvalTasks = [];
         updateHeaderUI();
+        setAuthMode("login");
+        applyRememberedToLoginForm();
       }
 
       // =====================================================================
@@ -995,6 +1490,7 @@
       // =====================================================================
       async function loadAllData() {
         showAlert("globalAlert", "");
+        await fetchCurrentUserProfile();
         await loadApprovalTasks();
         await loadCompanies();
       }
@@ -1125,6 +1621,27 @@
         $("approversBody").innerHTML = "";
       }
 
+      async function syncOwnMemberRowIfEmpty(companyId) {
+        const myId = state.session?.user_id;
+        if (!myId || !companyId) return;
+        const me = state.members.find(m => m.kullanici_id === myId);
+        if (!me) return;
+
+        const patch = {};
+        if (!me.eposta && state.session.email) patch.eposta = state.session.email;
+        if (!me.ad_soyad && state.session.full_name) patch.ad_soyad = state.session.full_name;
+        if (!me.telefon && state.session.phone) patch.telefon = state.session.phone;
+
+        if (Object.keys(patch).length > 0) {
+          try {
+            await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(companyId)}&kullanici_id=eq.${encodeURIComponent(myId)}`, {
+              method: "PATCH", body: patch
+            });
+            Object.assign(me, patch);
+          } catch {}
+        }
+      }
+
       async function loadCompanyContext(company) {
         if (!company || !company.id) return;
         const fid = encodeURIComponent(company.id);
@@ -1140,6 +1657,7 @@
         state.projects = Array.isArray(projects) ? projects : [];
         state.members = Array.isArray(members) ? members : [];
         state.pendingInvites = Array.isArray(invites) ? invites : [];
+        await syncOwnMemberRowIfEmpty(company.id);
         updateHeaderUI();
 
         const isAdmin = state.activeRole === "yonetici";
@@ -1193,7 +1711,7 @@
       async function loadProjectContext(project) {
         if (!project || !project.id) return;
         const pid = encodeURIComponent(project.id);
-        $("chainProjectTitle").textContent = `Proje Onay Zinciri (1 → 2 → 3) — ${project.proje_kodu} (${project.ad})`;
+        $("chainProjectTitle").textContent = `Proje Onay Zinciri — ${project.proje_kodu} (${project.ad})`;
 
         const [periods, packages, approvers] = await Promise.all([
           api(`/rest/v1/prj_donemler?select=*&proje_id=eq.${pid}&order=hakedis_no.asc`),
@@ -1318,7 +1836,7 @@
         }
 
         const kilitli = period && period.durum === "kilitli";
-        el.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">${kilitli ? "Dönem KİLİTLİ." : "Onaylayıcı atanmadı — Yönetici doğrudan kilitleyebilir veya 'Onay Zinciri (1-2-3)' sekmesinden onaylayıcı ekleyebilir."}</span>`;
+        el.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">${kilitli ? "Dönem KİLİTLİ." : "Onaylayıcı atanmadı — Yönetici doğrudan kilitleyebilir veya 'Onay Zinciri' sekmesinden onaylayıcı ekleyebilir."}</span>`;
       }
 
       function updatePeriodButtons() {
@@ -1346,29 +1864,42 @@
         } else {
           mBody.innerHTML = state.members.map(m => {
             const isMe = m.kullanici_id === myId;
+            const adSoyad = (m.ad_soyad || (isMe ? state.session.full_name : "")) || "-";
+            const eposta = (m.eposta || (isMe ? state.session.email : "")) || "-";
+            const telefon = (m.telefon || (isMe ? state.session.phone : "")) || "-";
+
             const rolePill = `<span class="role-pill role-${esc(m.rol)}">${esc(m.rol)}</span>`;
-            const actions = isAdmin && !isMe
+            const actions = isMe
               ? `<div class="row">
-                   <select class="member-role-sel" data-uid="${esc(m.kullanici_id)}" style="width:118px;padding:5px 7px;font-size:0.8rem;">
-                     <option value="muhendis"${m.rol === "muhendis" ? " selected" : ""}>Mühendis</option>
-                     <option value="izleyici"${m.rol === "izleyici" ? " selected" : ""}>İzleyici</option>
-                     <option value="yonetici"${m.rol === "yonetici" ? " selected" : ""}>Yönetici</option>
-                   </select>
-                   <button type="button" class="btn btn-amber btn-sm btn-upd-role" data-uid="${esc(m.kullanici_id)}">↻</button>
-                   <button type="button" class="btn btn-red btn-sm btn-rem-member" data-uid="${esc(m.kullanici_id)}" data-name="${esc(m.ad_soyad || m.eposta || '')}">✕</button>
+                   <span style="color:var(--muted);font-size:0.78rem;">Siz</span>
+                   <button type="button" class="btn btn-ghost btn-sm btn-edit-profile">✎ Bilgilerimi Düzenle</button>
                  </div>`
-              : `<span style="color:var(--muted);font-size:0.78rem;">${isMe ? "Siz" : "-"}</span>`;
+              : (isAdmin
+                  ? `<div class="row">
+                       <select class="member-role-sel" data-uid="${esc(m.kullanici_id)}" style="width:118px;padding:5px 7px;font-size:0.8rem;">
+                         <option value="muhendis"${m.rol === "muhendis" ? " selected" : ""}>Mühendis</option>
+                         <option value="izleyici"${m.rol === "izleyici" ? " selected" : ""}>İzleyici</option>
+                         <option value="yonetici"${m.rol === "yonetici" ? " selected" : ""}>Yönetici</option>
+                       </select>
+                       <button type="button" class="btn btn-amber btn-sm btn-upd-role" data-uid="${esc(m.kullanici_id)}" title="Rolü güncelle">↻</button>
+                       <button type="button" class="btn btn-red btn-sm btn-rem-member" data-uid="${esc(m.kullanici_id)}" data-name="${esc(adSoyad !== '-' ? adSoyad : eposta)}" title="Ekipten çıkar">✕</button>
+                     </div>`
+                  : `<span style="color:var(--muted);font-size:0.78rem;">-</span>`);
 
             return `
               <tr>
-                <td>${esc(m.ad_soyad || "-")}</td>
-                <td>${esc(m.eposta || "-")}</td>
-                <td>${esc(m.telefon || "-")}</td>
+                <td>${esc(adSoyad)}</td>
+                <td>${esc(eposta)}</td>
+                <td>${esc(telefon)}</td>
                 <td>${rolePill}</td>
                 <td>${actions}</td>
               </tr>
             `;
           }).join("");
+
+          mBody.querySelectorAll(".btn-edit-profile").forEach(btn => {
+            btn.addEventListener("click", openProfileModal);
+          });
 
           mBody.querySelectorAll(".btn-upd-role").forEach(btn => {
             btn.addEventListener("click", async () => {
@@ -1437,6 +1968,17 @@
         }
       }
 
+      function openProfileModal() {
+        const me = state.members.find(m => m.kullanici_id === state.session?.user_id);
+        $("profFullName").value = (me?.ad_soyad || state.session?.full_name || "");
+        $("profPhone").value = (me?.telefon || state.session?.phone || "");
+        $("profileModal").classList.remove("hidden");
+      }
+
+      function closeProfileModal() {
+        $("profileModal").classList.add("hidden");
+      }
+
       function renderApproversTable() {
         const isAdmin = state.activeRole === "yonetici";
         const body = $("approversBody");
@@ -1476,7 +2018,6 @@
           });
         });
 
-        // Bir sonraki boş sırayı otomatik seç
         const used = new Set(state.projectApprovers.map(a => a.sira_no));
         for (const s of [1, 2, 3]) {
           if (!used.has(s)) { $("selApproverOrder").value = String(s); break; }
@@ -1515,9 +2056,87 @@
       $("tabAuthLogin").addEventListener("click", () => setAuthMode("login"));
       $("tabAuthSignup").addEventListener("click", () => setAuthMode("signup"));
 
+      $("selCountry").addEventListener("change", applyCountryRule);
+      $("authPhone").addEventListener("input", () => {
+        const c = currentCountry();
+        let digits = $("authPhone").value.replace(/\D/g, "");
+        if (digits.startsWith("0") && c.iso === "TR" && digits.length === 11) {
+          digits = digits.slice(1);
+        }
+        $("authPhone").value = digits.slice(0, c.max);
+        updateTelCounter();
+      });
+
+      $("authPassword").addEventListener("input", () => {
+        if (state.authMode === "signup") {
+          updatePasswordMeter();
+          return;
+        }
+        // Beni hatırla ile gelen kayıtlı şifre silinip temizlenirse şifre gösterme gözü tekrar aktif olur
+        if (state.rememberedPwdLocked && $("authPassword").value.length === 0) {
+          state.rememberedPwdLocked = false;
+          syncEyeLockUI();
+        }
+      });
+
+      $("chkRememberMe").addEventListener("change", () => {
+        if (state.authMode !== "login") return;
+        const checked = $("chkRememberMe").checked;
+        if (!checked && state.rememberedPwdLocked) {
+          // Kayıtlı şifreyi göstermek için tiki kaldırma denemelerini önle: alanı temizle
+          $("authPassword").value = "";
+          state.rememberedPwdLocked = false;
+          localStorage.removeItem(REMEMBER_KEY);
+        } else if (checked && $("authPassword").value.length > 0) {
+          state.rememberedPwdLocked = true;
+        }
+        syncEyeLockUI();
+      });
+
       $("btnTogglePwd").addEventListener("click", () => {
+        if (state.authMode === "login" && state.rememberedPwdLocked) return;
         const inp = $("authPassword");
         inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      // Anti-Bot etkileşimi
+      $("chkNotRobot").addEventListener("change", () => {
+        if ($("chkNotRobot").checked) {
+          generateBotCaptcha();
+          $("botChallenge").classList.remove("hidden");
+          $("txtBotCode").value = "";
+          $("txtBotCode").focus();
+          $("botStatus").className = "bot-status";
+          $("botStatus").textContent = "Resimdeki 5 karakterli güvenlik kodunu yazıp Doğrula'ya basın.";
+        } else {
+          state.botVerified = false;
+          $("botChallenge").classList.add("hidden");
+          $("botBox").classList.remove("verified");
+        }
+      });
+
+      $("btnBotRefresh").addEventListener("click", () => {
+        generateBotCaptcha();
+        $("txtBotCode").value = "";
+        $("txtBotCode").focus();
+      });
+
+      $("btnBotVerify").addEventListener("click", () => {
+        const girilen = $("txtBotCode").value.trim().toUpperCase();
+        if (girilen && girilen === state.botCode) {
+          state.botVerified = true;
+          $("botChallenge").classList.add("hidden");
+          $("botBox").classList.add("verified");
+          $("botStatus").className = "bot-status ok";
+          $("botStatus").textContent = "✓ Doğrulama tamamlandı. Şimdi giriş yapabilirsiniz.";
+        } else {
+          state.botVerified = false;
+          $("botStatus").className = "bot-status err";
+          $("botStatus").textContent = "Kod eşleşmedi; yeni kod üretildi, lütfen tekrar deneyin.";
+          generateBotCaptcha();
+          $("txtBotCode").value = "";
+          $("txtBotCode").focus();
+        }
       });
 
       $("authForm").addEventListener("submit", async (e) => {
@@ -1525,38 +2144,79 @@
         const email = $("authEmail").value.trim();
         const password = $("authPassword").value;
         const btn = $("btnAuthSubmit");
+
+        if (state.authMode === "login") {
+          const guard = loadGuard();
+          if (guard.lockUntil > Date.now()) {
+            refreshGuardUI();
+            return;
+          }
+          if (guard.fails >= 3 && !state.botVerified) {
+            showAlert("authAlert", "Devam etmek için lütfen 'Ben robot değilim' güvenlik doğrulamasını tamamlayın.", "err");
+            refreshGuardUI();
+            return;
+          }
+        }
+
         btn.disabled = true;
         showAlert("authAlert", "İşlem yapılıyor...", "info");
 
         try {
           if (state.authMode === "login") {
+            const remember = $("chkRememberMe").checked;
             const resp = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
               method: "POST",
               headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
               body: JSON.stringify({ email, password })
             });
-            if (!resp.ok) throw new Error(await parseError(resp, "E-posta veya şifre hatalı."));
-            applyAuthResponse(await resp.json());
+            if (!resp.ok) {
+              const g = loadGuard();
+              g.fails += 1;
+              if (g.fails >= 5) {
+                const sec = g.fails >= 7 ? 30 : 15;
+                g.lockUntil = Date.now() + sec * 1000;
+              }
+              saveGuard(g);
+              state.botVerified = false;
+              $("chkNotRobot").checked = false;
+              $("botChallenge").classList.add("hidden");
+              $("botBox").classList.remove("verified");
+              refreshGuardUI();
+              throw new Error(await parseError(resp, "E-posta veya şifre hatalı."));
+            }
+
+            // Başarılı giriş: koruma sayacını sıfırla
+            saveGuard({ fails: 0, lockUntil: 0 });
+            state.botVerified = false;
+            saveRememberedCreds(remember, email, password);
+            applyAuthResponse(await resp.json(), remember);
             try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
             updateHeaderUI();
             await loadAllData();
           } else {
             const fullName = $("authFullName").value.trim();
-            const phone = $("authPhone").value.trim();
-            if (!fullName || !phone) throw new Error("Kayıt için Ad Soyad ve Telefon alanları zorunludur.");
+            if (!fullName) throw new Error("Kayıt için Ad Soyad alanı zorunludur.");
+
+            const pwdEval = evaluatePassword(password);
+            if (!pwdEval.ok) {
+              throw new Error("Şifreniz en az 8 karakter olmalı; en az 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir.");
+            }
+
+            const phoneRes = validateSignupPhone();
+            if (!phoneRes.ok) throw new Error(phoneRes.err);
 
             const resp = await fetch(SUPABASE_URL + "/auth/v1/signup", {
               method: "POST",
               headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
               body: JSON.stringify({
                 email, password,
-                data: { full_name: fullName, phone_number: phone, lang: "tr" }
+                data: { full_name: fullName, phone_number: phoneRes.full, lang: "tr" }
               })
             });
             if (!resp.ok) throw new Error(await parseError(resp, "Kayıt oluşturulamadı."));
             const data = await resp.json();
             if (data.access_token) {
-              applyAuthResponse(data);
+              applyAuthResponse(data, true);
               try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
               updateHeaderUI();
               await loadAllData();
@@ -1568,7 +2228,7 @@
         } catch (err) {
           showAlert("authAlert", err.message, "err");
         } finally {
-          btn.disabled = false;
+          refreshGuardUI();
         }
       });
 
@@ -1697,7 +2357,7 @@
 
       $("btnSubmitApproval").addEventListener("click", async () => {
         if (!state.activePeriod) return;
-        if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} (${state.activePeriod.donem_adi}) 1→2→3 onay zincirine gönderilsin mi?`)) return;
+        if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} (${state.activePeriod.donem_adi}) onay zincirine gönderilsin mi?`)) return;
         try {
           const hash = await sha256Hex(JSON.stringify(state.ownReport?.rows || []));
           const msg = await api("/rest/v1/rpc/prj_donem_onaya_gonder", {
@@ -1806,19 +2466,57 @@
         } finally { btn.disabled = false; }
       });
 
-      // Başlangıç: URL parametreleri (?mode=signup&email=... veya ?tab=onaylar)
+      // Profil güncelleme modalı
+      $("btnCloseProfile").addEventListener("click", closeProfileModal);
+      $("btnCancelProfile").addEventListener("click", closeProfileModal);
+      $("profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fullName = $("profFullName").value.trim();
+        const phone = $("profPhone").value.trim();
+        const btn = $("btnSaveProfile");
+        btn.disabled = true;
+        try {
+          await api("/auth/v1/user", {
+            method: "PUT",
+            body: { data: { full_name: fullName, phone_number: phone } }
+          });
+          state.session.full_name = fullName;
+          state.session.phone = phone;
+          saveSession(state.session, state.persistentSession);
+
+          if (state.activeCompany?.id) {
+            await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`, {
+              method: "PATCH",
+              body: { ad_soyad: fullName, eposta: state.session.email, telefon: phone }
+            });
+          }
+          closeProfileModal();
+          showAlert("globalAlert", "Profil bilgileriniz güncellendi.", "ok");
+          if (state.activeCompany) await loadCompanyContext(state.activeCompany);
+        } catch (err) {
+          showAlert("globalAlert", "Profil güncellenemedi: " + err.message, "err");
+        } finally { btn.disabled = false; }
+      });
+
+      // Başlangıç kurulumu
+      initCountrySelect();
       const params = new URLSearchParams(window.location.search);
       const qEmail = params.get("email");
       const qMode = params.get("mode");
       const qTab = params.get("tab");
       if (qEmail) $("authEmail").value = qEmail;
-      if (qMode === "signup") setAuthMode("signup");
       if (qTab && ["onaylar", "projeler", "ekip", "zincir"].includes(qTab)) switchTab(qTab);
 
       state.session = loadSession();
       updateHeaderUI();
       if (state.session) {
         loadAllData();
+      } else {
+        if (qMode === "signup") setAuthMode("signup");
+        else {
+          setAuthMode("login");
+          applyRememberedToLoginForm();
+        }
       }
     })();
   </script>
