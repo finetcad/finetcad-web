@@ -135,6 +135,10 @@
       border: 1px solid var(--border); background: #101620; color: var(--text);
       font-size: 0.88rem; font-family: inherit; outline: none;
     }
+    input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select {
+      height: 40px;
+    }
+    .grid-3 .btn { height: 40px; }
     input:focus, select:focus, textarea:focus { border-color: var(--blue); }
     .field { margin-bottom: 12px; }
     .pwd-wrap { display: flex; gap: 6px; }
@@ -160,7 +164,7 @@
     .phone-row { display: grid; grid-template-columns: 148px 1fr; gap: 8px; align-items: center; }
     .cc-picker { position: relative; }
     .cc-trigger {
-      width: 100%; height: 38px;
+      width: 100%; height: 40px;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: #101620; border: 1px solid var(--border); border-radius: 7px;
       padding: 0 9px; color: var(--text); font-size: 0.84rem; font-weight: 600;
@@ -890,8 +894,9 @@
                 <th>SIRA</th>
                 <th>UNVAN / DİSİPLİN</th>
                 <th>E-POSTA</th>
+                <th>TELEFON</th>
                 <th>HESAP DURUMU</th>
-                <th style="width:205px;">İŞLEM</th>
+                <th style="width:195px;">İŞLEM</th>
               </tr>
             </thead>
             <tbody id="approversBody"></tbody>
@@ -915,8 +920,8 @@
 
   <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI (Bayraklı Özel Ülke Menülü Telefon + İletişim Tercihi) -->
   <div id="profileModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="card-head">
+    <div id="profileModalCard" class="modal-card">
+      <div id="profileModalHead" class="card-head" style="cursor:grab;user-select:none;" title="Sürükleyerek taşıyın">
         <div class="card-title">Profil Bilgilerimi Güncelle</div>
         <button id="btnCloseProfile" type="button" class="btn btn-ghost btn-sm">✕</button>
       </div>
@@ -960,6 +965,63 @@
         <div class="row" style="justify-content:flex-end;margin-top:14px;">
           <button id="btnCancelProfile" type="button" class="btn btn-ghost">İptal</button>
           <button id="btnSaveProfile" type="submit" class="btn btn-green">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ONAYLAYICI BİLGİLERİNİ DÜZENLE MODALI (Yönetici & Onaylayıcı Ortak) -->
+  <div id="approverModal" class="modal-backdrop hidden">
+    <div id="approverModalCard" class="modal-card">
+      <div id="approverModalHead" class="card-head" style="cursor:grab;user-select:none;" title="Sürükleyerek taşıyın">
+        <div id="apModalTitle" class="card-title">Onaylayıcı Bilgilerini Düzenle</div>
+        <button id="btnCloseApModal" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <p id="apModalSub" class="card-sub" style="margin-bottom:14px;">
+        Onaylayıcının unvan/disiplin ve telefon bilgilerini güncelleyin. Değişiklik onay zincirine ve bekleyen davetlere otomatik yansır.
+      </p>
+      <div id="apModalAlert" class="alert"></div>
+      <form id="approverEditForm">
+        <div class="field">
+          <label class="lbl" for="apEditUnvan">Unvan / Disiplin</label>
+          <input id="apEditUnvan" type="text" required placeholder="Örn. Müşavir Altyapı Kontrol" />
+        </div>
+
+        <div id="apEditNameWrap" class="field hidden">
+          <label class="lbl" for="apEditFullName">Ad Soyad</label>
+          <input id="apEditFullName" type="text" placeholder="Adınız Soyadınız" />
+        </div>
+
+        <div class="field">
+          <div class="lbl-row">
+            <label class="lbl" for="apEditPhone">Telefon Numarası (başında 0 olmadan)</label>
+            <span id="apTelCounter" class="tel-counter">0/10 hane (5XX XXX XX XX)</span>
+          </div>
+          <div class="phone-row">
+            <div id="apCountryPicker" class="cc-picker">
+              <button id="apCountryBtn" type="button" class="cc-trigger" aria-haspopup="listbox" aria-expanded="false">
+                <span class="cc-trigger-left">
+                  <span id="apCountryFlag" class="cc-flag"></span>
+                  <span id="apCountryLabel">TR +90</span>
+                </span>
+                <svg class="cc-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 6 8 10 12 6"/></svg>
+              </button>
+              <div id="apCountryMenu" class="cc-menu hidden" role="listbox"></div>
+            </div>
+            <input id="apEditPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="5XX XXX XX XX" />
+          </div>
+        </div>
+
+        <div id="apEditMarketingWrap" class="consent-box hidden" style="margin-top:6px;">
+          <label class="consent-item" for="apEditMarketing">
+            <input id="apEditMarketing" type="checkbox" />
+            <span>Kampanya, indirim ve yeni sürüm duyuruları için <strong>SMS, telefon ve e-posta</strong> ile iletişime geçilmesine onay veriyorum.</span>
+          </label>
+        </div>
+
+        <div class="row" style="justify-content:flex-end;margin-top:14px;">
+          <button id="btnCancelApModal" type="button" class="btn btn-ghost">İptal</button>
+          <button id="btnSaveApModal" type="submit" class="btn btn-green">Kaydet</button>
         </div>
       </form>
     </div>
@@ -1228,6 +1290,8 @@
         if (ev.key === "Escape") {
           pickers.forEach(p => p.close());
           $("legalModal").classList.add("hidden");
+          $("approverModal").classList.add("hidden");
+          $("profileModal").classList.add("hidden");
         }
       });
 
@@ -1239,6 +1303,11 @@
       const profilePhonePicker = createPhonePicker({
         pickerId: "profCountryPicker", btnId: "profCountryBtn", flagId: "profCountryFlag",
         labelId: "profCountryLabel", menuId: "profCountryMenu", inputId: "profPhone", counterId: "profTelCounter"
+      });
+
+      const approverPhonePicker = createPhonePicker({
+        pickerId: "apCountryPicker", btnId: "apCountryBtn", flagId: "apCountryFlag",
+        labelId: "apCountryLabel", menuId: "apCountryMenu", inputId: "apEditPhone", counterId: "apTelCounter"
       });
 
       // =====================================================================
@@ -1537,9 +1606,19 @@
             state.session.full_name = meta.full_name || state.session.full_name || "";
             state.session.phone = meta.phone_number || u.phone || state.session.phone || "";
             state.session.marketing_consent = !!meta.ticari_ileti_onay;
-            saveSession(state.session, state.persistentSession);
           }
         } catch {}
+        try {
+          if (state.session?.user_id) {
+            const rows = await api(`/rest/v1/prj_kullanici_profilleri?select=*&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`);
+            if (Array.isArray(rows) && rows[0]) {
+              if (rows[0].ad_soyad) state.session.full_name = rows[0].ad_soyad;
+              if (rows[0].telefon) state.session.phone = rows[0].telefon;
+              state.session.marketing_consent = !!rows[0].ticari_ileti_onay;
+            }
+          }
+        } catch {}
+        if (state.session) saveSession(state.session, state.persistentSession);
       }
 
       async function api(path, options = {}) {
@@ -2323,7 +2402,7 @@
                  </div>`
               : (isAdmin
                   ? `<div class="row">
-                       <select class="member-role-sel" data-uid="${esc(m.kullanici_id)}" style="width:118px;padding:5px 7px;font-size:0.8rem;">
+                       <select class="member-role-sel" data-uid="${esc(m.kullanici_id)}" style="width:118px;height:31px;padding:4px 7px;font-size:0.8rem;">
                          <option value="muhendis"${m.rol === "muhendis" ? " selected" : ""}>Mühendis</option>
                          <option value="izleyici"${m.rol === "izleyici" ? " selected" : ""}>İzleyici</option>
                          <option value="yonetici"${m.rol === "yonetici" ? " selected" : ""}>Yönetici</option>
@@ -2433,7 +2512,7 @@
         const isAdmin = state.activeRole === "yonetici";
         const body = $("approversBody");
         if (state.projectApprovers.length === 0) {
-          body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Bu proje için henüz onaylayıcı atanmadı.</td></tr>';
+          body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Bu proje için henüz onaylayıcı atanmadı.</td></tr>';
           return;
         }
         body.innerHTML = state.projectApprovers.map(a => {
@@ -2443,7 +2522,12 @@
             : '<span class="st-pill st-onayda">Hesap Bekliyor</span>';
           const btn = isAdmin
             ? `<div class="row">
-                 <button type="button" class="btn btn-amber btn-sm btn-edit-ap" data-id="${esc(a.id)}" data-unvan="${esc(a.unvan || '')}" title="Unvan / Disiplin düzenle">✎ Düzenle</button>
+                 <button type="button" class="btn btn-amber btn-sm btn-edit-ap"
+                         data-id="${esc(a.id)}"
+                         data-unvan="${esc(a.unvan || '')}"
+                         data-tel="${esc(a.telefon || '')}"
+                         data-eposta="${esc(a.eposta || '')}"
+                         title="Unvan ve telefon düzenle">✎ Düzenle</button>
                  <button type="button" class="btn btn-red btn-sm btn-rem-ap" data-id="${esc(a.id)}">✕ Kaldır</button>
                </div>`
             : "-";
@@ -2452,6 +2536,7 @@
               <td style="font-weight:700;color:#7DD3FC;">${a.sira_no}. Sıra</td>
               <td>${esc(a.unvan)}</td>
               <td>${esc(a.eposta)}</td>
+              <td>${esc(a.telefon || "-")}</td>
               <td>${badge}</td>
               <td>${btn}</td>
             </tr>
@@ -2459,12 +2544,15 @@
         }).join("");
 
         body.querySelectorAll(".btn-edit-ap").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const apId = btn.getAttribute("data-id");
-            const curTitle = btn.getAttribute("data-unvan") || "";
-            const yeni = prompt("Onaylayıcı Unvan / Disiplin:", curTitle);
-            if (!yeni || !yeni.trim() || yeni.trim() === curTitle) return;
-            await updateApproverTitle(state.activeProject.id, yeni.trim(), apId);
+          btn.addEventListener("click", () => {
+            openApproverModal({
+              mode: "admin",
+              projeId: state.activeProject.id,
+              onaylayiciId: btn.getAttribute("data-id"),
+              eposta: btn.getAttribute("data-eposta") || "",
+              unvan: btn.getAttribute("data-unvan") || "",
+              telefon: btn.getAttribute("data-tel") || ""
+            });
           });
         });
 
@@ -2890,47 +2978,127 @@
           await loadAllData();
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       }
-      async function updateApproverTitle(projeId, yeniUnvan, onaylayiciId) {
+      let apModalCtx = null;
+
+      function openApproverModal(ctx) {
+        apModalCtx = ctx;
+        const isSelf = ctx.mode === "self";
+        $("apModalTitle").textContent = isSelf ? "Onaylayıcı Bilgilerimi Düzenle" : "Onaylayıcı Bilgilerini Düzenle";
+        $("apModalSub").textContent = isSelf
+          ? "Bu projedeki unvan/disiplin bilginizi, telefon numaranızı ve iletişim tercihinizi güncelleyebilirsiniz."
+          : `Onaylayıcı (${ctx.eposta || "-"}) unvan/disiplin ve telefon bilgisini güncelleyin. Değişiklik tüm sekmelere otomatik yansır.`;
+
+        $("apEditUnvan").value = ctx.unvan || "";
+        $("apEditNameWrap").classList.toggle("hidden", !isSelf);
+        $("apEditMarketingWrap").classList.toggle("hidden", !isSelf);
+        if (isSelf) {
+          $("apEditFullName").value = state.session?.full_name || "";
+          $("apEditMarketing").checked = !!state.session?.marketing_consent;
+        }
+        approverPhonePicker.setFullNumber(ctx.telefon || (isSelf ? (state.session?.phone || "") : ""));
+        showAlert("apModalAlert", "");
+        $("approverModal").classList.remove("hidden");
+        $("apEditUnvan").focus();
+      }
+
+      function closeApproverModal() {
+        approverPhonePicker.close();
+        $("approverModal").classList.add("hidden");
+        apModalCtx = null;
+      }
+
+      $("btnCloseApModal").addEventListener("click", closeApproverModal);
+      $("btnCancelApModal").addEventListener("click", closeApproverModal);
+
+      $("approverEditForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!apModalCtx) return;
+
+        const isSelf = apModalCtx.mode === "self";
+        const yeniUnvan = $("apEditUnvan").value.trim();
+        if (!yeniUnvan) { showAlert("apModalAlert", "Unvan / Disiplin boş bırakılamaz.", "err"); return; }
+
+        const rawPhoneDigits = $("apEditPhone").value.replace(/\D/g, "");
+        let fullPhone = null;
+        if (rawPhoneDigits.length > 0 || isSelf) {
+          const pRes = approverPhonePicker.validate();
+          if (!pRes.ok) { showAlert("apModalAlert", pRes.err, "err"); return; }
+          fullPhone = pRes.full;
+        }
+
+        const fullName = isSelf ? $("apEditFullName").value.trim() : null;
+        if (isSelf && !fullName) { showAlert("apModalAlert", "Ad Soyad boş bırakılamaz.", "err"); return; }
+        const marketingOk = isSelf ? $("apEditMarketing").checked : null;
+
+        const btn = $("btnSaveApModal");
+        btn.disabled = true;
         try {
-          let guncellendi = false;
+          let ok = false;
           try {
             await api("/rest/v1/rpc/prj_onaylayici_unvan_guncelle", {
               method: "POST",
               body: {
-                p_proje_id: projeId,
+                p_proje_id: apModalCtx.projeId,
                 p_yeni_unvan: yeniUnvan,
-                p_onaylayici_id: onaylayiciId || null
+                p_onaylayici_id: isSelf ? null : apModalCtx.onaylayiciId,
+                p_telefon: fullPhone,
+                p_ad_soyad: fullName,
+                p_ticari_ileti_onay: marketingOk
               }
             });
-            guncellendi = true;
+            ok = true;
           } catch (rpcErr) {
-            // Eğer SQL yaması henüz çalıştırılmadıysa yönetici için doğrudan PATCH yedek yolu
-            if (onaylayiciId && state.activeRole === "yonetici") {
-              await api(`/rest/v1/prj_proje_onaylayicilari?id=eq.${encodeURIComponent(onaylayiciId)}`, {
-                method: "PATCH",
-                body: { unvan: yeniUnvan }
-              });
-              guncellendi = true;
+            if (!isSelf && apModalCtx.onaylayiciId && state.activeRole === "yonetici") {
+              const patchBody = fullPhone ? { unvan: yeniUnvan, telefon: fullPhone } : { unvan: yeniUnvan };
+              try {
+                await api(`/rest/v1/prj_proje_onaylayicilari?id=eq.${encodeURIComponent(apModalCtx.onaylayiciId)}`, {
+                  method: "PATCH", body: patchBody
+                });
+              } catch {
+                await api(`/rest/v1/prj_proje_onaylayicilari?id=eq.${encodeURIComponent(apModalCtx.onaylayiciId)}`, {
+                  method: "PATCH", body: { unvan: yeniUnvan }
+                });
+              }
+              if (apModalCtx.eposta) {
+                try {
+                  await api(`/rest/v1/prj_davetler?proje_id=eq.${encodeURIComponent(apModalCtx.projeId)}&davet_tipi=eq.onaylayici&durum=eq.bekliyor&eposta=eq.${encodeURIComponent(apModalCtx.eposta.toLowerCase())}`, {
+                    method: "PATCH", body: { unvan: yeniUnvan }
+                  });
+                } catch {}
+              }
+              ok = true;
             } else {
               throw rpcErr;
             }
           }
-          if (guncellendi) {
-            showAlert("globalAlert", `Onaylayıcı unvanı '${yeniUnvan}' olarak güncellendi.`, "ok");
+
+          if (ok) {
+            if (isSelf) {
+              state.session.full_name = fullName;
+              if (fullPhone) state.session.phone = fullPhone;
+              state.session.marketing_consent = !!marketingOk;
+              saveSession(state.session, state.persistentSession);
+            }
+            closeApproverModal();
+            showAlert("globalAlert", `Onaylayıcı bilgileri güncellendi (${yeniUnvan}).`, "ok");
             await loadApprovalTasks();
-            if (state.activeProject) await loadProjectContext(state.activeProject);
+            if (state.activeCompany) await loadCompanyContext(state.activeCompany);
           }
         } catch (err) {
-          showAlert("globalAlert", "Unvan güncellenemedi: " + err.message, "err");
-        }
-      }
+          showAlert("apModalAlert", "Güncellenemedi: " + err.message, "err");
+        } finally { btn.disabled = false; }
+      });
 
-      $("btnApEditMyTitle").addEventListener("click", async () => {
+      $("btnApEditMyTitle").addEventListener("click", () => {
         if (!state.selectedTask) return;
-        const cur = state.selectedTask.benim_unvan || "";
-        const yeni = prompt("Bu projedeki onaylayıcı unvan / disiplin bilginiz:", cur);
-        if (!yeni || !yeni.trim() || yeni.trim() === cur) return;
-        await updateApproverTitle(state.selectedTask.proje_id, yeni.trim(), null);
+        openApproverModal({
+          mode: "self",
+          projeId: state.selectedTask.proje_id,
+          onaylayiciId: null,
+          eposta: state.session?.email || "",
+          unvan: state.selectedTask.benim_unvan || "",
+          telefon: state.session?.phone || ""
+        });
       });
 
       $("btnApApprove").addEventListener("click", () => handleApprovalDecision("onaylandi"));
@@ -3003,30 +3171,49 @@
         const btn = $("btnSaveProfile");
         btn.disabled = true;
         try {
-          await api("/auth/v1/user", {
-            method: "PUT",
-            body: {
-              data: {
-                full_name: fullName,
-                phone_number: phoneRes.full,
-                ticari_ileti_onay: marketingOk,
-                ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
+          let rpcOk = false;
+          try {
+            await api("/rest/v1/rpc/prj_profil_guncelle", {
+              method: "POST",
+              body: {
+                p_ad_soyad: fullName,
+                p_telefon: phoneRes.full,
+                p_ticari_ileti_onay: marketingOk
               }
+            });
+            rpcOk = true;
+          } catch {
+            // SQL v2 henüz çalıştırılmadıysa doğrudan yedek kayıt yolu
+            if (state.activeCompany?.id) {
+              await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`, {
+                method: "PATCH",
+                body: { ad_soyad: fullName, eposta: state.session.email, telefon: phoneRes.full }
+              });
             }
-          });
+            try {
+              await api("/auth/v1/user", {
+                method: "PUT",
+                body: {
+                  data: {
+                    full_name: fullName,
+                    phone_number: phoneRes.full,
+                    ticari_ileti_onay: marketingOk,
+                    ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
+                  }
+                }
+              });
+            } catch {}
+          }
+
           state.session.full_name = fullName;
           state.session.phone = phoneRes.full;
           state.session.marketing_consent = marketingOk;
           saveSession(state.session, state.persistentSession);
 
-          if (state.activeCompany?.id) {
-            await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`, {
-              method: "PATCH",
-              body: { ad_soyad: fullName, eposta: state.session.email, telefon: phoneRes.full }
-            });
-          }
           closeProfileModal();
-          showAlert("globalAlert", "Profil bilgileriniz güncellendi.", "ok");
+          showAlert("globalAlert", rpcOk
+            ? "Profil bilgileriniz ve iletişim tercihiniz kaydedildi."
+            : "Profil bilgileriniz kaydedildi.", "ok");
           if (state.activeCompany) await loadCompanyContext(state.activeCompany);
         } catch (err) {
           showAlert("profAlert", "Profil güncellenemedi: " + err.message, "err");
@@ -3079,6 +3266,8 @@
       }
 
       enableCardDrag($("authCard"), $("authDragHandle"));
+      enableCardDrag($("profileModalCard"), $("profileModalHead"));
+      enableCardDrag($("approverModalCard"), $("approverModalHead"));
 
       // Başlangıç kurulumu
       const params = new URLSearchParams(window.location.search);
