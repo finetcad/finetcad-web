@@ -1496,6 +1496,8 @@
         botCode: "",
         botVerified: false,
         lockTimer: null,
+        webGuardTimer: null,
+        webGuardChecking: false,
         companies: [],
         activeCompany: null,
         activeRole: "izleyici",
@@ -2047,9 +2049,37 @@
         } catch { return false; }
       }
 
-      function applyAuthResponse(data, persistent = true) {
+      function generateWebSessionId() {
+        try {
+          if (crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+        } catch {}
+        return "web_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 12);
+      }
+
+      function getBrowserDeviceLabel() {
+        const ua = navigator.userAgent || "";
+        let browser = "Tarayıcı";
+        if (/Edg\//i.test(ua)) browser = "Edge";
+        else if (/OPR\//i.test(ua)) browser = "Opera";
+        else if (/Chrome\//i.test(ua)) browser = "Chrome";
+        else if (/Firefox\//i.test(ua)) browser = "Firefox";
+        else if (/Safari\//i.test(ua)) browser = "Safari";
+
+        let os = "Cihaz";
+        if (/Windows/i.test(ua)) os = "Windows";
+        else if (/Android/i.test(ua)) os = "Android";
+        else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+        else if (/Mac OS X/i.test(ua)) os = "macOS";
+        else if (/Linux/i.test(ua)) os = "Linux";
+        return `${browser} / ${os}`;
+      }
+
+      function applyAuthResponse(data, persistent = true, forceNewWebSession = false) {
         const expiresIn = Number(data.expires_in || 3600);
         const meta = data.user?.user_metadata || {};
+        const webSessionId = forceNewWebSession
+          ? generateWebSessionId()
+          : (state.session?.web_session_id || generateWebSessionId());
         saveSession({
           access_token: data.access_token,
           refresh_token: data.refresh_token || "",
@@ -2058,8 +2088,77 @@
           email: data.user?.email || "",
           full_name: meta.full_name || state.session?.full_name || "",
           phone: meta.phone_number || data.user?.phone || state.session?.phone || "",
-          marketing_consent: meta.ticari_ileti_onay ?? state.session?.marketing_consent ?? false
+          marketing_consent: meta.ticari_ileti_onay ?? state.session?.marketing_consent ?? false,
+          web_session_id: webSessionId
         }, persistent);
+      }
+
+      // Tek Aktif Web Oturumu: yalnızca web tarayıcılarını takip eder, Civil 3D oturumunu kesinlikle etkilemez!
+      async function registerWebSession() {
+        if (!state.session) return;
+        if (!state.session.web_session_id) {
+          state.session.web_session_id = generateWebSessionId();
+          saveSession(state.session, state.persistentSession);
+        }
+        try {
+          await api("/rest/v1/rpc/prj_web_oturum_kaydet", {
+            method: "POST",
+            body: {
+              p_oturum_id: state.session.web_session_id,
+              p_cihaz_bilgi: getBrowserDeviceLabel()
+            }
+          });
+        } catch {}
+        startWebSessionGuard();
+      }
+
+      async function verifyWebSession() {
+        if (!state.session || state.webGuardChecking) return !!state.session;
+        state.webGuardChecking = true;
+        try {
+          if (!state.session.web_session_id) {
+            state.session.web_session_id = generateWebSessionId();
+            saveSession(state.session, state.persistentSession);
+          }
+          const res = await api("/rest/v1/rpc/prj_web_oturum_dogrula", {
+            method: "POST",
+            body: { p_oturum_id: state.session.web_session_id }
+          });
+          if (res && res.gecerli === false) {
+            const detay = [];
+            if (res.cihaz) detay.push(res.cihaz);
+            if (res.tarih) {
+              try { detay.push(new Date(res.tarih).toLocaleString("tr-TR")); } catch {}
+            }
+            const ek = detay.length > 0 ? ` (${detay.join(" • ")})` : "";
+            const msg = (res.mesaj || "Hesabınıza başka bir tarayıcı veya cihazdan giriş yapıldığı için bu web oturumu sonlandırıldı.") + ek;
+            signOut({ reasonMsg: msg, remoteKick: true });
+            return false;
+          }
+          return true;
+        } catch {
+          // SQL v4.6 henüz uygulanmadıysa veya anlık ağ dalgalanması olduysa kullanıcıyı yanlışlıkla atma
+          return !!state.session;
+        } finally {
+          state.webGuardChecking = false;
+        }
+      }
+
+      function stopWebSessionGuard() {
+        if (state.webGuardTimer) {
+          clearInterval(state.webGuardTimer);
+          state.webGuardTimer = null;
+        }
+      }
+
+      function startWebSessionGuard() {
+        stopWebSessionGuard();
+        if (!state.session) return;
+        state.webGuardTimer = setInterval(() => {
+          if (state.session && !document.hidden) {
+            verifyWebSession();
+          }
+        }, 10000);
       }
 
       async function fetchCurrentUserProfile() {
@@ -2475,7 +2574,27 @@
         }
       }
 
-      function signOut() {
+      function signOut(opts = {}) {
+        const reasonMsg = typeof opts === "string" ? opts : (opts?.reasonMsg || "");
+        const remoteKick = !!(opts && typeof opts === "object" && opts.remoteKick);
+        const prevSession = state.session;
+
+        stopWebSessionGuard();
+
+        // Manuel çıkışta yalnızca kendi web oturum kaydımızı temizle (başka yerden açılan yeni oturuma dokunma)
+        if (!remoteKick && prevSession && prevSession.access_token && prevSession.web_session_id) {
+          fetch(SUPABASE_URL + "/rest/v1/rpc/prj_web_oturum_kapat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_KEY,
+              Authorization: "Bearer " + prevSession.access_token
+            },
+            body: JSON.stringify({ p_oturum_id: prevSession.web_session_id }),
+            keepalive: true
+          }).catch(() => {});
+        }
+
         saveSession(null);
         state.companies = [];
         state.projects = [];
@@ -2494,6 +2613,9 @@
         updateHeaderUI();
         setAuthMode("login");
         applyRememberedToLoginForm();
+        if (reasonMsg) {
+          showAlert("authAlert", reasonMsg, "err");
+        }
       }
 
       // =====================================================================
@@ -2502,18 +2624,26 @@
       async function loadAllData() {
         showAlert("globalAlert", "");
         try {
+          const webOk = await verifyWebSession();
+          if (!webOk || !state.session) return;
+          startWebSessionGuard();
+
           await fetchCurrentUserProfile();
+          if (!state.session) return;
           syncMyProfileTabUI();
           await Promise.all([
             loadApprovalTasks(),
             loadCompanies(),
             loadMyLicenses()
           ]);
+          if (!state.session) return;
           populateNonAdminChainProgressSelector();
         } finally {
-          state.initialDataLoaded = true;
-          applyRoleVisibility();
-          updateHeaderUI();
+          if (state.session) {
+            state.initialDataLoaded = true;
+            applyRoleVisibility();
+            updateHeaderUI();
+          }
         }
       }
 
@@ -4072,7 +4202,8 @@
             saveGuard({ fails: 0, lockUntil: 0 });
             state.botVerified = false;
             saveRememberedCreds(remember, email, password);
-            applyAuthResponse(await resp.json(), remember);
+            applyAuthResponse(await resp.json(), remember, true);
+            await registerWebSession();
             try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
             updateHeaderUI();
             await loadAllData();
@@ -4114,7 +4245,8 @@
             if (!resp.ok) throw new Error(await parseError(resp, "Kayıt oluşturulamadı."));
             const data = await resp.json();
             if (data.access_token) {
-              applyAuthResponse(data, true);
+              applyAuthResponse(data, true, true);
+              await registerWebSession();
               try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
               updateHeaderUI();
               await loadAllData();
@@ -4170,7 +4302,21 @@
         } finally { btn.disabled = false; }
       });
 
-      $("btnSignOut").addEventListener("click", signOut);
+      $("btnSignOut").addEventListener("click", () => signOut());
+
+      // Sekmeye dönüldüğünde / pencere odaklandığında başka web girişini anında yakala
+      window.addEventListener("focus", () => {
+        if (state.session) verifyWebSession();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && state.session) verifyWebSession();
+      });
+      // Aynı tarayıcıdaki başka sekmeden çıkış yapılırsa bu sekmeyi de kapat
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === SESSION_KEY && state.session && !ev.newValue) {
+          signOut({ remoteKick: true });
+        }
+      });
       $("btnRefreshAll").addEventListener("click", loadAllData);
       $("btnReloadApprovals").addEventListener("click", loadApprovalTasks);
       $("btnReloadAccessTree").addEventListener("click", loadApprovalTasks);
