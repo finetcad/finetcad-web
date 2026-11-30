@@ -851,8 +851,10 @@
             <div id="periodActionsRow" class="row" style="margin-top:12px;">
               <button id="btnSubmitApproval" type="button" class="btn btn-blue btn-sm">▶ Onaya Gönder</button>
               <button id="btnLockPeriod" type="button" class="btn btn-amber btn-sm">🔒 Kilitle</button>
+              <button id="btnUnlockPeriod" type="button" class="btn btn-ghost btn-sm hidden">🔓 Kilidi Aç (Düzelt)</button>
               <button id="btnDeleteDraftPeriod" type="button" class="btn btn-red btn-sm">✕ Son Boş Taslağı Sil</button>
             </div>
+            <div id="periodRuleHint" class="card-sub hidden" style="margin-top:8px;color:#FCD34D;"></div>
           </div>
 
           <div>
@@ -1059,7 +1061,7 @@
                 <th>E-POSTA</th>
                 <th>TELEFON</th>
                 <th>ROL</th>
-                <th style="width:240px;">İŞLEM</th>
+                <th style="width:280px;">İŞLEM</th>
               </tr>
             </thead>
             <tbody id="teamMembersBody"></tbody>
@@ -1139,7 +1141,7 @@
                 <th>E-POSTA</th>
                 <th>TELEFON</th>
                 <th>HESAP DURUMU</th>
-                <th style="width:195px;">İŞLEM</th>
+                <th style="width:235px;">İŞLEM</th>
               </tr>
             </thead>
             <tbody id="approversBody"></tbody>
@@ -1256,6 +1258,60 @@
             </table>
           </div>
         </div>
+      </div>
+
+      <!-- Şifre Değiştirme Kartı (Mevcut Şifre Doğrulamalı) -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">🔒 Şifre Değiştir</div>
+            <div class="card-sub">Mevcut şifrenizi doğrulayarak hesap şifrenizi anında güncelleyebilirsiniz.</div>
+          </div>
+        </div>
+        <div id="pwdChangeAlert" class="alert"></div>
+        <form id="changePwdForm">
+          <div class="grid-3">
+            <div class="field" style="margin-bottom:0;">
+              <label class="lbl" for="curPwd">Mevcut Şifre</label>
+              <div class="pwd-wrap">
+                <input id="curPwd" type="password" required autocomplete="current-password" placeholder="Mevcut şifreniz" />
+                <button id="btnToggleCurPwd" type="button" class="btn btn-ghost btn-icon" title="Göster / Gizle">👁</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label class="lbl" for="newPwd">Yeni Şifre</label>
+              <div class="pwd-wrap">
+                <input id="newPwd" type="password" required minlength="8" autocomplete="new-password" placeholder="En az 8 karakter (Büyük/küçük + rakam)" />
+                <button id="btnToggleNewPwd" type="button" class="btn btn-ghost btn-icon" title="Göster / Gizle">👁</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label class="lbl" for="newPwdConfirm">Yeni Şifre (Tekrar)</label>
+              <div class="pwd-wrap">
+                <input id="newPwdConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Yeni şifrenizi tekrar yazın" />
+                <button id="btnToggleNewPwdConfirm" type="button" class="btn btn-ghost btn-icon" title="Göster / Gizle">👁</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pwd-meter" style="margin-top:10px;">
+            <div class="pwd-bar-track"><div id="chgPwdBarFill" class="pwd-bar-fill"></div></div>
+            <div class="pwd-checks">
+              <span id="chgChkLen" class="pwd-chip">8+ karakter</span>
+              <span id="chgChkUpper" class="pwd-chip">Büyük harf</span>
+              <span id="chgChkLower" class="pwd-chip">Küçük harf</span>
+              <span id="chgChkNum" class="pwd-chip">Rakam</span>
+              <span id="chgChkSym" class="pwd-chip">Özel karakter (önerilen)</span>
+              <span id="chgChkMatch" class="pwd-chip">Şifreler eşleşiyor</span>
+            </div>
+          </div>
+
+          <div class="row" style="justify-content:flex-end;margin-top:12px;">
+            <button id="btnChangePwdSubmit" type="submit" class="btn btn-blue">🔒 Şifremi Güncelle</button>
+          </div>
+        </form>
       </div>
 
       <!-- Kurumsal Çalışma Alanı (Firması olmayan kullanıcılar için Profilim altında derli toplu) -->
@@ -3529,19 +3585,59 @@
         el.innerHTML = `<span style="font-size:0.82rem;color:var(--muted);">${kilitli ? "Dönem KİLİTLİ." : "Onaylayıcı atanmadı — Yönetici doğrudan kilitleyebilir veya 'Onay Zinciri' sekmesinden onaylayıcı ekleyebilir."}</span>`;
       }
 
+      function getPrevUnfinishedPeriod(period) {
+        if (!period) return null;
+        return state.periods.find(d => d.hakedis_no < period.hakedis_no && (d.durum || "taslak").toLowerCase() !== "kilitli") || null;
+      }
+
+      function getLaterCommittedPeriod(period) {
+        if (!period) return null;
+        return state.periods.find(d => d.hakedis_no > period.hakedis_no && (d.durum || "taslak").toLowerCase() !== "taslak") || null;
+      }
+
       function updatePeriodButtons() {
         const isAdmin = state.activeRole === "yonetici";
         const p = state.activePeriod;
         const durum = (p?.durum || "").toLowerCase();
         const hasApprovers = state.projectApprovers.length > 0;
+        const prevUnfinished = getPrevUnfinishedPeriod(p);
+        const laterCommitted = getLaterCommittedPeriod(p);
 
-        $("btnSubmitApproval").classList.toggle("hidden", !isAdmin || !hasApprovers);
-        $("btnSubmitApproval").disabled = !p || durum !== "taslak";
+        const btnSub = $("btnSubmitApproval");
+        btnSub.classList.toggle("hidden", !isAdmin || !hasApprovers);
+        btnSub.disabled = !p || durum !== "taslak" || !!prevUnfinished;
+        btnSub.title = prevUnfinished
+          ? `Önceki dönem (#${String(prevUnfinished.hakedis_no).padStart(2, "0")}) kilitlenmeden bu dönem onaya gönderilemez.`
+          : "Seçili taslak dönemi onay zincirine gönder";
 
-        $("btnLockPeriod").classList.toggle("hidden", !isAdmin);
-        $("btnLockPeriod").disabled = !p || durum === "kilitli" || (hasApprovers && durum !== "onaylandi");
+        const btnLock = $("btnLockPeriod");
+        btnLock.classList.toggle("hidden", !isAdmin);
+        btnLock.disabled = !p || durum === "kilitli" || (hasApprovers && durum !== "onaylandi") || !!prevUnfinished;
+        btnLock.title = prevUnfinished
+          ? `Önceki dönem (#${String(prevUnfinished.hakedis_no).padStart(2, "0")}) kilitlenmeden bu dönem kilitlenemez.`
+          : "Dönemi kalıcı olarak kilitle";
+
+        const btnUnlock = $("btnUnlockPeriod");
+        btnUnlock.classList.toggle("hidden", !isAdmin || !p || durum === "taslak");
+        btnUnlock.disabled = !p || durum === "taslak" || !!laterCommitted;
+        btnUnlock.textContent = durum === "kilitli" ? "🔓 Kilidi Aç (Düzelt)" : "↩ Taslağa Çek (Düzelt)";
+        btnUnlock.title = laterCommitted
+          ? `Sonraki dönem (#${String(laterCommitted.hakedis_no).padStart(2, "0")}) onay/kilit aşamasında olduğu için önce o dönem taslağa alınmalıdır.`
+          : "Kilidi/onayı açıp düzeltmeye al (değişiklik sonrası onay süreci baştan başlar)";
 
         $("btnDeleteDraftPeriod").disabled = !isAdmin || state.periods.length === 0 || state.periods[state.periods.length - 1].durum !== "taslak";
+
+        const hint = $("periodRuleHint");
+        if (isAdmin && p && prevUnfinished) {
+          hint.textContent = `⏳ Önceki dönem (#${String(prevUnfinished.hakedis_no).padStart(2, "0")} — ${prevUnfinished.donem_adi}) henüz KİLİTLİ değil (${(prevUnfinished.durum || "taslak").toUpperCase()}). Önceki dönem onaylanıp kilitlenmeden bu dönem onaya gönderilemez veya kilitlenemez.`;
+          hint.classList.remove("hidden");
+        } else if (isAdmin && p && durum !== "taslak" && laterCommitted) {
+          hint.textContent = `ℹ Sonraki dönem (#${String(laterCommitted.hakedis_no).padStart(2, "0")} — ${laterCommitted.donem_adi}) onay/kilit sürecinde olduğu için bu dönemin kilidi doğrudan açılamaz.`;
+          hint.classList.remove("hidden");
+        } else {
+          hint.textContent = "";
+          hint.classList.add("hidden");
+        }
       }
 
       function renderTeamTables() {
@@ -3572,6 +3668,7 @@
                          <option value="yonetici"${m.rol === "yonetici" ? " selected" : ""}>Yönetici</option>
                        </select>
                        <button type="button" class="btn btn-amber btn-sm btn-upd-role" data-uid="${esc(m.kullanici_id)}" title="Rolü güncelle">↻</button>
+                       <button type="button" class="btn btn-blue btn-sm btn-reset-member-pwd" data-email="${esc(eposta)}" data-name="${esc(adSoyad !== '-' ? adSoyad : eposta)}" title="Şifre sıfırlama maili gönder">🔑</button>
                        <button type="button" class="btn btn-red btn-sm btn-rem-member" data-uid="${esc(m.kullanici_id)}" data-name="${esc(adSoyad !== '-' ? adSoyad : eposta)}" title="Ekipten çıkar">✕</button>
                      </div>`
                   : `<span style="color:var(--muted);font-size:0.78rem;">-</span>`);
@@ -3618,6 +3715,12 @@
                 showAlert("globalAlert", "Personel ekipten çıkarıldı; koltuk boşaltıldı.", "ok");
                 await loadCompanyContext(state.activeCompany);
               } catch (err) { showAlert("globalAlert", err.message, "err"); }
+            });
+          });
+
+          mBody.querySelectorAll(".btn-reset-member-pwd").forEach(btn => {
+            btn.addEventListener("click", () => {
+              adminSendPasswordResetEmail(btn.getAttribute("data-email"), btn.getAttribute("data-name"), btn);
             });
           });
         }
@@ -3692,6 +3795,7 @@
                          data-tel="${esc(a.telefon || '')}"
                          data-eposta="${esc(a.eposta || '')}"
                          title="Unvan ve telefon düzenle">✎ Düzenle</button>
+                 ${linked ? `<button type="button" class="btn btn-blue btn-sm btn-reset-ap-pwd" data-email="${esc(a.eposta || '')}" data-name="${esc(a.unvan || a.eposta || '')}" title="Şifre sıfırlama maili gönder">🔑</button>` : ""}
                  <button type="button" class="btn btn-red btn-sm btn-rem-ap" data-id="${esc(a.id)}">✕ Kaldır</button>
                </div>`
             : "-";
@@ -3733,9 +3837,41 @@
           });
         });
 
+        body.querySelectorAll(".btn-reset-ap-pwd").forEach(btn => {
+          btn.addEventListener("click", () => {
+            adminSendPasswordResetEmail(btn.getAttribute("data-email"), btn.getAttribute("data-name"), btn);
+          });
+        });
+
         const used = new Set(state.projectApprovers.map(a => a.sira_no));
         for (const s of [1, 2, 3]) {
           if (!used.has(s)) { $("selApproverOrder").value = String(s); break; }
+        }
+      }
+
+      async function adminSendPasswordResetEmail(targetEmail, displayName, triggerBtn) {
+        const mail = String(targetEmail || "").trim();
+        if (!mail || mail === "-") {
+          showAlert("globalAlert", "Bu kullanıcı için kayıtlı e-posta adresi bulunamadı.", "err");
+          return;
+        }
+        const label = displayName && displayName !== mail ? `${displayName} (${mail})` : mail;
+        if (!confirm(`'${label}' adresine şifre sıfırlama e-postası gönderilsin mi?\n\nKullanıcı bağlantıya tıklayıp yeni şifre belirlemezse mevcut şifresi geçerli kalır.`)) {
+          return;
+        }
+        if (triggerBtn) triggerBtn.disabled = true;
+        try {
+          const resp = await fetch(SUPABASE_URL + "/auth/v1/recover", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+            body: JSON.stringify({ email: mail, redirect_to: RESET_URL })
+          });
+          if (!resp.ok) throw new Error(await parseError(resp, "Şifre sıfırlama bağlantısı gönderilemedi."));
+          showAlert("globalAlert", `✓ ${mail} adresine şifre sıfırlama bağlantısı gönderildi.`, "ok");
+        } catch (err) {
+          showAlert("globalAlert", translateAuthError(err.message), "err");
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
         }
       }
 
@@ -4083,6 +4219,108 @@
         } finally { btn.disabled = false; }
       });
 
+      // Sekme 5: Mevcut şifre doğrulamalı şifre değiştirme
+      function bindEyeToggle(btnId, inpId) {
+        $(btnId).addEventListener("click", () => {
+          const inp = $(inpId);
+          inp.type = inp.type === "password" ? "text" : "password";
+        });
+      }
+      bindEyeToggle("btnToggleCurPwd", "curPwd");
+      bindEyeToggle("btnToggleNewPwd", "newPwd");
+      bindEyeToggle("btnToggleNewPwdConfirm", "newPwdConfirm");
+
+      function updateChangePwdMeter() {
+        const val = $("newPwd").value;
+        const rep = $("newPwdConfirm").value;
+        const r = evaluatePassword(val);
+        $("chgChkLen").classList.toggle("ok", r.len);
+        $("chgChkUpper").classList.toggle("ok", r.upper);
+        $("chgChkLower").classList.toggle("ok", r.lower);
+        $("chgChkNum").classList.toggle("ok", r.num);
+        $("chgChkSym").classList.toggle("ok", r.sym);
+        $("chgChkMatch").classList.toggle("ok", val.length > 0 && val === rep);
+
+        const fill = $("chgPwdBarFill");
+        const pct = val.length === 0 ? 0 : (r.score / 5) * 100;
+        fill.style.width = pct + "%";
+        fill.style.background = r.score <= 2 ? "#EF4444" : (r.score <= 3 ? "#F59E0B" : "#22C55E");
+      }
+      $("newPwd").addEventListener("input", updateChangePwdMeter);
+      $("newPwdConfirm").addEventListener("input", updateChangePwdMeter);
+
+      $("changePwdForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showAlert("pwdChangeAlert", "");
+
+        const email = state.session?.email || "";
+        const curPwd = $("curPwd").value;
+        const newPwd = $("newPwd").value;
+        const newPwdConfirm = $("newPwdConfirm").value;
+
+        if (!curPwd) { showAlert("pwdChangeAlert", "Lütfen mevcut şifrenizi girin.", "err"); return; }
+        const evalRes = evaluatePassword(newPwd);
+        if (!evalRes.ok) {
+          showAlert("pwdChangeAlert", "Yeni şifreniz en az 8 karakter olmalı; en az 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir.", "err");
+          return;
+        }
+        if (newPwd !== newPwdConfirm) {
+          showAlert("pwdChangeAlert", "Yeni şifre ve tekrar alanı birbiriyle eşleşmiyor.", "err");
+          return;
+        }
+        if (newPwd === curPwd) {
+          showAlert("pwdChangeAlert", "Yeni şifreniz mevcut şifrenizden farklı olmalıdır.", "err");
+          return;
+        }
+
+        const btn = $("btnChangePwdSubmit");
+        btn.disabled = true;
+        showAlert("pwdChangeAlert", "Mevcut şifreniz doğrulanıyor...", "info");
+
+        try {
+          // 1) Mevcut şifreyi doğrula
+          const verifyResp = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+            body: JSON.stringify({ email, password: curPwd })
+          });
+          if (!verifyResp.ok) {
+            throw new Error("Mevcut şifreniz hatalı. Lütfen kontrol edip tekrar deneyin.");
+          }
+          applyAuthResponse(await verifyResp.json(), state.persistentSession);
+
+          // 2) Yeni şifreyi Supabase Auth'a kaydet
+          const updResp = await fetch(SUPABASE_URL + "/auth/v1/user", {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: SUPABASE_KEY,
+              Authorization: "Bearer " + state.session.access_token
+            },
+            body: JSON.stringify({ password: newPwd })
+          });
+          if (!updResp.ok) {
+            throw new Error(await parseError(updResp, "Şifre güncellenemedi."));
+          }
+
+          // 3) "Beni hatırla" bu hesap için kayıtlıysa yeni şifreyi güncelle
+          const rem = loadRememberedCreds();
+          if (rem && rem.email && rem.email.toLowerCase() === email.toLowerCase()) {
+            saveRememberedCreds(true, email, newPwd);
+          }
+
+          $("curPwd").value = "";
+          $("newPwd").value = "";
+          $("newPwdConfirm").value = "";
+          updateChangePwdMeter();
+          showAlert("pwdChangeAlert", "✓ Şifreniz başarıyla değiştirildi.", "ok");
+        } catch (err) {
+          showAlert("pwdChangeAlert", translateAuthError(err.message), "err");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
       });
@@ -4204,6 +4442,11 @@
 
       $("btnSubmitApproval").addEventListener("click", async () => {
         if (!state.activePeriod) return;
+        const prevUnf = getPrevUnfinishedPeriod(state.activePeriod);
+        if (prevUnf) {
+          showAlert("globalAlert", `Önceki dönem (#${String(prevUnf.hakedis_no).padStart(2, "0")} — ${prevUnf.donem_adi}) henüz kilitlenmediği için bu dönem onaya gönderilemez.`, "err");
+          return;
+        }
         if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} (${state.activePeriod.donem_adi}) onay zincirine gönderilsin mi?`)) return;
         try {
           const hash = await sha256Hex(JSON.stringify(state.ownReport?.rows || []));
@@ -4212,11 +4455,16 @@
           });
           showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem onaya gönderildi. Artık yeni dönem açıp çalışmaya devam edebilirsiniz.", "ok");
           await loadProjectContext(state.activeProject);
-        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+        } catch (err) { showAlert("globalAlert", translateAuthError(err.message), "err"); }
       });
 
       $("btnLockPeriod").addEventListener("click", async () => {
         if (!state.activePeriod) return;
+        const prevUnf = getPrevUnfinishedPeriod(state.activePeriod);
+        if (prevUnf) {
+          showAlert("globalAlert", `Önceki dönem (#${String(prevUnf.hakedis_no).padStart(2, "0")} — ${prevUnf.donem_adi}) henüz kilitlenmediği için bu dönem kilitlenemez.`, "err");
+          return;
+        }
         if (!confirm(`Hakediş #${String(state.activePeriod.hakedis_no).padStart(2, "0")} kalıcı olarak KİLİTLENSİN Mİ?`)) return;
         try {
           await api(`/rest/v1/prj_donemler?id=eq.${encodeURIComponent(state.activePeriod.id)}`, {
@@ -4225,7 +4473,42 @@
           });
           showAlert("globalAlert", "Hakediş dönemi kilitlendi.", "ok");
           await loadProjectContext(state.activeProject);
-        } catch (err) { showAlert("globalAlert", err.message, "err"); }
+        } catch (err) { showAlert("globalAlert", translateAuthError(err.message), "err"); }
+      });
+
+      $("btnUnlockPeriod").addEventListener("click", async () => {
+        if (!state.activePeriod) return;
+        const p = state.activePeriod;
+        const laterC = getLaterCommittedPeriod(p);
+        if (laterC) {
+          showAlert("globalAlert", `Sonraki dönem (#${String(laterC.hakedis_no).padStart(2, "0")} — ${laterC.donem_adi}) onay/kilit aşamasında olduğu için önce onun kilidi açılmalıdır.`, "err");
+          return;
+        }
+        const gerekce = prompt(
+          `Hakediş #${String(p.hakedis_no).padStart(2, "0")} (${p.donem_adi}) düzeltme için TASLAK durumuna açılacak.\nDüzeltme gerekçesi (isteğe bağlı):`,
+          ""
+        );
+        if (gerekce === null) return;
+        if (!confirm(
+          `Hakediş #${String(p.hakedis_no).padStart(2, "0")} kilidi/onayı açılıp düzeltmeye alınacak.\n` +
+          `• Önceki onay kararları sıfırlanır ve değişiklik sonrası onay süreci 1. sıradan baştan başlar.\n` +
+          `• Bu dönem tekrar kilitlenene kadar sonraki taslak dönem onaya gönderilemez ve kilitlenemez.\n\nDevam edilsin mi?`
+        )) return;
+
+        const btn = $("btnUnlockPeriod");
+        btn.disabled = true;
+        try {
+          const msg = await api("/rest/v1/rpc/prj_donem_kilidi_ac", {
+            method: "POST",
+            body: { p_donem_id: p.id, p_gerekce: gerekce.trim() || null }
+          });
+          showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem kilidi düzeltme için açıldı.", "ok");
+          await loadProjectContext(state.activeProject);
+        } catch (err) {
+          showAlert("globalAlert", translateAuthError(err.message), "err");
+        } finally {
+          updatePeriodButtons();
+        }
       });
 
       $("btnDeleteDraftPeriod").addEventListener("click", async () => {
