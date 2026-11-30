@@ -3875,6 +3875,51 @@
         }
       }
 
+      async function sendApprovalNotificationEmails(donemId, olay, aciklama) {
+        try {
+          const info = await api("/rest/v1/rpc/prj_donem_bildirim_hedefleri", {
+            method: "POST",
+            body: {
+              p_donem_id: donemId,
+              p_olay: olay,
+              p_aciklama: aciklama || null
+            }
+          });
+          if (!info || !info.ok || !Array.isArray(info.hedef_epostalar) || info.hedef_epostalar.length === 0) {
+            return { ok: false, not: "" };
+          }
+
+          await api("/functions/v1/davet-mail-gonder", {
+            method: "POST",
+            body: {
+              mail_tipi: info.mail_tipi,
+              hedef_epostalar: info.hedef_epostalar,
+              firma_adi: info.firma_adi || state.activeCompany?.ad || "FiNeTCAD",
+              proje_adi: info.proje_adi || state.activeProject?.ad || "",
+              donem_etiketi: info.donem_etiketi || "",
+              rol_etiketi: info.hedef_rol_etiketi || "",
+              davet_eden_eposta: info.islem_yapan_eposta || state.session?.email || "",
+              islem_yapan_unvan: info.islem_yapan_unvan || "",
+              aciklama: info.aciklama || aciklama || ""
+            }
+          });
+
+          const hedefler = info.hedef_epostalar.join(", ");
+          if (info.mail_tipi === "onay_bekliyor") {
+            return { ok: true, not: `Bildirim maili gönderildi → ${info.hedef_rol_etiketi || "Onaylayıcı"} (${hedefler}).` };
+          }
+          if (info.mail_tipi === "onay_tamamlandi") {
+            return { ok: true, not: `Tüm onaylar tamamlandı; yöneticiye (${hedefler}) onaylandı maili gönderildi.` };
+          }
+          if (info.mail_tipi === "revizyon_istendi") {
+            return { ok: true, not: `Yöneticiye (${hedefler}) revizyon bildirim maili gönderildi.` };
+          }
+          return { ok: true, not: `Bildirim maili gönderildi (${hedefler}).` };
+        } catch (mErr) {
+          return { ok: false, not: "Bildirim maili gönderilemedi: " + (mErr?.message || mErr) };
+        }
+      }
+
       async function sendInviteWithEmail(payload) {
         const res = await api("/rest/v1/rpc/prj_eposta_davet_et", { method: "POST", body: payload });
         let mailMsg = "";
@@ -4162,12 +4207,15 @@
           return;
         }
         try {
+          const targetDonemId = state.selectedPendingItem.period.donem_id;
           const msg = await api("/rest/v1/rpc/prj_donem_onay_ver", {
             method: "POST",
-            body: { p_donem_id: state.selectedPendingItem.period.donem_id, p_karar: karar, p_aciklama: note || null }
+            body: { p_donem_id: targetDonemId, p_karar: karar, p_aciklama: note || null }
           });
+          const mailRes = await sendApprovalNotificationEmails(targetDonemId, karar, note || null);
           $("txtPqNote").value = "";
-          showAlert("globalAlert", typeof msg === "string" ? msg : "Kararınız kaydedildi.", "ok");
+          const baseMsg = typeof msg === "string" ? msg : "Kararınız kaydedildi.";
+          showAlert("globalAlert", mailRes.not ? `${baseMsg} (${mailRes.not})` : baseMsg, "ok");
           await loadAllData();
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       }
@@ -4453,7 +4501,9 @@
           const msg = await api("/rest/v1/rpc/prj_donem_onaya_gonder", {
             method: "POST", body: { p_donem_id: state.activePeriod.id, p_sha256: hash }
           });
-          showAlert("globalAlert", typeof msg === "string" ? msg : "Dönem onaya gönderildi. Artık yeni dönem açıp çalışmaya devam edebilirsiniz.", "ok");
+          const mailRes = await sendApprovalNotificationEmails(state.activePeriod.id, "onaya_gonderildi", null);
+          const baseMsg = typeof msg === "string" ? msg : "Dönem onaya gönderildi. Artık yeni dönem açıp çalışmaya devam edebilirsiniz.";
+          showAlert("globalAlert", mailRes.not ? `${baseMsg} (${mailRes.not})` : baseMsg, "ok");
           await loadProjectContext(state.activeProject);
         } catch (err) { showAlert("globalAlert", translateAuthError(err.message), "err"); }
       });
@@ -4534,12 +4584,15 @@
           return;
         }
         try {
+          const targetDonemId = state.selectedTask.donem_id;
           const msg = await api("/rest/v1/rpc/prj_donem_onay_ver", {
             method: "POST",
-            body: { p_donem_id: state.selectedTask.donem_id, p_karar: karar, p_aciklama: note || null }
+            body: { p_donem_id: targetDonemId, p_karar: karar, p_aciklama: note || null }
           });
+          const mailRes = await sendApprovalNotificationEmails(targetDonemId, karar, note || null);
           $("txtApNote").value = "";
-          showAlert("globalAlert", typeof msg === "string" ? msg : "Kararınız kaydedildi.", "ok");
+          const baseMsg = typeof msg === "string" ? msg : "Kararınız kaydedildi.";
+          showAlert("globalAlert", mailRes.not ? `${baseMsg} (${mailRes.not})` : baseMsg, "ok");
           await loadAllData();
         } catch (err) { showAlert("globalAlert", err.message, "err"); }
       }
