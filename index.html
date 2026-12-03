@@ -19,6 +19,7 @@
       --green: #22C55E;
       --green-hover: #16A34A;
       --amber: #F59E0B;
+      --purple: #A435F0;
       --radius: 12px;
     }
 
@@ -37,16 +38,17 @@
     /* Navbar */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(20, 25, 32, 0.9);
+      background: rgba(20, 25, 32, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
     .nav {
       display: flex; align-items: center; justify-content: space-between;
-      height: 74px; gap: 16px;
+      height: 84px; gap: 16px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.24rem; }
-    .brand img { width: 46px; height: 46px; border-radius: 9px; object-fit: contain; }
+    .brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 1.38rem; letter-spacing: -0.01em; }
+    .brand img { width: 64px; height: 64px; border-radius: 12px; object-fit: contain; transition: transform 0.18s ease; }
+    .brand:hover img { transform: scale(1.04); }
     .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.94rem; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
     .portal-btn {
@@ -119,62 +121,159 @@
     .section-head h2 { font-size: 1.85rem; margin-bottom: 8px; }
     .section-head p { color: var(--muted); max-width: 660px; margin: 0 auto; }
 
-    /* Grid & Cards */
-    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    /* Cards Base */
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 20px; display: flex; flex-direction: column; gap: 12px;
-      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
     }
     .card:hover {
       border-color: #4A5B72;
       transform: translateY(-2px);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
     }
-    a.tool-card { cursor: pointer; text-decoration: none; color: inherit; }
-    a.tool-card:hover { border-color: var(--blue); }
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .tool-head {
-      display: flex; align-items: center; gap: 14px;
-    }
-    .tool-meta {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0;
-    }
+    .card h3 { font-size: 1.04rem; line-height: 1.25; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.54; }
     .tag {
       font-size: 0.72rem; font-weight: 600; letter-spacing: 0.02em;
       padding: 2px 9px; border-radius: 6px; background: rgba(14, 165, 233, 0.15); color: #7DD3FC;
     }
     .tag.green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
     .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+
+    /* Kayan Araç Şeridi (Kartvizit -> Hover'da Açılan Detay + < > Butonları) */
+    .tools-marquee-wrap {
+      position: relative;
+      padding: 0 54px;
+    }
+    .tools-marquee {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 16px 46px;
+      margin: -14px 0;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    }
+    .tools-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 22px;
+      width: max-content;
+      will-change: transform;
+    }
+    .marquee-nav-btn {
+      position: absolute;
+      top: 94px;
+      transform: translateY(-50%);
+      z-index: 25;
+      width: 48px;
+      height: 76px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.18s ease, transform 0.18s ease, filter 0.18s ease;
+    }
+    .marquee-nav-btn.prev { left: -4px; }
+    .marquee-nav-btn.next { right: -4px; }
+    .marquee-nav-btn:hover {
+      color: var(--blue);
+      transform: translateY(-50%) scale(1.18);
+      filter: drop-shadow(0 0 10px rgba(14, 165, 233, 0.55));
+    }
+    .marquee-nav-btn:active {
+      transform: translateY(-50%) scale(0.98);
+    }
+    .marquee-nav-btn svg { width: 42px; height: 42px; }
+
+    a.tool-card {
+      width: 336px;
+      min-height: 132px;
+      flex: 0 0 336px;
+      padding: 20px 22px;
+      gap: 0;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      z-index: 1;
+      justify-content: center;
+      transform-origin: center top;
+      transition: border-color 0.22s ease, transform 0.24s ease, box-shadow 0.24s ease, padding 0.22s ease;
+    }
+    a.tool-card:hover,
+    a.tool-card:focus-visible {
+      border-color: var(--blue);
+      transform: translateY(-10px) scale(1.10);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.45);
+      z-index: 20;
+    }
+    .tool-head {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .tool-meta {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0;
+    }
+    a.tool-card h3 {
+      font-size: 1.12rem;
+      line-height: 1.25;
+    }
     .tool-icon {
-      width: 96px; height: 96px; border-radius: 16px; padding: 5px;
+      width: 92px; height: 92px; border-radius: 16px; padding: 6px;
       display: inline-flex; align-items: center; justify-content: center;
       background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
       border: 1px solid rgba(71, 85, 105, 0.78);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);
-      flex-shrink: 0; transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      flex-shrink: 0; transition: border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
     }
     .tool-icon.green { border-color: rgba(34, 197, 94, 0.45); }
     .tool-icon.amber { border-color: rgba(245, 158, 11, 0.45); }
-    .card:hover .tool-icon {
+    a.tool-card:hover .tool-icon {
       border-color: var(--blue);
-      transform: scale(1.05);
-      box-shadow: 0 10px 24px rgba(14, 165, 233, 0.26);
+      transform: scale(1.06);
+      box-shadow: 0 12px 26px rgba(14, 165, 233, 0.30);
     }
-    .card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 10px 24px rgba(34, 197, 94, 0.26); }
-    .card:hover .tool-icon.amber { border-color: var(--amber); box-shadow: 0 10px 24px rgba(245, 158, 11, 0.26); }
+    a.tool-card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 12px 26px rgba(34, 197, 94, 0.30); }
+    a.tool-card:hover .tool-icon.amber { border-color: var(--amber); box-shadow: 0 12px 26px rgba(245, 158, 11, 0.30); }
     .tool-icon img {
       width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 10px;
     }
-    .card h3 { font-size: 1.06rem; line-height: 1.25; }
-    .card p { font-size: 0.89rem; color: var(--muted); line-height: 1.56; }
-    .video-cue {
-      margin-top: auto; padding-top: 8px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
-      display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.8rem; font-weight: 600; color: #94A3B8; transition: color 0.16s ease;
+
+    /* Açılır Kart Detayı */
+    .tool-details {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transition: max-height 0.28s ease, opacity 0.24s ease, margin-top 0.24s ease;
     }
-    .video-cue svg { width: 15px; height: 15px; color: #EF4444; flex-shrink: 0; }
-    a.tool-card:hover .video-cue { color: #7DD3FC; }
+    a.tool-card:hover .tool-details,
+    a.tool-card:focus-visible .tool-details {
+      max-height: 220px;
+      opacity: 1;
+      margin-top: 14px;
+    }
+    a.tool-card p {
+      font-size: 0.91rem;
+      line-height: 1.56;
+    }
+    .video-cue {
+      margin-top: 11px; padding-top: 9px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 0.82rem; font-weight: 600; color: #7DD3FC;
+    }
+    .video-cue svg { width: 16px; height: 16px; color: #EF4444; flex-shrink: 0; }
+    .marquee-hint {
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     /* Install Steps */
     .install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
@@ -240,10 +339,12 @@
     .social-btn:hover { transform: translateY(-2px); border-color: var(--blue); }
     .social-btn.mail:hover { border-color: #38BDF8; color: #7DD3FC; }
     .social-btn.yt:hover { border-color: #FF0000; color: #FCA5A5; }
+    .social-btn.ud:hover { border-color: var(--purple); color: #D8B4FE; }
     .social-btn.ig:hover { border-color: #E1306C; color: #F9A8D4; }
     .social-btn.x:hover { border-color: #E2E8F0; color: #FFFFFF; }
     .social-btn.li:hover { border-color: #0A66C2; color: #93C5FD; }
 
+    /* Footer */
     footer {
       border-top: 1px solid var(--border); padding: 26px 0; margin-top: 30px;
       color: var(--muted); font-size: 0.88rem;
@@ -251,24 +352,111 @@
     .footer-inner {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
+    .sig-fnt {
+      font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", Georgia, serif;
+      font-style: italic;
+      font-size: 1.04rem;
+      color: #BAE6FD;
+      letter-spacing: 0.02em;
+    }
 
-    @media (max-width: 1240px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Yukarı Çık Butonu */
+    .scroll-top-btn {
+      position: fixed;
+      right: 26px;
+      bottom: 26px;
+      z-index: 60;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(36, 44, 55, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.18s ease, background 0.18s ease, visibility 0.22s;
     }
-    @media (max-width: 920px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scroll-top-btn.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
     }
-    @media (max-width: 600px) {
-      .grid { grid-template-columns: 1fr; }
-      .tool-icon { width: 82px; height: 82px; }
+    .scroll-top-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+      transform: translateY(-3px);
     }
+    .scroll-top-btn svg { width: 20px; height: 20px; }
+
+
+    /* Sayfa Geçiş / Yükleniyor Ekranı (Dönen FNT Altıgen Logo) */
+    .fnt-page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 20, 27, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+    .fnt-page-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .fnt-loader-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      animation: fntHexSpin 1.8s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.42));
+    }
+    .fnt-loader-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    @keyframes fntHexSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
     @media (max-width: 760px) {
+      .nav { height: 74px; }
+      .brand img { width: 52px; height: 52px; }
       .nav-links a.hide-sm { display: none; }
       .hero { padding: 48px 0 36px; }
+      .tools-marquee-wrap { padding: 0 42px; }
+      .marquee-nav-btn { width: 38px; height: 58px; top: 82px; }
+      .marquee-nav-btn svg { width: 32px; height: 32px; }
+      a.tool-card { width: 270px; min-height: 114px; flex: 0 0 270px; padding: 15px 16px; }
+      a.tool-card:hover, a.tool-card:focus-visible { transform: translateY(-6px) scale(1.04); }
+      .tool-icon { width: 74px; height: 74px; }
+      .scroll-top-btn { right: 16px; bottom: 16px; width: 42px; height: 42px; }
     }
   </style>
 </head>
 <body>
+  <div id="fntPageLoader" class="fnt-page-loader" role="status" aria-live="polite">
+    <img src="icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="fnt-loader-logo"
+         onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='FNT_Altigen_256x256.png';}" />
+    <span class="fnt-loader-text" id="fntLoaderText" data-tr="Yükleniyor..." data-en="Loading...">Yükleniyor...</span>
+  </div>
   <header>
     <div class="container nav">
       <a href="#" class="brand">
@@ -337,178 +525,203 @@
           </p>
         </div>
 
-        <div class="grid">
+        <div class="tools-marquee-wrap" id="toolsMarqueeWrap">
+          <button id="toolsPrevBtn" class="marquee-nav-btn prev" type="button" aria-label="Önceki araçlar" title="Önceki araçlar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="tools-marquee" id="toolsMarquee">
+          <div class="tools-track" id="toolsTrack">
 
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/PointEditor_64x64.png" alt="Nokta Editörü" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
-                <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+            <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/PointEditor_64x64.png" alt="Nokta Editörü" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
+                  <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+                </div>
               </div>
-            </div>
-            <p data-tr="COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı." data-en="Bulk edit, filter, re-code, and manage Civil 3D COGO points through an interactive grid.">
-              COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
-
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/Polyline3DPoints_64x64.png" alt="3D Polyline Nokta Üretici" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
-                <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+              <div class="tool-details">
+                <p data-tr="COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı." data-en="Bulk edit, filter, re-code, and manage Civil 3D COGO points through an interactive grid.">
+                  COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
               </div>
-            </div>
-            <p data-tr="3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma." data-en="Extract accurate elevated COGO points directly from 3D Polyline vertices.">
-              3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
+            </a>
 
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/SampleMore_64x64.png" alt="Kesit ve Yüzey Yöneticisi" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
-                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/Polyline3DPoints_64x64.png" alt="3D Polyline Nokta Üretici" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
+                  <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
+                </div>
               </div>
-            </div>
-            <p data-tr="Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni." data-en="Manage sample line groups, batch-add surfaces, update styles, and filter by station range.">
-              Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
-
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/SectionToSurface_64x64.png" alt="Kesitten Yüzey Oluşturma" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
-                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+              <div class="tool-details">
+                <p data-tr="3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma." data-en="Extract accurate elevated COGO points directly from 3D Polyline vertices.">
+                  3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
               </div>
-            </div>
-            <p data-tr="Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme." data-en="Generate 3D breaklines and TIN surfaces directly from cross-section geometry.">
-              Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
+            </a>
 
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/SectionPlanTwoWay_64x64.png" alt="Kesit ⇄ Plan İki Yönlü İzdüşüm" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
-                <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/SampleMore_64x64.png" alt="Kesit ve Yüzey Yöneticisi" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
+                  <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+                </div>
               </div>
-            </div>
-            <p data-tr="Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme." data-en="Bidirectional live projection between plan view and cross-section views.">
-              Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
-
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon green">
-                <img src="icons/PointImport_64x64.png" alt="Nokta İçe Aktarıcı" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Nokta İçe Aktarıcı" data-en="Point Importer">Nokta İçe Aktarıcı</h3>
-                <span class="tag green" data-tr="Import" data-en="Import">Import</span>
+              <div class="tool-details">
+                <p data-tr="Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni." data-en="Manage sample line groups, batch-add surfaces, update styles, and filter by station range.">
+                  Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
               </div>
-            </div>
-            <p data-tr="TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım." data-en="Import coordinates from TXT, CSV, NCN, and Excel files as Civil 3D COGO points or AutoCAD entities.">
-              TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
+            </a>
 
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon">
-                <img src="icons/PointExport_64x64.png" alt="Nokta Dışa Aktarıcı" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Nokta Dışa Aktarıcı" data-en="Point Exporter">Nokta Dışa Aktarıcı</h3>
-                <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/SectionToSurface_64x64.png" alt="Kesitten Yüzey Oluşturma" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
+                  <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+                </div>
               </div>
-            </div>
-            <p data-tr="COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım." data-en="Export COGO points and CAD entities (Block, Circle, Polyline, Text) to TXT, CSV, NCN, and Excel using custom templates.">
-              COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
-
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon amber">
-                <img src="icons/SurfaceExport_64x64.png" alt="Toplu Yüzey LandXML Aktarımı" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
-                <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+              <div class="tool-details">
+                <p data-tr="Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme." data-en="Generate 3D breaklines and TIN surfaces directly from cross-section geometry.">
+                  Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
               </div>
-            </div>
-            <p data-tr="Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma." data-en="Batch export selected TIN surfaces cleanly into individual LandXML files.">
-              Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
+            </a>
 
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon green">
-                <img src="icons/ExportKMLKMZ_64x64.png" alt="Google Earth KML / KMZ Aktarımı" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
-                <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/SectionPlanTwoWay_64x64.png" alt="Kesit ⇄ Plan İki Yönlü İzdüşüm" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
+                  <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
+                </div>
               </div>
-            </div>
-            <p data-tr="Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme." data-en="Export alignments, geometry, hatches, and COGO points into lightweight KML/KMZ files.">
-              Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
-
-          <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-          <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
-            <div class="tool-head">
-              <span class="tool-icon green">
-                <img src="icons/FiNeT_CAD_Altyapi_64x64.png" alt="Altyapı 3B &amp; Bulut Hakediş" loading="lazy" />
-              </span>
-              <div class="tool-meta">
-                <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
-                <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
+              <div class="tool-details">
+                <p data-tr="Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme." data-en="Bidirectional live projection between plan view and cross-section views.">
+                  Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
               </div>
-            </div>
-            <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi." data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and web approval workflows.">
-              Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi.
-            </p>
-            <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-          </a>
+            </a>
 
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon green">
+                  <img src="icons/PointImport_64x64.png" alt="Nokta İçe Aktarıcı" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Nokta İçe Aktarıcı" data-en="Point Importer">Nokta İçe Aktarıcı</h3>
+                  <span class="tag green" data-tr="İçe Aktarım" data-en="Import">İçe Aktarım</span>
+                </div>
+              </div>
+              <div class="tool-details">
+                <p data-tr="TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım." data-en="Fast import from TXT, CSV, NCN, and Excel files as COGO points or AutoCAD entities.">
+                  TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon">
+                  <img src="icons/PointExport_64x64.png" alt="Nokta Dışa Aktarıcı" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Nokta Dışa Aktarıcı" data-en="Point Exporter">Nokta Dışa Aktarıcı</h3>
+                  <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+                </div>
+              </div>
+              <div class="tool-details">
+                <p data-tr="COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım." data-en="Export COGO points and CAD entities to TXT, CSV, NCN, and Excel with custom templates.">
+                  COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon amber">
+                  <img src="icons/SurfaceExport_64x64.png" alt="Toplu Yüzey LandXML Aktarımı" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
+                  <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+                </div>
+              </div>
+              <div class="tool-details">
+                <p data-tr="Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma." data-en="Batch export selected TIN surfaces cleanly into individual LandXML files.">
+                  Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon green">
+                  <img src="icons/ExportKMLKMZ_64x64.png" alt="Google Earth KML / KMZ Aktarımı" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
+                  <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
+                </div>
+              </div>
+              <div class="tool-details">
+                <p data-tr="Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme." data-en="Export alignments, geometry, hatches, and COGO points into lightweight KML/KMZ files.">
+                  Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
+              </div>
+            </a>
+
+            <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener" class="card tool-card">
+              <div class="tool-head">
+                <span class="tool-icon green">
+                  <img src="icons/FiNeT_CAD_Altyapi_64x64.png" alt="Altyapı 3B &amp; Bulut Hakediş" loading="lazy" />
+                </span>
+                <div class="tool-meta">
+                  <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
+                  <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
+                </div>
+              </div>
+              <div class="tool-details">
+                <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi." data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and web approval workflows.">
+                  Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi.
+                </p>
+                <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
+              </div>
+            </a>
+
+          </div>
+          </div>
+          <button id="toolsNextBtn" class="marquee-nav-btn next" type="button" aria-label="Sonraki araçlar" title="Sonraki araçlar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="marquee-hint" data-tr="Detayları görmek için kartın üzerine gelin • Tanıtım videosu için tıklayın"
+             data-en="Hover over a card to view details • Click to watch demo video">
+          Detayları görmek için kartın üzerine gelin • Tanıtım videosu için tıklayın
         </div>
       </div>
     </section>
@@ -651,17 +864,22 @@
               <span>YouTube</span>
             </a>
 
-            <a href="https://www.instagram.com/finetcad" target="_blank" rel="noopener" class="social-btn ig" aria-label="Instagram">
+            <a href="https://www.udemy.com/user/finet-cad/" target="_blank" rel="noopener" class="social-btn ud" aria-label="Udemy">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L5.5 5.8v2.6L12 4.6l6.5 3.8V5.8L12 2zm-5 7.4v6.2c0 3.2 2.2 5.4 5 5.4s5-2.2 5-5.4V9.4h-2.7v6c0 1.7-1 2.9-2.3 2.9s-2.3-1.2-2.3-2.9v-6H7z"/></svg>
+              <span>Udemy</span>
+            </a>
+
+            <a href="https://www.instagram.com/finetcad/" target="_blank" rel="noopener" class="social-btn ig" aria-label="Instagram">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
               <span>Instagram</span>
             </a>
 
             <a href="https://x.com/FiNeTCAD" target="_blank" rel="noopener" class="social-btn x" aria-label="X">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              <span>X (@FiNeTCAD)</span>
+              <span>X</span>
             </a>
 
-            <a href="https://www.linkedin.com/in/finetcad" target="_blank" rel="noopener" class="social-btn li" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/in/finetcad/" target="_blank" rel="noopener" class="social-btn li" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
               <span>LinkedIn</span>
             </a>
@@ -673,10 +891,14 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>© <span id="yil"></span> FiNeTCAD — by FNT</span>
+      <span>© <span id="yil"></span> FiNeTCAD — <span class="sig-fnt">by FNT</span></span>
       <span>AutoCAD Civil 3D 2022 / 2025 - 2027</span>
     </div>
   </footer>
+
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="Yukarı çık" title="Yukarı çık">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
 
   <script>
     const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
@@ -688,7 +910,125 @@
     let zipHazir = false;
     let veriYuklendi = false;
 
+    // Sayfa geçiş / yükleniyor (FNT Altıgen Logo)
+    const fntPageLoader = document.getElementById("fntPageLoader");
+    function hidePageLoader() {
+      if (fntPageLoader) fntPageLoader.classList.add("hidden");
+    }
+    function showPageLoader() {
+      if (fntPageLoader) fntPageLoader.classList.remove("hidden");
+    }
+    window.addEventListener("load", () => {
+      setTimeout(hidePageLoader, 240);
+    });
+    window.addEventListener("pageshow", () => {
+      hidePageLoader();
+    });
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[href]");
+      if (!link) return;
+      const href = (link.getAttribute("href") || "").trim();
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) {
+        return;
+      }
+      showPageLoader();
+    });
+
     document.getElementById("yil").textContent = new Date().getFullYear();
+
+    // Kayan araç şeridi (Yavaş akış + Hover'da duraklama + < > manuel kaydırma)
+    (function initToolsMarquee() {
+      const wrap = document.getElementById("toolsMarqueeWrap");
+      const track = document.getElementById("toolsTrack");
+      const prevBtn = document.getElementById("toolsPrevBtn");
+      const nextBtn = document.getElementById("toolsNextBtn");
+      if (!wrap || !track) return;
+
+      const originals = Array.from(track.children);
+      originals.forEach(card => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        clone.setAttribute("tabindex", "-1");
+        track.appendChild(clone);
+      });
+
+      let offset = 0;
+      let targetDelta = 0;
+      let paused = false;
+      let lastTime = performance.now();
+      const speedPxPerSec = 34; // Yavaş ve rahat okunabilir akış hızı
+
+      function getLoopWidth() {
+        return track.scrollWidth / 2;
+      }
+
+      function getStepWidth() {
+        const firstCard = track.querySelector("a.tool-card");
+        if (!firstCard) return 358;
+        const style = window.getComputedStyle(track);
+        const gap = parseFloat(style.columnGap || style.gap || "22") || 22;
+        return firstCard.getBoundingClientRect().width + gap;
+      }
+
+      function normalize(val, loopW) {
+        if (loopW <= 0) return 0;
+        return ((val % loopW) + loopW) % loopW;
+      }
+
+      wrap.addEventListener("mouseenter", () => { paused = true; });
+      wrap.addEventListener("mouseleave", () => { paused = false; });
+      wrap.addEventListener("focusin", () => { paused = true; });
+      wrap.addEventListener("focusout", () => { paused = false; });
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          targetDelta -= getStepWidth();
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          targetDelta += getStepWidth();
+        });
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const loopW = getLoopWidth();
+
+        if (!paused && Math.abs(targetDelta) < 0.5) {
+          offset += speedPxPerSec * dt;
+        }
+
+        if (Math.abs(targetDelta) > 0.2) {
+          const step = targetDelta * Math.min(1, dt * 11);
+          offset += step;
+          targetDelta -= step;
+        } else {
+          targetDelta = 0;
+        }
+
+        offset = normalize(offset, loopW);
+        track.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+
+    // Yukarı çık oku
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 320) {
+        scrollTopBtn.classList.add("visible");
+      } else {
+        scrollTopBtn.classList.remove("visible");
+      }
+    }, { passive: true });
+
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
 
     function butonDurumuUygula(btnId, subId, hazir, pasifTr, pasifEn, dil) {
       const btn = document.getElementById(btnId);
@@ -711,6 +1051,18 @@
       aktifDil = dil;
       document.documentElement.lang = dil;
       document.getElementById("langToggle").textContent = dil === "tr" ? "EN" : "TR";
+      scrollTopBtn.title = dil === "tr" ? "Yukarı çık" : "Back to top";
+      scrollTopBtn.setAttribute("aria-label", scrollTopBtn.title);
+      const prevBtnEl = document.getElementById("toolsPrevBtn");
+      const nextBtnEl = document.getElementById("toolsNextBtn");
+      if (prevBtnEl) {
+        prevBtnEl.title = dil === "tr" ? "Önceki araçlar" : "Previous tools";
+        prevBtnEl.setAttribute("aria-label", prevBtnEl.title);
+      }
+      if (nextBtnEl) {
+        nextBtnEl.title = dil === "tr" ? "Sonraki araçlar" : "Next tools";
+        nextBtnEl.setAttribute("aria-label", nextBtnEl.title);
+      }
 
       document.querySelectorAll("[data-tr]").forEach(el => {
         el.innerHTML = dil === "tr" ? el.getAttribute("data-tr") : el.getAttribute("data-en");
