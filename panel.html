@@ -2190,16 +2190,52 @@
  if (state.session) saveSession(state.session, state.persistentSession);
  }
 
+ const ALTYAPI_TABLES = new Set([
+ "prj_firmalar",
+ "prj_firma_uyeleri",
+ "prj_projeler",
+ "prj_donemler",
+ "prj_donem_onaylari",
+ "prj_proje_onaylayicilari",
+ "prj_davetler",
+ "prj_hesap_paketleri",
+ "prj_elemanlar",
+ "prj_metraj_satirlari",
+ "prj_pozlar",
+ "prj_kesisimler",
+ "prj_dokumanlar",
+ "prj_boru_katalogu",
+ "prj_baca_katalogu",
+ "prj_ek_parca_katalogu",
+ "prj_tip_kesitler",
+ "prj_kullanici_lisanslari"
+ ]);
+
+ function isAltyapiRestPath(path) {
+ const m = String(path || "").match(/^\/rest\/v1\/([a-z0-9_]+)(?:[?#]|$)/i);
+ if (!m) return false;
+ const name = m[1].toLowerCase();
+ return name !== "rpc" && ALTYAPI_TABLES.has(name);
+ }
+
  async function api(path, options = {}) {
  const ok = await ensureToken();
  if (!ok) {
  signOut();
  throw new Error("Oturum süresi doldu. Lütfen tekrar giriş yapın.");
  }
+ const method = String(options.method || "GET").toUpperCase();
  const headers = Object.assign({
  apikey: SUPABASE_KEY,
  Authorization: "Bearer " + state.session.access_token
  }, options.headers || {});
+
+ if (isAltyapiRestPath(path)) {
+ if (!headers["Accept-Profile"]) headers["Accept-Profile"] = "altyapi";
+ if ((method === "POST" || method === "PATCH" || method === "PUT" || method === "DELETE") && !headers["Content-Profile"]) {
+ headers["Content-Profile"] = "altyapi";
+ }
+ }
 
  let body = options.body;
  if (body !== undefined && typeof body !== "string") {
@@ -2208,7 +2244,7 @@
  }
 
  const resp = await fetch(SUPABASE_URL + path, {
- method: options.method || "GET",
+ method,
  headers,
  body
  });
