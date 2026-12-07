@@ -3,6 +3,8 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <meta name="referrer" content="no-referrer" />
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
  <title>FiNeTCAD — Kullanıcı Portalı</title>
  <link rel="icon" type="image/png" href="logo.png" />
  <style>
@@ -1644,7 +1646,6 @@
  const state = {
  session: null,
  persistentSession: true,
- rememberedPwdLocked: false,
  authMode: "login",
  activeTab: "onaylar",
  legalModalTarget: null,
@@ -2057,67 +2058,49 @@
  }
 
  // =====================================================================
- // BENİ HATIRLA + ŞİFRE GÖSTERME KİLİDİ
+ // BENİ HATIRLA (YALNIZCA E-POSTA + KALICI OTURUM; ŞİFRE ASLA SAKLANMAZ)
  // =====================================================================
- function encodeCred(str) {
- try { return btoa(unescape(encodeURIComponent(str))); } catch { return ""; }
- }
- function decodeCred(str) {
- try { return decodeURIComponent(escape(atob(str))); } catch { return ""; }
- }
-
- function loadRememberedCreds() {
+ function loadRememberedEmail() {
  try {
  const raw = localStorage.getItem(REMEMBER_KEY);
  if (!raw) return null;
  const j = JSON.parse(raw);
- if (j && j.e) return { email: j.e, pwd: j.p ? decodeCred(j.p) : "" };
+ if (j && typeof j.e === "string" && j.e.trim()) {
+ // Eski sürümden kalmış kodlu şifre alanı varsa güvenlik gereği anında temizle
+ if ("p" in j) {
+ localStorage.setItem(REMEMBER_KEY, JSON.stringify({ e: j.e.trim() }));
+ }
+ return { email: j.e.trim() };
+ }
  } catch {}
  return null;
  }
 
- function saveRememberedCreds(remember, email, pwd) {
- if (remember && email && pwd) {
- localStorage.setItem(REMEMBER_KEY, JSON.stringify({ e: email, p: encodeCred(pwd) }));
+ function saveRememberedEmail(remember, email) {
+ if (remember && email) {
+ localStorage.setItem(REMEMBER_KEY, JSON.stringify({ e: String(email).trim() }));
  } else {
  localStorage.removeItem(REMEMBER_KEY);
  }
  }
 
- function syncEyeLockUI() {
- const btn = $("btnTogglePwd");
- const pwdInp = $("authPassword");
+ function syncRememberHintUI() {
  const hint = $("rememberHint");
-
- if (state.authMode === "login" && state.rememberedPwdLocked) {
- pwdInp.type = "password";
- btn.disabled = true;
- btn.title = "Beni hatırla aktifken kayıtlı şifre gösterilemez. Yeni şifre girmek için alanı temizleyin.";
- hint.textContent = "Kayıtlı şifre gizli (silip yeni yazarsanız açılır)";
- } else {
- btn.disabled = false;
- btn.title = "Şifreyi göster / gizle";
- hint.textContent = "";
- }
+ if (!hint) return;
+ hint.textContent = (state.authMode === "login" && $("chkRememberMe").checked)
+ ? "Oturum bu tarayıcıda açık kalır (şifre saklanmaz)"
+ : "";
  }
 
  function applyRememberedToLoginForm() {
- const rec = loadRememberedCreds();
+ const rec = loadRememberedEmail();
  if (rec && rec.email) {
  if (!$("authEmail").value) $("authEmail").value = rec.email;
- if (rec.pwd) {
- $("authPassword").value = rec.pwd;
  $("chkRememberMe").checked = true;
- state.rememberedPwdLocked = true;
  } else {
  $("chkRememberMe").checked = false;
- state.rememberedPwdLocked = false;
  }
- } else {
- $("chkRememberMe").checked = false;
- state.rememberedPwdLocked = false;
- }
- syncEyeLockUI();
+ syncRememberHintUI();
  }
 
  // =====================================================================
@@ -2588,23 +2571,42 @@
  `).join("");
  }
 
+ function safeHttpsUrl(url) {
+ const raw = String(url || "").trim();
+ if (!raw) return "";
+ try {
+ const parsed = new URL(raw);
+ return parsed.protocol === "https:" ? parsed.href : "";
+ } catch {
+ return "";
+ }
+ }
+
+ function escExcel(str) {
+ const s = String(str ?? "");
+ const neutralized = /^[=+\-@	]/.test(s) ? "'" + s : s;
+ return esc(neutralized);
+ }
+
  function exportReportExcel(report, prefix) {
  if (!report || !report.period) return;
  const p = report.project || {};
  const d = report.period;
  const baslik = p.tam_baslik || p.ad || "FiNeTCAD Hakediş İcmali";
- const solLogo = p.sol_logo_url ? `<img src="${p.sol_logo_url}" height="52" />` : "";
- const sagLogo = p.sag_logo_url ? `<img src="${p.sag_logo_url}" height="52" />` : "";
+ const solLogoUrl = safeHttpsUrl(p.sol_logo_url);
+ const sagLogoUrl = safeHttpsUrl(p.sag_logo_url);
+ const solLogo = solLogoUrl ? `<img src="${esc(solLogoUrl)}" height="52" />` : "";
+ const sagLogo = sagLogoUrl ? `<img src="${esc(sagLogoUrl)}" height="52" />` : "";
 
  const satirlar = (report.rows || []).map(r => `
  <tr>
- <td>${esc(r.pozNo)}</td>
- <td>${esc(r.isKalemi)}</td>
- <td style="text-align:center;">${esc(r.birim)}</td>
+ <td>${escExcel(r.pozNo)}</td>
+ <td>${escExcel(r.isKalemi)}</td>
+ <td style="text-align:center;">${escExcel(r.birim)}</td>
  <td style="text-align:right;mso-number-format:'0.000';">${r.onceki.toFixed(3)}</td>
  <td style="text-align:right;mso-number-format:'0.000';">${r.buDonem.toFixed(3)}</td>
  <td style="text-align:right;mso-number-format:'0.000';font-weight:bold;">${r.kumulatif.toFixed(3)}</td>
- <td>${esc(r.aciklama)}</td>
+ <td>${escExcel(r.aciklama)}</td>
  </tr>
  `).join("");
 
@@ -2623,7 +2625,7 @@
  <table>
  <tr class="head-row">
  <td style="text-align:center;">${solLogo}</td>
- <td colspan="5" style="text-align:center;font-weight:bold;font-size:13pt;color:#0F2942;">${esc(baslik)}<br/><span style="font-size:10pt;font-weight:normal;">HAKEDİŞ #${String(d.hakedis_no).padStart(2, "0")} — ${esc(d.donem_adi)} (${esc(d.yil_ay)})</span></td>
+ <td colspan="5" style="text-align:center;font-weight:bold;font-size:13pt;color:#0F2942;">${escExcel(baslik)}<br/><span style="font-size:10pt;font-weight:normal;">HAKEDİŞ #${String(d.hakedis_no).padStart(2, "0")} — ${escExcel(d.donem_adi)} (${escExcel(d.yil_ay)})</span></td>
  <td style="text-align:center;">${sagLogo}</td>
  </tr>
  <tr><td colspan="7" style="border:none;height:10px;"></td></tr>
@@ -2639,9 +2641,9 @@
  ${satirlar}
  <tr><td colspan="7" style="border:none;height:18px;"></td></tr>
  <tr>
- <td colspan="3" style="text-align:center;font-weight:bold;">${esc(p.imza_sol || "YÜKLENİCİ")}<br/><span style="font-weight:normal;">${esc(p.firma_sol || "")}</span></td>
+ <td colspan="3" style="text-align:center;font-weight:bold;">${escExcel(p.imza_sol || "YÜKLENİCİ")}<br/><span style="font-weight:normal;">${escExcel(p.firma_sol || "")}</span></td>
  <td style="border:none;"></td>
- <td colspan="3" style="text-align:center;font-weight:bold;">${esc(p.imza_sag || "ONAYLAYAN / MÜŞAVİR / İDARE")}<br/><span style="font-weight:normal;">${esc(p.firma_sag || "")}</span></td>
+ <td colspan="3" style="text-align:center;font-weight:bold;">${escExcel(p.imza_sag || "ONAYLAYAN / MÜŞAVİR / İDARE")}<br/><span style="font-weight:normal;">${escExcel(p.firma_sag || "")}</span></td>
  </tr>
  </table>
 </body></html>`;
@@ -2703,15 +2705,11 @@
  pwdInp.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
 
  if (isSignup) {
- if (state.rememberedPwdLocked) {
- pwdInp.value = "";
- state.rememberedPwdLocked = false;
- }
  updatePasswordMeter();
  } else {
- if (!pwdInp.value) applyRememberedToLoginForm();
+ applyRememberedToLoginForm();
  }
- syncEyeLockUI();
+ syncRememberHintUI();
  refreshGuardUI();
  $("resendConfirmWrap").classList.add("hidden");
  showAlert("authAlert", "");
@@ -4536,29 +4534,18 @@
  $("authPassword").addEventListener("input", () => {
  if (state.authMode === "signup") {
  updatePasswordMeter();
- return;
- }
- if (state.rememberedPwdLocked && $("authPassword").value.length === 0) {
- state.rememberedPwdLocked = false;
- syncEyeLockUI();
  }
  });
 
  $("chkRememberMe").addEventListener("change", () => {
  if (state.authMode !== "login") return;
- const checked = $("chkRememberMe").checked;
- if (!checked && state.rememberedPwdLocked) {
- $("authPassword").value = "";
- state.rememberedPwdLocked = false;
+ if (!$("chkRememberMe").checked) {
  localStorage.removeItem(REMEMBER_KEY);
- } else if (checked && $("authPassword").value.length > 0) {
- state.rememberedPwdLocked = true;
  }
- syncEyeLockUI();
+ syncRememberHintUI();
  });
 
  $("btnTogglePwd").addEventListener("click", () => {
- if (state.authMode === "login" && state.rememberedPwdLocked) return;
  const inp = $("authPassword");
  inp.type = inp.type === "password" ? "text" : "password";
  });
@@ -4652,7 +4639,7 @@
 
  saveGuard({ fails: 0, lockUntil: 0 });
  state.botVerified = false;
- saveRememberedCreds(remember, email, password);
+ saveRememberedEmail(remember, email);
  applyAuthResponse(await resp.json(), remember, true);
  await registerWebSession();
  try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
@@ -5055,9 +5042,9 @@
  throw new Error(await parseError(updResp, "Şifre güncellenemedi."));
  }
 
- const rem = loadRememberedCreds();
+ const rem = loadRememberedEmail();
  if (rem && rem.email && rem.email.toLowerCase() === email.toLowerCase()) {
- saveRememberedCreds(true, email, newPwd);
+ saveRememberedEmail(true, email);
  }
 
  $("curPwd").value = "";

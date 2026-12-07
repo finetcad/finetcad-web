@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FiNeTCAD — Hesap İşlemleri</title>
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://finetcad.com data:; connect-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>FiNeTCAD — Hesap Güvenlik Merkezi</title>
+  <link rel="icon" type="image/png" href="logo.png" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -13,13 +16,13 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: #0F172A;
+      background: radial-gradient(circle at 18% 0%, #1E293B 0%, #0F172A 60%);
       color: #ECF1F7;
-      font-family: "Segoe UI", Arial, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     }
     .kart {
       width: 100%;
-      max-width: 440px;
+      max-width: 456px;
       background: #1A2028;
       border: 1px solid #334155;
       border-radius: 12px;
@@ -35,8 +38,8 @@
       border-bottom: 3px solid #0EA5E9;
     }
     .logo-kutu {
-      width: 60px;
-      height: 60px;
+      width: 58px;
+      height: 58px;
       border-radius: 10px;
       background: #FFFFFF;
       padding: 4px;
@@ -49,20 +52,69 @@
     .govde { padding: 24px; }
     h1 { margin: 0 0 4px 0; font-size: 19px; }
     .en { margin: 0 0 18px 0; font-size: 12.5px; color: #94A3B8; }
-    label { display: block; font-size: 12.5px; color: #CBD5E1; margin-bottom: 5px; }
-    input[type="password"] {
+    label { display: block; font-size: 12.5px; color: #CBD5E1; margin-bottom: 5px; font-weight: 600; }
+    .pwd-wrap {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    input[type="password"], input[type="text"] {
+      flex: 1;
       width: 100%;
       padding: 10px 12px;
-      margin-bottom: 14px;
       border-radius: 7px;
       border: 1px solid #475569;
       background: #0F172A;
       color: #FFFFFF;
       font-size: 14px;
       outline: none;
+      font-family: inherit;
     }
-    input[type="password"]:focus { border-color: #0EA5E9; }
-    button {
+    input:focus { border-color: #0EA5E9; }
+    .btn-eye {
+      width: 42px;
+      flex-shrink: 0;
+      padding: 0;
+      border: 1px solid #475569;
+      border-radius: 7px;
+      background: #141920;
+      color: #CBD5E1;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-eye:hover { border-color: #0EA5E9; color: #FFFFFF; }
+    .pwd-meter { margin: -4px 0 14px; }
+    .pwd-bar-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #263140;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .pwd-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .pwd-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .pwd-chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #141B26;
+      border: 1px solid #334155;
+      color: #94A3B8;
+    }
+    .pwd-chip.ok {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86EFAC;
+    }
+    .btn-main {
       width: 100%;
       padding: 12px;
       border: none;
@@ -72,8 +124,22 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    button:disabled { opacity: 0.6; cursor: wait; }
+    .btn-main:hover:not(:disabled) { background: #0284C7; }
+    .btn-main:disabled { opacity: 0.6; cursor: wait; }
+    .btn-portal {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 9px 16px;
+      border-radius: 7px;
+      background: #0EA5E9;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-portal:hover { background: #0284C7; }
     .mesaj {
       margin-top: 14px;
       padding: 10px 12px;
@@ -84,7 +150,8 @@
     }
     .mesaj.ok { display: block; background: rgba(34, 197, 94, 0.15); border: 1px solid #22C55E; color: #86EFAC; }
     .mesaj.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid #EF4444; color: #FCA5A5; }
-    .bilgi { font-size: 13.5px; line-height: 1.6; color: #CBD5E1; }
+    .bilgi { font-size: 13.5px; line-height: 1.6; color: #CBD5E1; margin: 0; }
+    .bilgi-en { font-size: 12.5px; line-height: 1.55; color: #94A3B8; margin: 12px 0 0 0; }
     .alt {
       padding: 14px 24px;
       background: #141920;
@@ -116,62 +183,131 @@
         <p class="en">(Set Your New Password)</p>
 
         <form id="sifreForm">
-          <label for="sifre1">Yeni Şifre — en az 6 karakter (New Password)</label>
-          <input id="sifre1" type="password" minlength="6" required autocomplete="new-password" />
+          <label for="sifre1">Yeni Şifre — en az 8 karakter (New Password)</label>
+          <div class="pwd-wrap">
+            <input id="sifre1" type="password" minlength="8" required autocomplete="new-password" placeholder="En az 8 karakter (Büyük/küçük + rakam)" />
+            <button id="btnEye1" type="button" class="btn-eye" title="Şifreyi göster / gizle" aria-label="Şifreyi göster veya gizle">👁</button>
+          </div>
 
           <label for="sifre2">Yeni Şifre Tekrar (Confirm Password)</label>
-          <input id="sifre2" type="password" minlength="6" required autocomplete="new-password" />
+          <div class="pwd-wrap">
+            <input id="sifre2" type="password" minlength="8" required autocomplete="new-password" placeholder="Yeni şifrenizi tekrar yazın" />
+            <button id="btnEye2" type="button" class="btn-eye" title="Şifreyi göster / gizle" aria-label="Şifreyi göster veya gizle">👁</button>
+          </div>
 
-          <button id="btnKaydet" type="submit">Şifremi Güncelle / Update Password</button>
+          <div class="pwd-meter">
+            <div class="pwd-bar-track"><div id="pwdBarFill" class="pwd-bar-fill"></div></div>
+            <div class="pwd-checks">
+              <span id="chkLen" class="pwd-chip">8+ karakter</span>
+              <span id="chkUpper" class="pwd-chip">Büyük harf</span>
+              <span id="chkLower" class="pwd-chip">Küçük harf</span>
+              <span id="chkNum" class="pwd-chip">Rakam</span>
+              <span id="chkSym" class="pwd-chip">Özel karakter (önerilen)</span>
+              <span id="chkMatch" class="pwd-chip">Şifreler eşleşiyor</span>
+            </div>
+          </div>
+
+          <button id="btnKaydet" type="submit" class="btn-main">Şifremi Güncelle / Update Password</button>
         </form>
         <div id="formMesaj" class="mesaj"></div>
       </div>
 
-      <!-- Doğrulama veya Hata Mesajı -->
+      <!-- Doğrulama veya Hata Mesajı (Tamamen textContent ile XSS korumalı) -->
       <div id="bolumDurum" class="gizli">
         <h1 id="durumBaslik"></h1>
         <p id="durumEn" class="en"></p>
         <p id="durumMetin" class="bilgi"></p>
+        <p id="durumAltNot" class="bilgi-en gizli"></p>
+        <a id="btnPortalLink" href="panel.html" class="btn-portal gizli">Kullanıcı Portalına Git →</a>
       </div>
     </div>
 
     <div class="alt">
       <a href="https://finetcad.com">finetcad.com</a> &bull;
+      <a href="panel.html">Kullanıcı Portalı</a> &bull;
       <a href="mailto:info@finetcad.com">info@finetcad.com</a>
     </div>
   </div>
 
   <script>
     (function () {
+      "use strict";
+
       const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
       const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
 
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const queryParams = new URLSearchParams(window.location.search);
 
-      const accessToken = hashParams.get("access_token");
+      let accessToken = hashParams.get("access_token") || "";
       const type = hashParams.get("type") || queryParams.get("type") || "";
-      const errDesc = hashParams.get("error_description") || queryParams.get("error_description");
+      const errDesc = hashParams.get("error_description") || queryParams.get("error_description") || "";
 
-      const bolumSifre = document.getElementById("bolumSifre");
-      const bolumDurum = document.getElementById("bolumDurum");
-      const durumBaslik = document.getElementById("durumBaslik");
-      const durumEn = document.getElementById("durumEn");
-      const durumMetin = document.getElementById("durumMetin");
+      // Güvenlik: Token veya hassas parametreleri adres çubuğundan ve tarayıcı geçmişinden anında temizle
+      if (window.location.hash || window.location.search) {
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch {}
+      }
 
-      function durumGoster(trBaslik, enBaslik, metin) {
+      const $ = (id) => document.getElementById(id);
+      const bolumSifre = $("bolumSifre");
+      const bolumDurum = $("bolumDurum");
+      const durumBaslik = $("durumBaslik");
+      const durumEn = $("durumEn");
+      const durumMetin = $("durumMetin");
+      const durumAltNot = $("durumAltNot");
+      const btnPortalLink = $("btnPortalLink");
+
+      function durumGoster(trBaslik, enBaslik, trMetin, altNot, portalGoster) {
         bolumSifre.classList.add("gizli");
         bolumDurum.classList.remove("gizli");
         durumBaslik.textContent = trBaslik;
         durumEn.textContent = "(" + enBaslik + ")";
-        durumMetin.innerHTML = metin;
+        durumMetin.textContent = trMetin;
+
+        if (altNot) {
+          durumAltNot.textContent = altNot;
+          durumAltNot.classList.remove("gizli");
+        } else {
+          durumAltNot.textContent = "";
+          durumAltNot.classList.add("gizli");
+        }
+        btnPortalLink.classList.toggle("gizli", !portalGoster);
+      }
+
+      function evaluatePassword(pwd) {
+        const s = String(pwd || "");
+        const len = s.length >= 8;
+        const upper = /[A-ZÇĞİÖŞÜ]/.test(s);
+        const lower = /[a-zçğıöşü]/.test(s);
+        const num = /[0-9]/.test(s);
+        const sym = /[^A-Za-z0-9ÇĞİÖŞÜçğıöşü]/.test(s);
+        const score = [len, upper, lower, num, sym].filter(Boolean).length;
+        const ok = len && upper && lower && num;
+        return { len, upper, lower, num, sym, score, ok };
+      }
+
+      function translateError(rawMsg) {
+        const raw = String(rawMsg || "").trim();
+        const low = raw.toLowerCase();
+        if (!raw) return "Şifre güncellenemedi.";
+        if (low.includes("new password should be different"))
+          return "Yeni şifreniz mevcut şifrenizden farklı olmalıdır.";
+        if (low.includes("password should be at least"))
+          return "Şifreniz en az 8 karakter uzunluğunda olmalıdır.";
+        if (low.includes("jwt expired") || low.includes("invalid jwt") || low.includes("session"))
+          return "Sıfırlama bağlantısının süresi dolmuş. Lütfen yeni bir şifre sıfırlama bağlantısı isteyin.";
+        return raw;
       }
 
       if (errDesc) {
         durumGoster(
           "Bağlantı Geçersiz veya Süresi Dolmuş",
           "Link Invalid or Expired",
-          "Bu doğrulama/sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış.<br/>Lütfen Civil 3D üzerinden yeniden istek gönderin.<br/><br/><span style='color:#94A3B8'>(" + errDesc + ")</span>"
+          "Bu doğrulama veya şifre sıfırlama bağlantısının süresi dolmuş ya da daha önce kullanılmış. Lütfen Kullanıcı Portalı veya Civil 3D üzerinden yeniden istek gönderin.",
+          "Detay: " + errDesc,
+          true
         );
         return;
       }
@@ -179,18 +315,48 @@
       if (accessToken && type === "recovery") {
         bolumSifre.classList.remove("gizli");
 
-        const form = document.getElementById("sifreForm");
-        const btn = document.getElementById("btnKaydet");
-        const msg = document.getElementById("formMesaj");
+        const form = $("sifreForm");
+        const inp1 = $("sifre1");
+        const inp2 = $("sifre2");
+        const btn = $("btnKaydet");
+        const msg = $("formMesaj");
+
+        $("btnEye1").addEventListener("click", () => {
+          inp1.type = inp1.type === "password" ? "text" : "password";
+        });
+        $("btnEye2").addEventListener("click", () => {
+          inp2.type = inp2.type === "password" ? "text" : "password";
+        });
+
+        function updateMeter() {
+          const val = inp1.value;
+          const rep = inp2.value;
+          const r = evaluatePassword(val);
+          $("chkLen").classList.toggle("ok", r.len);
+          $("chkUpper").classList.toggle("ok", r.upper);
+          $("chkLower").classList.toggle("ok", r.lower);
+          $("chkNum").classList.toggle("ok", r.num);
+          $("chkSym").classList.toggle("ok", r.sym);
+          $("chkMatch").classList.toggle("ok", val.length > 0 && val === rep);
+
+          const fill = $("pwdBarFill");
+          const pct = val.length === 0 ? 0 : (r.score / 5) * 100;
+          fill.style.width = pct + "%";
+          fill.style.background = r.score <= 2 ? "#EF4444" : (r.score <= 3 ? "#F59E0B" : "#22C55E");
+        }
+
+        inp1.addEventListener("input", updateMeter);
+        inp2.addEventListener("input", updateMeter);
 
         form.addEventListener("submit", async function (e) {
           e.preventDefault();
-          const s1 = document.getElementById("sifre1").value;
-          const s2 = document.getElementById("sifre2").value;
+          const s1 = inp1.value;
+          const s2 = inp2.value;
+          const ev = evaluatePassword(s1);
 
-          if (s1.length < 6) {
+          if (!ev.ok) {
             msg.className = "mesaj err";
-            msg.textContent = "Şifre en az 6 karakter olmalıdır. (Password must be at least 6 characters.)";
+            msg.textContent = "Şifreniz en az 8 karakter olmalı; en az 1 büyük harf, 1 küçük harf ve 1 rakam içermelidir.";
             return;
           }
           if (s1 !== s2) {
@@ -214,18 +380,24 @@
 
             if (!resp.ok) {
               const errJson = await resp.json().catch(() => ({}));
-              throw new Error(errJson.msg || errJson.message || "Şifre güncellenemedi.");
+              throw new Error(errJson.msg || errJson.error_description || errJson.message || "Şifre güncellenemedi.");
             }
 
-            window.history.replaceState(null, "", window.location.pathname);
+            // Kullanılmış token'ı bellekten temizle
+            accessToken = "";
+            inp1.value = "";
+            inp2.value = "";
+
             durumGoster(
               "Şifreniz Güncellendi",
               "Password Updated Successfully",
-              "Yeni şifreniz kaydedildi. Bu sayfayı kapatıp Civil 3D içindeki FiNeTCAD penceresinden giriş yapabilirsiniz.<br/><br/><span style='color:#94A3B8'>(Your password has been updated. You can now close this page and sign in from Civil 3D.)</span>"
+              "Yeni şifreniz kaydedildi. Artık FiNeTCAD Kullanıcı Portalından veya Civil 3D içindeki FiNeTCAD penceresinden giriş yapabilirsiniz.",
+              "(Your password has been updated. You can now sign in via the web portal or Civil 3D.)",
+              true
             );
           } catch (ex) {
             msg.className = "mesaj err";
-            msg.textContent = "Hata: " + ex.message;
+            msg.textContent = "Hata: " + translateError(ex.message);
             btn.disabled = false;
           }
         });
@@ -233,11 +405,13 @@
       }
 
       if (accessToken && (type === "signup" || type === "email_change")) {
-        window.history.replaceState(null, "", window.location.pathname);
+        accessToken = "";
         durumGoster(
           "E-posta Adresiniz Doğrulandı",
           "Email Verified Successfully",
-          "FiNeTCAD hesabınız başarıyla etkinleştirildi. Artık bu pencereyi kapatıp Civil 3D üzerinden giriş yapabilirsiniz.<br/><br/><span style='color:#94A3B8'>(Your account is now active. You can close this page and sign in via Civil 3D.)</span>"
+          "FiNeTCAD hesabınız başarıyla etkinleştirildi. Artık Kullanıcı Portalına veya Civil 3D içindeki FiNeTCAD penceresine giriş yapabilirsiniz.",
+          "(Your account is now active. You can sign in via the web portal or Civil 3D.)",
+          true
         );
         return;
       }
@@ -245,7 +419,9 @@
       durumGoster(
         "Geçerli Bir İşlem Bulunamadı",
         "No Active Token Found",
-        "Bu sayfa yalnızca e-postanıza gelen doğrulama veya şifre sıfırlama bağlantısı ile açılır. Mevcut şifrenizde herhangi bir değişiklik yapılmamıştır."
+        "Bu sayfa yalnızca e-postanıza gelen doğrulama veya şifre sıfırlama bağlantısı ile açılır. Mevcut şifrenizde herhangi bir değişiklik yapılmamıştır.",
+        "",
+        true
       );
     })();
   </script>
