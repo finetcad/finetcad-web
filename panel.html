@@ -53,7 +53,7 @@
  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
  }
  .brand-logo img { width: 64px; height: 64px; border-radius: 12px; object-fit: contain; display: block; transition: transform 0.18s ease; }
-    .brand:hover .brand-logo img { transform: scale(1.04); }
+ .brand:hover .brand-logo img { transform: scale(1.04); }
  .brand span.accent { color: var(--blue); }
  .brand-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); display: block; line-height: 1.15; }
  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -157,6 +157,34 @@
  .lic-days-exp { color: #FCA5A5; font-weight: 700; }
  .resend-wrap { margin: -6px 0 12px; }
 
+ /* Device Transfer Card (Tab 5) */
+ .dev-grid {
+ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
+ margin-bottom: 14px;
+ }
+ .dev-stat {
+ background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px;
+ padding: 10px 12px;
+ }
+ .dev-stat-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+ .dev-stat-val { font-size: 0.92rem; font-weight: 700; color: var(--text); word-break: break-all; }
+ .dev-warn-banner {
+ padding: 10px 13px; border-radius: 8px; font-size: 0.83rem; margin-bottom: 14px;
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ }
+ .dev-warn-banner.warn { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.5); color: #FDE68A; }
+ .dev-warn-banner.crit { background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.55); color: #FECACA; }
+ .dev-warn-banner.info { background: rgba(14, 165, 233, 0.11); border: 1px solid rgba(14, 165, 233, 0.42); color: #BAE6FD; }
+ .dev-form-row {
+ display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;
+ }
+ .dev-confirm-box {
+ background: var(--bg-soft); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 9px;
+ padding: 12px 14px; margin: 12px 0; font-size: 0.85rem; line-height: 1.6; color: #E2E8F0;
+ }
+ .dev-confirm-row { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed #2B394E; }
+ .dev-confirm-row:last-child { border-bottom: none; }
+
  /* Buttons */
  .btn {
  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
@@ -181,16 +209,16 @@
 
  /* Boot Loader (Zero-Flicker Transition) */
  .boot-wrap {
-      min-height: calc(100vh - 84px);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 14px; padding: 24px; color: var(--muted); font-size: 0.9rem;
-    }
-    .boot-logo {
-      width: 78px; height: 78px; object-fit: contain;
-      animation: spin360 1.8s linear infinite;
-      filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.42));
-    }
-    @keyframes spin360 { to { transform: rotate(360deg); } } }
+ min-height: calc(100vh - 84px);
+ display: flex; flex-direction: column; align-items: center; justify-content: center;
+ gap: 14px; padding: 24px; color: var(--muted); font-size: 0.9rem;
+ }
+ .boot-logo {
+ width: 78px; height: 78px; object-fit: contain;
+ animation: spin360 1.8s linear infinite;
+ filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.42));
+ }
+ @keyframes spin360 { to { transform: rotate(360deg); } }
 
  /* Auth Card */
  .auth-wrap {
@@ -517,12 +545,13 @@
 
  @media (max-width: 920px) {
  .split { grid-template-columns: 1fr; }
-    @media (max-width: 760px) {
-      .nav { height: 72px; }
-      .brand { font-size: 1.15rem; gap: 10px; }
-      .brand-logo, .brand-logo img { width: 48px; height: 48px; }
-    }
  .ctx-bar { grid-template-columns: 1fr; }
+ .dev-form-row { grid-template-columns: 1fr; }
+ }
+ @media (max-width: 760px) {
+ .nav { height: 72px; }
+ .brand { font-size: 1.15rem; gap: 10px; }
+ .brand-logo, .brand-logo img { width: 48px; height: 48px; }
  }
  </style>
 </head>
@@ -637,6 +666,7 @@
  </div>
  <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="5XX XXX XX XX" />
  </div>
+ <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">Aynı telefon numarası ile en fazla 2 hesap açılabilir (ör. şahsi ve şirket bilgisayarı).</div>
  </div>
 
  <div class="consent-box">
@@ -1243,7 +1273,7 @@
  <div id="licenseBetaBanner" class="lic-beta-banner">
  <div>
  <div style="font-weight:700;color:#86EFAC;font-size:0.93rem;">✓ Açık Beta Erişimi Aktif</div>
- <div style="font-size:0.8rem;color:var(--muted);">Civil 3D 2025 / 2026 / 2027 eklenti araçları beta süresince ücretsiz kullanılabilir.</div>
+ <div style="font-size:0.8rem;color:var(--muted);">Civil 3D 2022 / 2025 / 2026 / 2027 eklenti araçları hesabınızla giriş yaptığınızda beta süresince ücretsiz kullanılabilir.</div>
  </div>
  <span class="st-pill st-onaylandi">ÜCRETSİZ BETA</span>
  </div>
@@ -1260,6 +1290,81 @@
  </tr>
  </thead>
  <tbody id="myLicensesBody"></tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <!-- Bağlı Bilgisayarım & Makine ID Değiştir (Yıllık 3 Cihaz Transfer Kotası) -->
+ <div id="deviceTransferCard" class="card" style="margin-top:16px;">
+ <div class="card-head">
+ <div>
+ <div class="card-title">💻 Bağlı Bilgisayarım &amp; Makine ID Değiştir</div>
+ <div class="card-sub">Lisansınız aynı anda tek bilgisayarda aktif olur. Başka bir bilgisayara geçtiğinizde Makine ID'nizi buradan veya Civil 3D giriş ekranından güncelleyebilirsiniz; önceki bilgisayar otomatik askıya alınır.</div>
+ </div>
+ <div class="row">
+ <span id="devStatusPill" class="st-pill st-taslak">Yükleniyor...</span>
+ <span id="devQuotaPill" class="st-pill st-kilitli">Kalan Hak: 3 / 3</span>
+ <button id="btnReloadDevice" type="button" class="btn btn-ghost btn-sm">↻ Yenile</button>
+ </div>
+ </div>
+
+ <div id="devAlert" class="alert"></div>
+ <div id="devQuotaBanner" class="dev-warn-banner info hidden"></div>
+
+ <div class="dev-grid">
+ <div class="dev-stat">
+ <div class="dev-stat-lbl">Aktif Makine ID</div>
+ <div class="row" style="gap:6px;">
+ <span id="devActiveMachineId" class="code-pill" style="font-size:0.86rem;">Bağlı değil</span>
+ <button id="btnCopyMyMachineId" type="button" class="btn btn-ghost btn-icon hidden" title="Makine ID kopyala" aria-label="Kopyala">
+ <svg class="copy-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+ </button>
+ </div>
+ </div>
+ <div class="dev-stat">
+ <div class="dev-stat-lbl">Cihaz / Civil 3D Ortamı</div>
+ <div id="devEnvInfo" class="dev-stat-val" style="font-size:0.84rem;">-</div>
+ </div>
+ <div class="dev-stat">
+ <div class="dev-stat-lbl">Son Görülme (TR)</div>
+ <div id="devLastSeen" class="dev-stat-val" style="font-size:0.84rem;">-</div>
+ </div>
+ <div class="dev-stat">
+ <div class="dev-stat-lbl">Yıllık Değişiklik Hakkı</div>
+ <div id="devQuotaInfo" class="dev-stat-val" style="font-size:0.84rem;">3 / 3 hak kaldı</div>
+ </div>
+ </div>
+
+ <form id="deviceSwitchForm" style="background:var(--bg-soft);border:1px solid var(--border);border-radius:9px;padding:12px 14px;">
+ <div class="dev-form-row">
+ <div>
+ <label class="lbl" for="txtNewMachineId">Yeni Bilgisayarın Makine ID Değeri (Civil 3D → Kimlik &amp; Lisans ekranında görünür)</label>
+ <input id="txtNewMachineId" type="text" maxlength="64" autocomplete="off" style="font-family:Consolas,monospace;text-transform:uppercase;letter-spacing:0.05em;" placeholder="Örn. A1B2C3D4E5F67890" />
+ </div>
+ <button id="btnDeviceSwitch" type="submit" class="btn btn-amber" style="height:40px;">⇄ Makine ID Değiştir</button>
+ </div>
+ <div id="devSwitchHint" style="font-size:0.75rem;color:var(--muted);margin-top:7px;">
+ İlk bilgisayar bağlantısı ücretsizdir (yıllık 3 haktan düşmez). Sonraki her cihaz değişikliğinde eski bilgisayar otomatik askıya alınır ve yıllık kotanızdan 1 hak düşer.
+ </div>
+ </form>
+
+ <div id="devHistoryWrap" class="hidden" style="margin-top:14px;">
+ <div class="card-head" style="margin-bottom:8px;">
+ <div class="card-title" style="font-size:0.88rem;">Son Cihaz Bağlantı &amp; Değişiklik Geçmişi</div>
+ </div>
+ <div class="table-wrap">
+ <table>
+ <thead>
+ <tr>
+ <th>TARİH (TR)</th>
+ <th>İŞLEM</th>
+ <th>ESKİ PC → YENİ PC</th>
+ <th>KAYNAK</th>
+ <th>KALAN HAK</th>
+ </tr>
+ </thead>
+ <tbody id="devHistoryBody"></tbody>
  </table>
  </div>
  </div>
@@ -1338,6 +1443,23 @@
  </div>
  </section>
  </main>
+
+ <!-- CİHAZ DEĞİŞİKLİĞİ ONAY MODALI -->
+ <div id="deviceConfirmModal" class="modal-backdrop hidden">
+ <div id="deviceConfirmCard" class="modal-card">
+ <div class="card-head">
+ <div class="card-title" style="color:#FCD34D;">⚠ Bilgisayar Değişikliğini Onayla</div>
+ <button id="btnCloseDevConfirm" type="button" class="btn btn-ghost btn-sm">✕</button>
+ </div>
+ <p id="devConfirmText" style="font-size:0.86rem;color:#CBD5E1;line-height:1.55;"></p>
+ <div id="devConfirmSummary" class="dev-confirm-box"></div>
+ <div id="devConfirmLastWarn" class="dev-warn-banner crit hidden" style="margin-bottom:12px;"></div>
+ <div class="row" style="justify-content:flex-end;margin-top:14px;">
+ <button id="btnCancelDevConfirm" type="button" class="btn btn-ghost">Vazgeç</button>
+ <button id="btnConfirmDevSwitch" type="button" class="btn btn-amber">⇄ Onayla ve Eski PC'yi Askıya Al</button>
+ </div>
+ </div>
+ </div>
 
  <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI (Bayraklı Özel Ülke Menülü Telefon + İletişim Tercihi) -->
  <div id="profileModal" class="modal-backdrop hidden">
@@ -1520,6 +1642,8 @@
  approvalTasks: [],
  accessProjects: [],
  licenses: [],
+ deviceStatus: null,
+ pendingDeviceSwitch: null,
  kurumsalPaketZorunlu: false,
  collapsedTreeKeys: new Set(),
  projSubTab: "own",
@@ -1669,7 +1793,6 @@
  const raw = String(fullPhone || "").trim().replace(/[\s\-()]/g, "");
  if (!raw) { select(0); inputEl.value = ""; updateCounter(); return; }
 
- // En uzun ülke alan kodunu eşleştir
  const sorted = COUNTRIES.map((c, idx) => ({ c, idx }))
  .sort((a, b) => b.c.code.length - a.c.code.length);
  let matched = null;
@@ -1725,6 +1848,8 @@
  $("legalModal").classList.add("hidden");
  $("approverModal").classList.add("hidden");
  $("profileModal").classList.add("hidden");
+ $("deviceConfirmModal").classList.add("hidden");
+ state.pendingDeviceSwitch = null;
  }
  });
 
@@ -2003,6 +2128,8 @@
  return "E-posta adresi veya şifre hatalı.";
  if (low.includes("user already registered") || low.includes("already been registered"))
  return "Bu e-posta adresiyle zaten kayıtlı bir hesap bulunuyor. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.";
+ if (low.includes("en fazla 2 hesap"))
+ return "Bu telefon numarası ile en fazla 2 FiNeTCAD hesabı oluşturulabilir (ör. şahsi ve şirket bilgisayarı).";
  if (low.includes("email rate limit exceeded") || low.includes("over_email_send_rate_limit"))
  return "Kısa sürede çok fazla e-posta isteği gönderildi. Lütfen birkaç dakika bekleyip tekrar deneyin.";
  if (low.includes("for security purposes, you can only request this after")) {
@@ -2142,7 +2269,6 @@
  }
  return true;
  } catch {
- // SQL v4.6 henüz uygulanmadıysa veya anlık ağ dalgalanması olduysa kullanıcıyı yanlışlıkla atma
  return !!state.session;
  } finally {
  state.webGuardChecking = false;
@@ -2527,7 +2653,6 @@
  pill.className = "role-pill role-izleyici";
  pill.textContent = "İzleyici";
  } else {
- // Bireysel hesap -> rol rozeti gösterilmez
  pill.className = "role-pill hidden";
  pill.textContent = "";
  }
@@ -2542,26 +2667,19 @@
  const isApprover = hasApproverRole();
  const hasAccessTree = state.accessProjects.length > 0;
 
- // 1) Üst sekme görünürlükleri
- // Sekme 1 (Onay Bekleyenlerim): Yalnızca onaylayıcı yetkisi olan kullanıcılarda gösterilir
  $("tabBtnOnaylar").classList.toggle("hidden", !isApprover);
 
- // Sekme 2 (Projeler & Hakediş Dönemleri): Kendi firması (Yönetici/Mühendis) VEYA Onaylayıcı/İzleyici projesi varsa HER ZAMAN görünür!
  const showTabProjeler = hasManagedCompany || hasAccessTree;
  $("tabBtnProjeler").classList.toggle("hidden", !showTabProjeler);
 
- // Sekme 3 (Ekip & Yetkiler): SADECE kendi firmasında Yönetici veya Mühendis olanlara görünür
  const showTabEkip = hasManagedCompany && (isAdmin || isEngineer);
  $("tabBtnEkip").classList.toggle("hidden", !showTabEkip);
 
- // Sekme 4 (Onay Zinciri & Süreç): Kendi firması veya erişim projesi olanlara görünür
  const showTabZincir = hasManagedCompany || hasAccessTree;
  $("tabBtnZincir").classList.toggle("hidden", !showTabZincir);
 
- // Sekme 5 (Profilim & Lisanslarım): Her zaman görünür
  $("tabBtnProfil").classList.toggle("hidden", false);
 
- // 2) Sekme 2 içi Alt Sekme kontrolü (Kendi Firma Projelerim vs Onaylayıcı & İzleyici Olduğum Projeler)
  const bothSubTabs = hasManagedCompany && hasAccessTree;
  $("projSubTabs").classList.toggle("hidden", !bothSubTabs);
  $("subTabOwnBtn").classList.toggle("hidden", !hasManagedCompany);
@@ -2575,7 +2693,6 @@
  switchProjSubTab(state.projSubTab === "access" ? "access" : "own");
  }
 
- // Profilim altındaki Kurumsal Çalışma Alanı kartı: yönettiği firması yoksa göster
  $("noCompanyCard").classList.toggle("hidden", hasManagedCompany);
  const canCreate = canCreateCompany();
  $("btnCreateCompanyEmpty").classList.toggle("hidden", !canCreate);
@@ -2591,16 +2708,13 @@
  $("btnExportOwnExcel").disabled = !state.activeProject || !state.activePeriod;
  }
 
- // 3) Sekme 3 içi görünürlükler
  $("teamInviteForm").classList.toggle("hidden", !isAdmin);
  $("teamCodeWrap").classList.toggle("hidden", !isAdmin);
  $("pendingInvitesSection").classList.toggle("hidden", !isAdmin);
 
- // 4) Sekme 4 içi görünürlükler (Yönetici değilse üst atama kartı GİZLİ, sadece alt süreç takibi açık!)
  $("chainManageCard").classList.toggle("hidden", !isAdmin);
  $("chainProgressProjWrap").classList.toggle("hidden", isAdmin);
 
- // 5) İlk açılışta en mantıklı sekmeye yönlendir
  const activeBtn = document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`);
  if (!state.initialTabResolved || !activeBtn || activeBtn.classList.contains("hidden")) {
  state.initialTabResolved = true;
@@ -2622,7 +2736,6 @@
 
  stopWebSessionGuard();
 
- // Manuel çıkışta yalnızca kendi web oturum kaydımızı temizle (başka yerden açılan yeni oturuma dokunma)
  if (!remoteKick && prevSession && prevSession.access_token && prevSession.web_session_id) {
  fetch(SUPABASE_URL + "/rest/v1/rpc/prj_web_oturum_kapat", {
  method: "POST",
@@ -2643,6 +2756,8 @@
  state.approvalTasks = [];
  state.accessProjects = [];
  state.licenses = [];
+ state.deviceStatus = null;
+ state.pendingDeviceSwitch = null;
  state.projSubTab = "own";
  state.selectedAccessNode = null;
  state.selectedTask = null;
@@ -2675,7 +2790,8 @@
  await Promise.all([
  loadApprovalTasks(),
  loadCompanies(),
- loadMyLicenses()
+ loadMyLicenses(),
+ loadMyDeviceStatus()
  ]);
  if (!state.session) return;
  populateNonAdminChainProgressSelector();
@@ -2694,6 +2810,173 @@
  $("myProfFullName").value = state.session.full_name || "";
  myProfPhonePicker.setFullNumber(state.session.phone || "");
  $("myProfMarketing").checked = !!state.session.marketing_consent;
+ }
+
+ // =====================================================================
+ // BAĞLI BİLGİSAYARIM & MAKİNE ID DEĞİŞTİR (Yıllık 3 Cihaz Kotası)
+ // =====================================================================
+ async function loadMyDeviceStatus() {
+ try {
+ const res = await api("/rest/v1/rpc/cihaz_baglanti_durumu_getir", { method: "POST", body: {} });
+ state.deviceStatus = res || null;
+ renderDeviceTransferCard();
+ } catch (err) {
+ state.deviceStatus = null;
+ renderDeviceTransferCard(err?.message || "");
+ }
+ }
+
+ function renderDeviceTransferCard(errMsg = "") {
+ const d = state.deviceStatus;
+ const statusPill = $("devStatusPill");
+ const quotaPill = $("devQuotaPill");
+ const banner = $("devQuotaBanner");
+ const idEl = $("devActiveMachineId");
+ const copyBtn = $("btnCopyMyMachineId");
+ const envEl = $("devEnvInfo");
+ const seenEl = $("devLastSeen");
+ const quotaInfoEl = $("devQuotaInfo");
+ const switchBtn = $("btnDeviceSwitch");
+ const histWrap = $("devHistoryWrap");
+ const histBody = $("devHistoryBody");
+
+ if (errMsg) {
+ statusPill.className = "st-pill st-taslak";
+ statusPill.textContent = "DURUM ALINAMADI";
+ banner.className = "dev-warn-banner info";
+ banner.textContent = "Cihaz bağlantı bilgisi şu an okunamadı (" + errMsg + ").";
+ return;
+ }
+
+ if (!d) {
+ statusPill.className = "st-pill st-taslak";
+ statusPill.textContent = "BAĞLI DEĞİL";
+ quotaPill.className = "st-pill st-kilitli";
+ quotaPill.textContent = "Kalan Hak: 3 / 3";
+ idEl.textContent = "Bağlı değil";
+ copyBtn.classList.add("hidden");
+ envEl.textContent = "-";
+ seenEl.textContent = "-";
+ quotaInfoEl.textContent = "3 / 3 hak kaldı";
+ switchBtn.textContent = "✓ Bilgisayarı Hesabıma Bağla";
+ switchBtn.className = "btn btn-green";
+ switchBtn.disabled = false;
+ banner.classList.add("hidden");
+ histWrap.classList.add("hidden");
+ return;
+ }
+
+ const bagli = !!d.bagli_mi && !!d.aktif_makine_id;
+ const limit = Number(d.yillik_gecis_limiti ?? 3);
+ const kalan = Number(d.kalan_hak ?? limit);
+ const yenilenme = d.kota_yenilenme_tr || "-";
+
+ statusPill.className = "st-pill " + (bagli ? "st-onaylandi" : "st-onayda");
+ statusPill.textContent = bagli ? "PC BAĞLI" : "BAĞLI DEĞİL";
+
+ quotaPill.className = "st-pill " + (kalan === 0 ? "st-revizyon" : (kalan === 1 ? "st-onayda" : "st-kilitli"));
+ quotaPill.textContent = `Kalan Hak: ${kalan} / ${limit}`;
+
+ idEl.textContent = bagli ? d.aktif_makine_id : "Bağlı değil";
+ copyBtn.classList.toggle("hidden", !bagli);
+
+ const envParts = [];
+ if (d.aktif_cihaz_etiketi) envParts.push(d.aktif_cihaz_etiketi);
+ if (d.civil_surumu) envParts.push(d.civil_surumu);
+ if (d.eklenti_surumu) envParts.push(d.eklenti_surumu);
+ envEl.textContent = envParts.length > 0 ? envParts.join(" • ") : (bagli ? "Civil 3D sinyali bekleniyor" : "-");
+ seenEl.textContent = d.son_gorulme_tr || "-";
+ quotaInfoEl.textContent = `${kalan} / ${limit} hak kaldı (Yenilenme: ${yenilenme})`;
+
+ if (!bagli) {
+ switchBtn.textContent = "✓ Bilgisayarı Hesabıma Bağla";
+ switchBtn.className = "btn btn-green";
+ switchBtn.disabled = false;
+ banner.className = "dev-warn-banner info";
+ banner.innerHTML = `<span>Henüz bağlı bilgisayarınız yok. Civil 3D içinde giriş yaptığınızda PC'niz otomatik bağlanır veya yukarıdaki alana 16 haneli Makine ID'nizi yazarak şimdi bağlayabilirsiniz (<strong>ilk bağlantı ücretsizdir, yıllık 3 haktan düşmez</strong>).</span>`;
+ } else if (kalan <= 0) {
+ switchBtn.textContent = "⇄ Yıllık Hak Doldu (0 / " + limit + ")";
+ switchBtn.className = "btn btn-ghost";
+ switchBtn.disabled = true;
+ banner.className = "dev-warn-banner crit";
+ banner.innerHTML = `<span><strong>Yıllık ${limit} cihaz değişiklik hakkınız doldu (0 / ${limit}).</strong> Kota yenilenme tarihi: <strong>${esc(yenilenme)}</strong>. Bilgisayar arızası veya acil durum için <strong>info@finetcad.com</strong> ile iletişime geçebilirsiniz.</span>`;
+ } else if (kalan === 1) {
+ switchBtn.textContent = "⇄ Makine ID Değiştir (Son 1 Hak)";
+ switchBtn.className = "btn btn-amber";
+ switchBtn.disabled = false;
+ banner.className = "dev-warn-banner warn";
+ banner.innerHTML = `<span><strong>Dikkat:</strong> Yıllık son <strong>1 / ${limit}</strong> cihaz değişiklik hakkınız kaldı (yenilenme: ${esc(yenilenme)}). Değişiklik yaptığınızda mevcut bilgisayarınız otomatik askıya alınır.</span>`;
+ } else {
+ switchBtn.textContent = `⇄ Makine ID Değiştir (${kalan}/${limit} Hak)`;
+ switchBtn.className = "btn btn-amber";
+ switchBtn.disabled = false;
+ banner.classList.add("hidden");
+ }
+
+ const hist = Array.isArray(d.gecis_gecmisi) ? d.gecis_gecmisi : [];
+ if (hist.length === 0) {
+ histWrap.classList.add("hidden");
+ } else {
+ histWrap.classList.remove("hidden");
+ const turLabel = {
+ ilk_baglanti: "İlk Bağlantı",
+ cihaz_degistir: "Cihaz Değişikliği",
+ admin_guncelle: "Yönetici Güncellemesi",
+ admin_sifirla: "Bağlantı Kaldırıldı",
+ admin_kota_sifirlama: "Kota Sıfırlandı"
+ };
+ const kaynakLabel = { eklenti: "Civil 3D", web_panel: "Web Portalı", admin: "Yönetici" };
+ histBody.innerHTML = hist.map(h => {
+ const eski = h.eski_makine_id ? `<code style="color:#FCA5A5;">${esc(h.eski_makine_id)}</code>` : "-";
+ const yeni = h.yeni_makine_id ? `<code style="color:#86EFAC;">${esc(h.yeni_makine_id)}</code>` : "-";
+ const pcCol = h.eski_makine_id ? `${eski} → ${yeni}` : yeni;
+ const kalanTxt = h.islem_sonrasi_kalan !== null && h.islem_sonrasi_kalan !== undefined
+ ? `${h.islem_sonrasi_kalan} / ${limit}`
+ : "-";
+ return `
+ <tr>
+ <td style="white-space:nowrap;color:var(--muted);">${esc(h.tarih_tr || "-")}</td>
+ <td>${esc(turLabel[h.islem_turu] || h.islem_turu)}</td>
+ <td>${pcCol}</td>
+ <td>${esc(kaynakLabel[h.islem_kaynagi] || h.islem_kaynagi || "-")}</td>
+ <td><span class="st-pill ${h.kota_dusuldu ? "st-onayda" : "st-taslak"}">${esc(kalanTxt)}</span></td>
+ </tr>
+ `;
+ }).join("");
+ }
+ }
+
+ function openDeviceConfirmModal(preview, newMachineId) {
+ state.pendingDeviceSwitch = { preview, newMachineId };
+ const curId = preview.mevcut_makine_id || "-";
+ const curEtiket = preview.mevcut_cihaz_etiketi ? ` (${preview.mevcut_cihaz_etiketi})` : "";
+ const limit = Number(preview.yillik_limit ?? 3);
+ const kalan = Number(preview.kalan_hak ?? 0);
+ const sonraki = Number(preview.transfer_sonrasi_kalan_hak ?? Math.max(0, kalan - 1));
+ const yenilenme = preview.kota_yenilenme_tr || "-";
+
+ $("devConfirmText").textContent = "Bu işlemi onayladığınızda aktif bilgisayar bağlantınız yeni Makine ID'ye taşınacak, önceki bilgisayardaki oturum ve erişim otomatik olarak askıya alınacaktır.";
+ $("devConfirmSummary").innerHTML = `
+ <div class="dev-confirm-row"><span style="color:var(--muted);">Askıya Alınacak Eski PC:</span><strong style="color:#FCA5A5;font-family:Consolas,monospace;">${esc(curId)}${esc(curEtiket)}</strong></div>
+ <div class="dev-confirm-row"><span style="color:var(--muted);">Aktif Edilecek Yeni PC:</span><strong style="color:#86EFAC;font-family:Consolas,monospace;">${esc(newMachineId)}</strong></div>
+ <div class="dev-confirm-row"><span style="color:var(--muted);">Mevcut Kalan Hakkınız:</span><strong>${kalan} / ${limit}</strong></div>
+ <div class="dev-confirm-row"><span style="color:var(--muted);">İşlem Sonrası Kalan Hak:</span><strong style="color:${sonraki === 0 ? "#FCA5A5" : "#FCD34D"};">${sonraki} / ${limit} (Yenilenme: ${esc(yenilenme)})</strong></div>
+ `;
+
+ const lastWarn = $("devConfirmLastWarn");
+ if (sonraki === 0) {
+ lastWarn.textContent = `DİKKAT: Bu işlemle yıllık son cihaz değişiklik hakkınızı kullanmış olacaksınız. ${yenilenme} tarihine kadar yeni değişiklik yapılamaz.`;
+ lastWarn.classList.remove("hidden");
+ } else {
+ lastWarn.classList.add("hidden");
+ }
+
+ $("deviceConfirmModal").classList.remove("hidden");
+ }
+
+ function closeDeviceConfirmModal() {
+ $("deviceConfirmModal").classList.add("hidden");
+ state.pendingDeviceSwitch = null;
  }
 
  function canCreateCompany() {
@@ -2839,7 +3122,6 @@
  }
  }
 
- // Sıra bende olan aktif onay sayısını üst sekme & alt sekme rozetine yaz
  let myTurnCount = 0;
  for (const p of state.accessProjects) {
  for (const d of (p.donemler || [])) {
@@ -3069,7 +3351,6 @@
  async function autoSelectAccessTreeNode() {
  if (state.accessProjects.length === 0) return;
 
- // 1) Mevcut seçimi koru
  if (state.selectedAccessNode) {
  const p = state.accessProjects.find(x => x.proje_id === state.selectedAccessNode.proje_id);
  if (p) {
@@ -3083,7 +3364,6 @@
  }
  }
 
- // 2) Önce "Sıra Sizde" olan dönemi seç
  for (const p of state.accessProjects) {
  const turnD = (p.donemler || []).find(d => d.sira_bende_mi && d.donem_durum === "onayda");
  if (turnD) {
@@ -3092,7 +3372,6 @@
  }
  }
 
- // 3) Sonra en güncel kilitli / onaylı / onayda (içeriği açık) dönemi seç
  for (const p of state.accessProjects) {
  const viewable = (p.donemler || []).find(d => (d.donem_durum || "taslak").toLowerCase() !== "taslak");
  if (viewable) {
@@ -3101,7 +3380,6 @@
  }
  }
 
- // 4) Hiçbiri yoksa ilk projenin ilk dönemini (veya projeyi) seç
  const firstP = state.accessProjects[0];
  await selectAccessPeriod(firstP, (firstP.donemler || [])[0] || null);
  }
@@ -3152,7 +3430,6 @@
  const durum = (period.donem_durum || "taslak").toLowerCase();
  $("apMeta").textContent = `Dönem: #${String(period.hakedis_no).padStart(2, "0")} ${period.donem_adi} | ${roleMeta}`;
 
- // KURAL: İzleyici ve Onaylayıcı, TASLAK dönemin oluştuğunu görür ama yönetici gönderene/kilitleyene kadar içeriğini GÖREMEZ!
  if (durum === "taslak") {
  state.selectedTaskReport = null;
  $("btnApExcel").classList.add("hidden");
@@ -3246,7 +3523,6 @@
  const isAdmin = hasCompany && state.activeRole === "yonetici";
  if (isAdmin) return;
 
- // Yönetici değilse alt süreç takip kartı için eriştiği projeleri doldur (firma projeleri + dış onaylayıcı projeleri)
  const items = [];
  const seen = new Set();
  for (const p of state.projects) {
@@ -3365,8 +3641,6 @@
  for (const m of myMemberships) roleByFirm.set(m.firma_id, (m.rol || "izleyici").toLowerCase());
  }
 
- // Sadece Yönetici veya Mühendis olunan firmalar "Kendi Firma Projelerim" alanına gelir.
- // İzleyici olunan firmalar "Onaylayıcı & İzleyici Olduğum Projeler" ağacında (taslak korumalı) listelenir!
  const allFirms = Array.isArray(list) ? list : [];
  state.companies = allFirms.filter(c => {
  const r = roleByFirm.get(c.id);
@@ -3526,7 +3800,6 @@
  state.packages = Array.isArray(packages) ? packages : [];
  state.projectApprovers = Array.isArray(approvers) ? approvers : [];
 
- // Tüm dönemlerin onay süreçlerini 4. sekme için paralel çek
  await loadAllPeriodApprovalsForProject();
  renderApproversTable();
  renderChainProgressTab();
@@ -3541,7 +3814,6 @@
  return;
  }
 
- // Kilitliden bir sonraki aktif çalışma dönemini (öncelikle açık TASLAK, sonra kilitli olmayan ilk dönem) varsayılan seç
  const keepD = state.activePeriod && state.periods.find(d => d.id === state.activePeriod.id);
  const openDraft = state.periods.find(d => (d.durum || "").toLowerCase() === "taslak");
  const firstNonLocked = state.periods.find(d => (d.durum || "").toLowerCase() !== "kilitli");
@@ -3573,7 +3845,6 @@
  return;
  }
 
- // En güncel dönem en üstte görünecek şekilde sırala
  const sortedPeriods = [...state.periods].sort((a, b) => b.hakedis_no - a.hakedis_no);
 
  box.innerHTML = sortedPeriods.map(d => {
@@ -3582,7 +3853,6 @@
 
  let stepsHtml = "";
  if (apList.length > 0) {
- // İlk "bekliyor" olan adım, dönem "onayda" ise aktif sıradaki onaylayıcıdır
  let firstWaitingFound = false;
  stepsHtml = `<div class="progress-steps">` + apList.map(a => {
  const st = (a.durum || "bekliyor").toLowerCase();
@@ -4264,6 +4534,25 @@
  throw new Error("Devam etmek için KVKK Aydınlatma Metni ve Kullanıcı Sözleşmesi onayı zorunludur.");
  }
 
+ // Kayıt öncesi e-posta mükerrerliği ve telefon (en fazla 2 hesap) sunucu kontrolü
+ try {
+ const preResp = await fetch(SUPABASE_URL + "/rest/v1/rpc/kayit_on_kontrol", {
+ method: "POST",
+ headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+ body: JSON.stringify({ p_eposta: email, p_telefon: phoneRes.full })
+ });
+ if (preResp.ok) {
+ const preData = await preResp.json();
+ if (preData && preData.ok === false) {
+ throw new Error(preData.mesaj_tr || "Kayıt bilgileri doğrulanamadı.");
+ }
+ }
+ } catch (preErr) {
+ if (preErr && preErr.message && !preErr.message.toLowerCase().includes("failed to fetch")) {
+ throw preErr;
+ }
+ }
+
  const nowIso = new Date().toISOString();
  const marketingOk = $("chkMarketing").checked;
 
@@ -4285,6 +4574,12 @@
  });
  if (!resp.ok) throw new Error(await parseError(resp, "Kayıt oluşturulamadı."));
  const data = await resp.json();
+
+ // Supabase e-posta doğrulaması açıkken aynı mailde boş identities dönebilir
+ if (data && Array.isArray(data.identities) && data.identities.length === 0) {
+ throw new Error("Bu e-posta adresiyle zaten kayıtlı bir FiNeTCAD hesabı bulunuyor. Giriş yapabilir veya şifrenizi sıfırlayabilirsiniz.");
+ }
+
  if (data.access_token) {
  applyAuthResponse(data, true, true);
  await registerWebSession();
@@ -4352,7 +4647,6 @@
  document.addEventListener("visibilitychange", () => {
  if (!document.hidden && state.session) verifyWebSession();
  });
- // Aynı tarayıcıdaki başka sekmeden çıkış yapılırsa bu sekmeyi de kapat
  window.addEventListener("storage", (ev) => {
  if (ev.key === SESSION_KEY && state.session && !ev.newValue) {
  signOut({ remoteKick: true });
@@ -4361,6 +4655,83 @@
  $("btnRefreshAll").addEventListener("click", loadAllData);
  $("btnReloadApprovals").addEventListener("click", loadApprovalTasks);
  $("btnReloadAccessTree").addEventListener("click", loadApprovalTasks);
+
+ // Bağlı Bilgisayarım & Makine ID Değiştir Olayları
+ $("btnReloadDevice").addEventListener("click", async () => {
+ showAlert("devAlert", "");
+ await loadMyDeviceStatus();
+ });
+
+ $("btnCopyMyMachineId").addEventListener("click", async () => {
+ const mid = state.deviceStatus?.aktif_makine_id;
+ if (!mid) return;
+ try {
+ await navigator.clipboard.writeText(mid);
+ showAlert("devAlert", `Aktif Makine ID (${mid}) panoya kopyalandı.`, "ok");
+ } catch {}
+ });
+
+ $("deviceSwitchForm").addEventListener("submit", async (e) => {
+ e.preventDefault();
+ showAlert("devAlert", "");
+ const rawId = $("txtNewMachineId").value.trim().toUpperCase();
+ if (rawId.length < 8) {
+ showAlert("devAlert", "Lütfen Civil 3D → Kimlik & Lisans ekranında görünen geçerli Makine ID değerini girin.", "err");
+ return;
+ }
+
+ const btn = $("btnDeviceSwitch");
+ btn.disabled = true;
+ try {
+ const res = await api("/rest/v1/rpc/cihaz_hesaba_bagla_veya_degistir", {
+ method: "POST",
+ body: { p_makine_id: rawId, p_onayla: false, p_kaynak: "web_panel", p_cihaz_etiketi: null }
+ });
+
+ if (res && res.onay_gerekli) {
+ openDeviceConfirmModal(res, rawId);
+ } else if (res && res.basarili) {
+ $("txtNewMachineId").value = "";
+ showAlert("devAlert", res.mesaj_tr || "Bilgisayar hesabınıza bağlandı.", "ok");
+ await Promise.all([loadMyDeviceStatus(), loadMyLicenses()]);
+ } else {
+ showAlert("devAlert", (res && res.mesaj_tr) || "Cihaz bağlantısı güncellenemedi.", "err");
+ }
+ } catch (err) {
+ showAlert("devAlert", translateAuthError(err.message), "err");
+ } finally {
+ renderDeviceTransferCard();
+ }
+ });
+
+ $("btnCloseDevConfirm").addEventListener("click", closeDeviceConfirmModal);
+ $("btnCancelDevConfirm").addEventListener("click", closeDeviceConfirmModal);
+
+ $("btnConfirmDevSwitch").addEventListener("click", async () => {
+ if (!state.pendingDeviceSwitch) return;
+ const newId = state.pendingDeviceSwitch.newMachineId;
+ const btn = $("btnConfirmDevSwitch");
+ btn.disabled = true;
+ try {
+ const res = await api("/rest/v1/rpc/cihaz_hesaba_bagla_veya_degistir", {
+ method: "POST",
+ body: { p_makine_id: newId, p_onayla: true, p_kaynak: "web_panel", p_cihaz_etiketi: null }
+ });
+ closeDeviceConfirmModal();
+ if (res && res.basarili) {
+ $("txtNewMachineId").value = "";
+ showAlert("devAlert", res.mesaj_tr || "Bilgisayar değişikliği tamamlandı; eski bilgisayar askıya alındı.", "ok");
+ await Promise.all([loadMyDeviceStatus(), loadMyLicenses()]);
+ } else {
+ showAlert("devAlert", (res && res.mesaj_tr) || "Cihaz değişikliği tamamlanamadı.", "err");
+ }
+ } catch (err) {
+ closeDeviceConfirmModal();
+ showAlert("devAlert", translateAuthError(err.message), "err");
+ } finally {
+ btn.disabled = false;
+ }
+ });
 
  $("subTabOwnBtn").addEventListener("click", () => switchProjSubTab("own"));
  $("subTabAccessBtn").addEventListener("click", () => switchProjSubTab("access"));
@@ -4513,7 +4884,6 @@
  showAlert("pwdChangeAlert", "Mevcut şifreniz doğrulanıyor...", "info");
 
  try {
- // 1) Mevcut şifreyi doğrula
  const verifyResp = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
  method: "POST",
  headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
@@ -4524,7 +4894,6 @@
  }
  applyAuthResponse(await verifyResp.json(), state.persistentSession);
 
- // 2) Yeni şifreyi Supabase Auth'a kaydet
  const updResp = await fetch(SUPABASE_URL + "/auth/v1/user", {
  method: "PUT",
  headers: {
@@ -4538,7 +4907,6 @@
  throw new Error(await parseError(updResp, "Şifre güncellenemedi."));
  }
 
- // 3) "Beni hatırla" bu hesap için kayıtlıysa yeni şifreyi güncelle
  const rem = loadRememberedCreds();
  if (rem && rem.email && rem.email.toLowerCase() === email.toLowerCase()) {
  saveRememberedCreds(true, email, newPwd);
@@ -4645,7 +5013,6 @@
  } catch (err) { showAlert("globalAlert", err.message, "err"); }
  });
 
- // Yeni dönem kuralı: yalnızca açık TASLAK varsa engelle; onaya gönderilmiş (onayda/onaylandi/kilitli) ise yenisi açılabilir
  $("btnOpenNextPeriod").addEventListener("click", async () => {
  if (!state.activeProject) return;
  const openDraft = state.periods.find(d => (d.durum || "").toLowerCase() === "taslak");
@@ -4890,7 +5257,7 @@
  if (state.activeCompany) await loadCompanyContext(state.activeCompany);
  }
  } catch (err) {
- showAlert("apModalAlert", "Güncellenemedi: " + err.message, "err");
+ showAlert("apModalAlert", "Güncellenemedi: " + translateAuthError(err.message), "err");
  } finally { btn.disabled = false; }
  });
 
@@ -4987,8 +5354,10 @@
  }
  });
  rpcOk = true;
- } catch {
- // SQL v2 henüz çalıştırılmadıysa doğrudan yedek kayıt yolu
+ } catch (rpcErr) {
+ if (String(rpcErr?.message || "").toLowerCase().includes("en fazla 2 hesap")) {
+ throw rpcErr;
+ }
  if (state.activeCompany?.id) {
  await api(`/rest/v1/prj_firma_uyeleri?firma_id=eq.${encodeURIComponent(state.activeCompany.id)}&kullanici_id=eq.${encodeURIComponent(state.session.user_id)}`, {
  method: "PATCH",
@@ -5021,7 +5390,7 @@
  : "Profil bilgileriniz kaydedildi.", "ok");
  if (state.activeCompany) await loadCompanyContext(state.activeCompany);
  } catch (err) {
- showAlert("profAlert", "Profil güncellenemedi: " + err.message, "err");
+ showAlert("profAlert", "Profil güncellenemedi: " + translateAuthError(err.message), "err");
  } finally { btn.disabled = false; }
  });
 
