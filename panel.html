@@ -2584,8 +2584,7 @@
 
  function escExcel(str) {
  const s = String(str ?? "");
- const neutralized = /^[=+\-@	
-]/.test(s) ? "'" + s : s;
+ const neutralized = /^[=+\-@\t\r\n]/.test(s) ? "'" + s : s;
  return esc(neutralized);
  }
 
