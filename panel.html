@@ -2584,7 +2584,8 @@
 
  function escExcel(str) {
  const s = String(str ?? "");
- const neutralized = /^[=+\-@	]/.test(s) ? "'" + s : s;
+ const neutralized = /^[=+\-@	
+]/.test(s) ? "'" + s : s;
  return esc(neutralized);
  }
 
@@ -4454,43 +4455,28 @@
  }
  }
 
- async function sendApprovalNotificationEmails(donemId, olay, aciklama) {
+ async function sendApprovalNotificationEmails(donemId, olay) {
  try {
- const info = await api("/rest/v1/rpc/prj_donem_bildirim_hedefleri", {
+ const res = await api("/functions/v1/davet-mail-gonder", {
  method: "POST",
  body: {
- p_donem_id: donemId,
- p_olay: olay,
- p_aciklama: aciklama || null
+ tip: "onay",
+ donem_id: donemId,
+ olay: olay
  }
  });
- if (!info || !info.ok || !Array.isArray(info.hedef_epostalar) || info.hedef_epostalar.length === 0) {
+ if (!res || !res.ok || !Array.isArray(res.hedefler) || res.hedefler.length === 0) {
  return { ok: false, not: "" };
  }
 
- await api("/functions/v1/davet-mail-gonder", {
- method: "POST",
- body: {
- mail_tipi: info.mail_tipi,
- hedef_epostalar: info.hedef_epostalar,
- firma_adi: info.firma_adi || state.activeCompany?.ad || "FiNeTCAD",
- proje_adi: info.proje_adi || state.activeProject?.ad || "",
- donem_etiketi: info.donem_etiketi || "",
- rol_etiketi: info.hedef_rol_etiketi || "",
- davet_eden_eposta: info.islem_yapan_eposta || state.session?.email || "",
- islem_yapan_unvan: info.islem_yapan_unvan || "",
- aciklama: info.aciklama || aciklama || ""
+ const hedefler = res.hedefler.join(", ");
+ if (res.mail_tipi === "onay_bekliyor") {
+ return { ok: true, not: `Bildirim maili gönderildi → ${res.rol_etiketi || "Onaylayıcı"} (${hedefler}).` };
  }
- });
-
- const hedefler = info.hedef_epostalar.join(", ");
- if (info.mail_tipi === "onay_bekliyor") {
- return { ok: true, not: `Bildirim maili gönderildi → ${info.hedef_rol_etiketi || "Onaylayıcı"} (${hedefler}).` };
- }
- if (info.mail_tipi === "onay_tamamlandi") {
+ if (res.mail_tipi === "onay_tamamlandi") {
  return { ok: true, not: `Tüm onaylar tamamlandı; yöneticiye (${hedefler}) onaylandı maili gönderildi.` };
  }
- if (info.mail_tipi === "revizyon_istendi") {
+ if (res.mail_tipi === "revizyon_istendi") {
  return { ok: true, not: `Yöneticiye (${hedefler}) revizyon bildirim maili gönderildi.` };
  }
  return { ok: true, not: `Bildirim maili gönderildi (${hedefler}).` };
@@ -4507,14 +4493,12 @@
  await api("/functions/v1/davet-mail-gonder", {
  method: "POST",
  body: {
- davet_id: res.davet_id,
- hedef_eposta: res.hedef_eposta,
- hesap_var: res.hesap_var,
- mail_tipi: res.mail_tipi,
- firma_adi: res.firma_adi || state.activeCompany?.ad || "FiNeTCAD",
- proje_adi: res.proje_adi || state.activeProject?.ad || "",
- rol_etiketi: res.rol_etiketi || "",
- davet_eden_eposta: state.session.email || ""
+ tip: "davet",
+ davet_id: res.davet_id || null,
+ firma_id: payload.p_firma_id || null,
+ proje_id: payload.p_proje_id || null,
+ hedef_eposta: res.hedef_eposta || payload.p_eposta || null,
+ davet_tipi: payload.p_davet_tipi || "ekip"
  }
  });
  mailOk = true;
