@@ -157,6 +157,18 @@
  .lic-days-exp { color: #FCA5A5; font-weight: 700; }
  .resend-wrap { margin: -6px 0 12px; }
 
+ /* Legal Status Strip (Tab 5) */
+ .legal-status-box {
+ margin-top: 10px; padding: 10px 12px; border-radius: 8px;
+ background: #111824; border: 1px solid #2B394E;
+ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+ font-size: 0.78rem; color: #CBD5E1;
+ }
+ .legal-status-box.pending {
+ border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08);
+ }
+ .legal-status-links { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
  /* Device Transfer Card (Tab 5) */
  .dev-grid {
  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
@@ -330,7 +342,7 @@
  .tel-counter.ok { color: #86EFAC; }
  .tel-counter.warn { color: #FCD34D; }
 
- /* KVKK & Commercial Consent */
+ /* KVKK, Terms & Commercial Consent */
  .consent-box {
  margin: 12px 0 4px; padding: 11px 12px; border-radius: 8px;
  background: #111824; border: 1px solid #2B394E;
@@ -535,13 +547,18 @@
  overflow: visible;
  }
  .modal-card.legal {
- max-width: 640px; max-height: 85vh; display: flex; flex-direction: column;
+ max-width: 680px; max-height: 86vh; display: flex; flex-direction: column;
  }
  .legal-scroll {
- overflow-y: auto; padding-right: 6px; font-size: 0.84rem; color: #CBD5E1; line-height: 1.65;
+ overflow-y: auto; padding-right: 8px; font-size: 0.84rem; color: #CBD5E1; line-height: 1.65;
  }
- .legal-scroll h4 { color: #7DD3FC; margin: 12px 0 4px; font-size: 0.9rem; }
+ .legal-scroll h4 { color: #7DD3FC; margin: 13px 0 5px; font-size: 0.9rem; }
  .legal-scroll ul { padding-left: 18px; margin: 4px 0 8px; }
+ .legal-scroll li { margin-bottom: 4px; }
+ .legal-meta {
+ font-size: 0.78rem; color: var(--muted); padding: 8px 10px; border-radius: 7px;
+ background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 10px;
+ }
 
  @media (max-width: 920px) {
  .split { grid-template-columns: 1fr; }
@@ -641,7 +658,7 @@
  <span id="rememberHint" style="font-size:0.74rem;color:var(--muted);"></span>
  </div>
 
- <!-- Kayıt Modu: Ad Soyad + Bayraklı Özel Ülke Menülü Telefon + KVKK/İYS -->
+ <!-- Kayıt Modu: Ad Soyad + Bayraklı Özel Ülke Menülü Telefon + Sözleşme / KVKK / İYS -->
  <div id="signupFields" class="hidden">
  <div class="field">
  <label class="lbl" for="authFullName">Ad Soyad</label>
@@ -670,11 +687,17 @@
  </div>
 
  <div class="consent-box">
+ <label class="consent-item" for="chkTerms">
+ <input id="chkTerms" type="checkbox" />
+ <span>
+ <button type="button" id="btnOpenTerms" class="link-btn">Kullanım Koşulları ve Sorumluluk Reddi Beyanı</button>'nı (v1.0) okudum, anladım ve kabul ediyorum. <span class="req-star">*</span>
+ </span>
+ </label>
+
  <label class="consent-item" for="chkKvkk">
  <input id="chkKvkk" type="checkbox" />
  <span>
- <button type="button" id="btnOpenKvkk" class="link-btn">KVKK Aydınlatma Metni</button> ve
- <button type="button" id="btnOpenTerms" class="link-btn">Kullanıcı Sözleşmesi</button>'ni okudum, kişisel verilerimin hizmet sunumu kapsamında işlenmesini onaylıyorum. <span class="req-star">*</span>
+ <button type="button" id="btnOpenKvkk" class="link-btn">KVKK Aydınlatma Metni</button>'ni okudum, kişisel verilerimin hizmet sunumu kapsamında işlenmesini onaylıyorum. <span class="req-star">*</span>
  </span>
  </label>
 
@@ -828,11 +851,8 @@
 
  <!-- =================================================================== -->
  <!-- SEKME 2: PROJELER & HAKEDİŞ DÖNEMLERİ (ALT SEKMELİ ENTEGRE YAPI) -->
- <!-- - Alt Sekme A: Kendi Firma Projelerim (Yönetici / Mühendis) -->
- <!-- - Alt Sekme B: Onaylayıcı & İzleyici Olduğum Projeler (Ağaç/Arşiv) -->
  <!-- =================================================================== -->
  <section id="pane-projeler" class="hidden">
- <!-- Hem kendi firması hem de dış onaylayıcı/izleyici projeleri varsa alt sekme barı açılır -->
  <div id="projSubTabs" class="sub-tabs hidden">
  <button id="subTabOwnBtn" type="button" class="sub-tab-btn active" data-subtab="own">
  🏢 Kendi Firma Projelerim
@@ -978,7 +998,6 @@
 
  <div id="apChainBar" class="chain-bar"></div>
 
- <!-- Taslak dönem seçildiğinde içerik gizleme kalkanı -->
  <div id="apDraftLockBox" class="draft-lock-box hidden">
  <div class="draft-lock-title">🔒 Taslak Dönem İçeriği Henüz Paylaşılmadı</div>
  <div id="apDraftLockDesc" class="draft-lock-desc">
@@ -986,7 +1005,6 @@
  </div>
  </div>
 
- <!-- Kilitli / Onaylı / Onayda dönem içeriği -->
  <div id="apUnlockedContent">
  <div id="apTableWrap" class="table-wrap" style="margin-bottom:14px;">
  <table>
@@ -1128,7 +1146,6 @@
  <!-- SEKME 4: PROJE ONAY ZİNCİRİ & HAKEDİŞ ONAY SÜRECİ TAKİBİ -->
  <!-- =================================================================== -->
  <section id="pane-zincir" class="hidden">
- <!-- Sadece Yönetici için: Onay Zinciri Tanımlama & Atama Kartı -->
  <div id="chainManageCard" class="card">
  <div class="card-head">
  <div>
@@ -1184,7 +1201,6 @@
  </div>
  </div>
 
- <!-- Hakediş Onay Süreci Takip Kartı (Yönetici + Mühendis + İzleyici + Onaylayıcı) -->
  <div id="chainProgressCard" class="card">
  <div class="card-head">
  <div>
@@ -1252,6 +1268,14 @@
  <input id="myProfMarketing" type="checkbox" />
  <span>Kampanya, indirim ve yeni sürüm duyuruları için <strong>SMS, telefon ve e-posta</strong> ile iletişime geçilmesine onay veriyorum.</span>
  </label>
+ </div>
+
+ <div id="myProfLegalBox" class="legal-status-box">
+ <div id="myProfLegalStatus">Kullanım Koşulları (v1.0): Kontrol ediliyor...</div>
+ <div class="legal-status-links">
+ <button type="button" id="btnProfOpenTerms" class="link-btn">Kullanım Koşulları</button>
+ <button type="button" id="btnProfOpenKvkk" class="link-btn">KVKK Metni</button>
+ </div>
  </div>
 
  <div class="row" style="justify-content:flex-end;margin-top:14px;">
@@ -1461,7 +1485,7 @@
  </div>
  </div>
 
- <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI (Bayraklı Özel Ülke Menülü Telefon + İletişim Tercihi) -->
+ <!-- KİŞİSEL BİLGİ GÜNCELLEME MODALI -->
  <div id="profileModal" class="modal-backdrop hidden">
  <div id="profileModalCard" class="modal-card">
  <div id="profileModalHead" class="card-head" style="cursor:grab;user-select:none;" title="Sürükleyerek taşıyın">
@@ -1513,7 +1537,7 @@
  </div>
  </div>
 
- <!-- ONAYLAYICI BİLGİLERİNİ DÜZENLE MODALI (Yönetici & Onaylayıcı Ortak) -->
+ <!-- ONAYLAYICI BİLGİLERİNİ DÜZENLE MODALI -->
  <div id="approverModal" class="modal-backdrop hidden">
  <div id="approverModalCard" class="modal-card">
  <div id="approverModalHead" class="card-head" style="cursor:grab;user-select:none;" title="Sürükleyerek taşıyın">
@@ -1570,7 +1594,7 @@
  </div>
  </div>
 
- <!-- KVKK / KULLANICI SÖZLEŞMESİ MODALI -->
+ <!-- KVKK / KULLANIM KOŞULLARI & SORUMLULUK REDDİ MODALI -->
  <div id="legalModal" class="modal-backdrop hidden">
  <div class="modal-card legal">
  <div class="card-head">
@@ -1579,7 +1603,8 @@
  </div>
  <div id="legalBody" class="legal-scroll"></div>
  <div class="row" style="justify-content:flex-end;margin-top:14px;">
- <button id="btnOkLegal" type="button" class="btn btn-blue btn-sm">Anladım / Kapat</button>
+ <button id="btnAcceptLegal" type="button" class="btn btn-green btn-sm hidden">✓ Okudum ve Kabul Ediyorum</button>
+ <button id="btnOkLegal" type="button" class="btn btn-blue btn-sm">Kapat</button>
  </div>
  </div>
  </div>
@@ -1589,6 +1614,8 @@
  const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
  const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
  const RESET_URL = "https://finetcad.com/sifre-sifirla.html";
+ const TERMS_VERSION = "v1.0";
+ const KVKK_VERSION = "v1.0";
  const SESSION_KEY = "finetcad_web_session_v1";
  const REMEMBER_KEY = "finetcad_web_remember_v1";
  const GUARD_KEY = "finetcad_login_guard_v1";
@@ -1620,6 +1647,7 @@
  rememberedPwdLocked: false,
  authMode: "login",
  activeTab: "onaylar",
+ legalModalTarget: null,
  botCode: "",
  botVerified: false,
  lockTimer: null,
@@ -1846,6 +1874,7 @@
  if (ev.key === "Escape") {
  pickers.forEach(p => p.close());
  $("legalModal").classList.add("hidden");
+ state.legalModalTarget = null;
  $("approverModal").classList.add("hidden");
  $("profileModal").classList.add("hidden");
  $("deviceConfirmModal").classList.add("hidden");
@@ -1874,13 +1903,19 @@
  });
 
  // =====================================================================
- // KVKK AYDINLATMA METNİ & KULLANICI SÖZLEŞMESİ MODALI
+ // KVKK AYDINLATMA METNİ & KULLANIM KOŞULLARI / SORUMLULUK REDDİ MODALI
  // =====================================================================
- function openLegalModal(type) {
+ function openLegalModal(type, opts = {}) {
+ const showAcceptBtn = !!opts.allowAccept;
+ state.legalModalTarget = showAcceptBtn ? (opts.target || type) : null;
+ const btnAccept = $("btnAcceptLegal");
+ btnAccept.classList.toggle("hidden", !showAcceptBtn);
+ btnAccept.disabled = false;
+
  if (type === "kvkk") {
  $("legalTitle").textContent = "KVKK Aydınlatma Metni (6698 Sayılı Kanun)";
  $("legalBody").innerHTML = `
- <p><strong>Veri Sorumlusu:</strong> FiNeTCAD (<em>info@finetcad.com</em>)</p>
+ <div class="legal-meta"><strong>Veri Sorumlusu:</strong> FiNeTCAD • <strong>İletişim:</strong> info@finetcad.com • <strong>Versiyon:</strong> ${KVKK_VERSION}</div>
  <h4>1. İşlenen Kişisel Veriler</h4>
  <p>Ad soyad, e-posta adresi, telefon numarası, firma/proje üyelik rolleri, onay işlem kayıtları ve yazılım lisans/oturum güvenliği kayıtları.</p>
  <h4>2. İşleme Amaçları</h4>
@@ -1896,25 +1931,100 @@
  <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme haklarınız için <strong>info@finetcad.com</strong> adresine başvurabilirsiniz.</p>
  `;
  } else {
- $("legalTitle").textContent = "FiNeTCAD Kullanıcı Sözleşmesi";
+ $("legalTitle").textContent = `FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${TERMS_VERSION})`;
  $("legalBody").innerHTML = `
- <h4>1. Hizmet Kapsamı</h4>
- <p>FiNeTCAD; AutoCAD Civil 3D eklenti paketi ve bulut tabanlı proje, ekip, hakediş onayı ile şantiye dokümantasyonu portalı sunar.</p>
- <h4>2. Hesap ve Güvenlik Sorumluluğu</h4>
- <p>Kullanıcı, kayıt sırasında doğru ve güncel iletişim bilgileri vermeyi ve hesap erişim bilgilerinin gizliliğini korumayı kabul eder. Yetkili yöneticiler tarafından tanımlanan proje rolleri ve onay kararları zaman damgasıyla kayıt altına alınır.</p>
- <h4>3. İletişim ve Bildirimler</h4>
- <p>Hizmetin yürütülmesi için zorunlu sistem/onay/güvenlik bildirimleri e-posta üzerinden iletilir. Tanıtım, indirim ve kampanya amaçlı SMS/e-posta/arama iletişimleri ise yalnızca ayrıca vereceğiniz açık rıza ile yapılır.</p>
- <h4>4. Fikri Mülkiyet</h4>
- <p>FiNeTCAD yazılımı, web arayüzü ve eklenti bileşenlerinin tüm fikri hakları saklıdır. İzinsiz kopyalama, tersine mühendislik veya lisans paylaşımı yasaktır.</p>
+ <div class="legal-meta"><strong>Yürürlük Tarihi:</strong> 07.12.2026 • <strong>Versiyon:</strong> ${TERMS_VERSION} • <strong>İletişim:</strong> info@finetcad.com</div>
+ <p>FiNeTCAD web portalına üye olarak, FiNeTCAD eklenti ve yazılımlarını indirerek veya kullanarak aşağıdaki koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.</p>
+ <h4>1. Yazılımın Niteliği ve "Olduğu Gibi" (AS-IS) Sunum</h4>
+ <p>FiNeTCAD, harita, inşaat ve altyapı mühendisliği süreçlerini kolaylaştırmak amacıyla geliştirilmiş bir yardımcı CAD eklenti ve bulut platformudur. Yazılım, açık veya zımni herhangi bir kesintisizlik, hatasızlık veya belirli bir ticari amaca mutlak uygunluk garantisi verilmeksizin <strong>"olduğu gibi" (AS-IS)</strong> ve <strong>"mevcut olduğu ölçüde"</strong> sunulmaktadır.</p>
+ <h4>2. Üçüncü Taraf Yazılımlar ve Sürüm Değişiklikleri</h4>
+ <ul>
+ <li>FiNeTCAD eklentileri; Autodesk AutoCAD Civil 3D, Microsoft Windows, .NET çalışma zamanı, Microsoft Excel, Google Earth ve NetCAD gibi bağımsız üçüncü taraf yazılım ve dosya formatlarıyla etkileşimli çalışır.</li>
+ <li>FiNeTCAD, yalnızca resmî web sitesinde ve sürüm notlarında açıkça ilan edilen desteklenen yazılım sürümleriyle uyumluluk hedefi taşır.</li>
+ <li>Üçüncü taraf üreticilerin yeni sürümlerde veya güncellemelerde (ör. AutoCAD Civil 3D'nin gelecek sürümlerinde) API/arayüz kaldırması, çalışma zamanı mimarisini değiştirmesi, dosya formatını güncellemesi veya eklenti erişimini kısıtlaması nedeniyle bazı araçların kısmen veya tamamen çalışmamasından FiNeTCAD hukuken veya maddi olarak sorumlu tutulamaz.</li>
+ <li>Üçüncü taraf yazılım lisanslarının yasal olarak temini tamamen kullanıcının sorumluluğundadır.</li>
+ </ul>
+ <h4>3. Donanım, İşletim Sistemi ve Kurumsal BT Kısıtlamaları</h4>
+ <p>Kullanıcının bilgisayar donanımının yetersizliği (işlemci, bellek/RAM, ekran kartı, disk alanı), sürücü uyumsuzlukları, bozuk işletim sistemi veya CAD kurulumları, diğer üçüncü taraf CAD eklentileriyle çakışmalar, antivirüs/güvenlik duvarı engellemeleri, kurumsal ağ/proxy kısıtlamaları veya yönetici yetkisi eksikliğinden kaynaklanan çalışmama, yavaşlama veya beklenmedik kapanma durumlarından FiNeTCAD sorumlu değildir.</p>
+ <h4>4. Mühendislik, Metraj, Hakediş ve Çıktı Doğrulama Sorumluluğu</h4>
+ <ul>
+ <li>FiNeTCAD tarafından üretilen tüm çizimler, koordinat/projeksiyon dönüşümleri, yüzey ve kesit modelleri, KML/KMZ/NCZ/LandXML dışa aktarımları, kazı-dolgu metrajları ve hakediş icmalleri <strong>yardımcı mühendislik çıktısı</strong> niteliğindedir.</li>
+ <li>Bu çıktıların yürürlükteki şartnamelere, projeye, koordinat sistemine (EPSG) ve saha gerçekliğine uygunluğunun nihai kontrolü, doğrulanması ve onaylanması münhasıran yetkili mühendis ile kullanıcı kuruma aittir.</li>
+ <li>Hatalı veya eksik girdi, yanlış koordinat sistemi seçimi, bozuk çizim geometrisi ya da kontrol edilmeden kullanılan çıktılar sebebiyle oluşabilecek proje hatası, ihale/hakediş uyuşmazlığı, saha imalat zararı, gecikme cezası veya üçüncü kişi taleplerinden FiNeTCAD hiçbir şekilde sorumlu tutulamaz.</li>
+ </ul>
+ <h4>5. Veri Yedekleme ve Dosya Güvenliği</h4>
+ <p>Herhangi bir FiNeTCAD komutunu çalıştırmadan önce ilgili .dwg, .xlsx, .xml, .ncz ve proje dosyalarının güncel yedeğini almak kullanıcının sorumluluğundadır. Elektrik kesintisi, sistem çökmesi, disk arızası, internet kesintisi veya beklenmedik CAD hataları nedeniyle meydana gelebilecek veri kaybı veya dosya bozulmalarından FiNeTCAD sorumlu değildir.</p>
+ <h4>6. Lisans Kullanımı, Cihaz Bağlama ve Güvenlik Kuralları</h4>
+ <ul>
+ <li>Ücretsiz ve Beta araçlar dâhil tüm araçların kullanımı aktif FiNeTCAD üyeliğine ve cihaz eşleştirmesine tabidir.</li>
+ <li>Bireysel lisanslar aynı anda yalnızca <strong>1 (bir) aktif bilgisayarda</strong> kullanılabilir. Kullanıcı, yılda en fazla <strong>3 (üç) kez</strong> lisansını başka bir bilgisayara aktarabilir; yeni bilgisayarda etkinleştirme yapıldığında önceki bilgisayardaki oturum ve erişim otomatik olarak sonlandırılır.</li>
+ <li>Çevrimdışı kullanım belirli bir süreyle sınırlıdır; sürenin yenilenmesi için internet bağlantısı üzerinden doğrulama gerekir. Sistem saatinin kasıtlı olarak geri alınması durumunda erişim otomatik kilitlenir.</li>
+ <li>Hesap bilgilerinin paylaşılması, lisans koruma mekanizmalarının atlatılmaya çalışılması, tersine mühendislik, kaynak kod çözümü veya izinsiz çoğaltma/dağıtım tespit edildiğinde FiNeTCAD hesabı ve ilgili cihazı tek taraflı olarak askıya alma veya sonlandırma hakkını saklı tutar.</li>
+ </ul>
+ <h4>7. Beta, Ücretsiz Araçlar ve Hizmet Değişiklikleri</h4>
+ <p>FiNeTCAD; ücretsiz veya Beta statüsündeki araçların kapsamını, kullanım koşullarını, arayüzünü veya paket içeriğini önceden bildirimde bulunmaksızın güncelleme, ücretli pakete dahil etme veya sonlandırma hakkına sahiptir. Planlı bakım, sunucu sağlayıcı kesintileri veya mücbir sebepler kaynaklı geçici erişim kesintileri sözleşme ihlali sayılmaz.</p>
+ <h4>8. Sorumluluğun Sınırlandırılması</h4>
+ <p>Yürürlükteki zorunlu hukuk kurallarının izin verdiği azami ölçüde; FiNeTCAD, yazılımın kullanımından veya kullanılamamasından doğan dolaylı, arızi veya netice zararlardan (kâr kaybı, iş durması, şantiye gecikmesi, itibar veya veri kaybı dâhil) sorumlu değildir. FiNeTCAD'in herhangi bir hukuki nedene dayanan toplam mali sorumluluğu, her halükârda kullanıcının uyuşmazlığa konu ilgili lisans dönemi için FiNeTCAD'e fiilen ödediği toplam lisans bedeli ile sınırlıdır (ücretsiz/Beta kullanımda bu üst sınır sıfırdır).</p>
+ <h4>9. Fikri Mülkiyet</h4>
+ <p>FiNeTCAD markası, logosu, kaynak kodları, arayüz tasarımları, veritabanı yapısı ve dokümantasyon üzerindeki tüm fikri ve sınai mülkiyet hakları FiNeTCAD'e aittir.</p>
+ <h4>10. Güncellemeler ve Yetkili Hukuk</h4>
+ <p>FiNeTCAD, bu koşulları mevzuat veya ürün değişikliklerine göre güncelleyebilir; güncellenen metinler web sitesinde ve portalda yayımlandığı tarihte yürürlüğe girer. İşbu koşullardan doğacak uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır.</p>
  `;
  }
  $("legalModal").classList.remove("hidden");
+ $("legalBody").scrollTop = 0;
  }
 
- $("btnOpenKvkk").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("kvkk"); });
- $("btnOpenTerms").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("terms"); });
- $("btnCloseLegal").addEventListener("click", () => $("legalModal").classList.add("hidden"));
- $("btnOkLegal").addEventListener("click", () => $("legalModal").classList.add("hidden"));
+ function closeLegalModal() {
+ $("legalModal").classList.add("hidden");
+ state.legalModalTarget = null;
+ }
+
+ $("btnOpenTerms").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("terms", { allowAccept: true, target: "terms" }); });
+ $("btnOpenKvkk").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("kvkk", { allowAccept: true, target: "kvkk" }); });
+ $("btnProfOpenTerms").addEventListener("click", () => {
+ const needsApproval = !state.session?.terms_consent || state.session?.terms_version !== TERMS_VERSION;
+ openLegalModal("terms", { allowAccept: needsApproval, target: "terms_profile" });
+ });
+ $("btnProfOpenKvkk").addEventListener("click", () => openLegalModal("kvkk", { allowAccept: false }));
+ $("btnCloseLegal").addEventListener("click", closeLegalModal);
+ $("btnOkLegal").addEventListener("click", closeLegalModal);
+
+ $("btnAcceptLegal").addEventListener("click", async () => {
+ const target = state.legalModalTarget;
+ if (target === "terms") {
+ $("chkTerms").checked = true;
+ closeLegalModal();
+ return;
+ }
+ if (target === "kvkk") {
+ $("chkKvkk").checked = true;
+ closeLegalModal();
+ return;
+ }
+ if (target === "terms_profile" && state.session) {
+ const btn = $("btnAcceptLegal");
+ btn.disabled = true;
+ try {
+ const res = await api("/rest/v1/rpc/prj_sozlesme_onayla", {
+ method: "POST",
+ body: { p_versiyon: TERMS_VERSION }
+ });
+ state.session.terms_consent = true;
+ state.session.terms_version = res?.sozlesme_versiyon || TERMS_VERSION;
+ state.session.terms_accepted_at = res?.sozlesme_onay_tarihi || new Date().toISOString();
+ saveSession(state.session, state.persistentSession);
+ syncMyProfileTabUI();
+ closeLegalModal();
+ showAlert("myProfAlert", `Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${state.session.terms_version}) onayınız kaydedildi.`, "ok");
+ } catch (err) {
+ closeLegalModal();
+ showAlert("myProfAlert", "Sözleşme onayı kaydedilemedi: " + translateAuthError(err.message), "err");
+ } finally {
+ btn.disabled = false;
+ }
+ }
+ });
 
  // =====================================================================
  // GÜÇLÜ ŞİFRE KONTROLÜ (Kayıt Ekranı)
@@ -2221,11 +2331,13 @@
  full_name: meta.full_name || state.session?.full_name || "",
  phone: meta.phone_number || data.user?.phone || state.session?.phone || "",
  marketing_consent: meta.ticari_ileti_onay ?? state.session?.marketing_consent ?? false,
+ terms_consent: meta.sozlesme_onay ?? state.session?.terms_consent ?? false,
+ terms_version: meta.sozlesme_versiyon || state.session?.terms_version || "",
+ terms_accepted_at: meta.sozlesme_onay_tarihi || state.session?.terms_accepted_at || "",
  web_session_id: webSessionId
  }, persistent);
  }
 
- // Tek Aktif Web Oturumu: yalnızca web tarayıcılarını takip eder, Civil 3D oturumunu kesinlikle etkilemez!
  async function registerWebSession() {
  if (!state.session) return;
  if (!state.session.web_session_id) {
@@ -2301,6 +2413,11 @@
  state.session.full_name = meta.full_name || state.session.full_name || "";
  state.session.phone = meta.phone_number || u.phone || state.session.phone || "";
  state.session.marketing_consent = !!meta.ticari_ileti_onay;
+ if (meta.sozlesme_onay) {
+ state.session.terms_consent = true;
+ state.session.terms_version = meta.sozlesme_versiyon || TERMS_VERSION;
+ state.session.terms_accepted_at = meta.sozlesme_onay_tarihi || state.session.terms_accepted_at || "";
+ }
  }
  } catch {}
  try {
@@ -2310,6 +2427,11 @@
  if (rows[0].ad_soyad) state.session.full_name = rows[0].ad_soyad;
  if (rows[0].telefon) state.session.phone = rows[0].telefon;
  state.session.marketing_consent = !!rows[0].ticari_ileti_onay;
+ if ("sozlesme_onay" in rows[0]) {
+ state.session.terms_consent = !!rows[0].sozlesme_onay;
+ state.session.terms_version = rows[0].sozlesme_versiyon || state.session.terms_version || "";
+ state.session.terms_accepted_at = rows[0].sozlesme_onay_tarihi || state.session.terms_accepted_at || "";
+ }
  }
  }
  } catch {}
@@ -2810,6 +2932,24 @@
  $("myProfFullName").value = state.session.full_name || "";
  myProfPhonePicker.setFullNumber(state.session.phone || "");
  $("myProfMarketing").checked = !!state.session.marketing_consent;
+
+ const box = $("myProfLegalBox");
+ const statusEl = $("myProfLegalStatus");
+ const btnTerms = $("btnProfOpenTerms");
+ const approved = !!state.session.terms_consent && state.session.terms_version === TERMS_VERSION;
+ if (approved) {
+ box.classList.remove("pending");
+ let dtTxt = "";
+ if (state.session.terms_accepted_at) {
+ try { dtTxt = " • " + new Date(state.session.terms_accepted_at).toLocaleString("tr-TR"); } catch {}
+ }
+ statusEl.innerHTML = `<span style="color:#86EFAC;font-weight:700;">✓ Kullanım Koşulları Onaylı</span> (${esc(state.session.terms_version)}${esc(dtTxt)})`;
+ btnTerms.textContent = "Kullanım Koşulları";
+ } else {
+ box.classList.add("pending");
+ statusEl.innerHTML = `<span style="color:#FCD34D;font-weight:700;">⚠ Güncel Kullanım Koşulları (${TERMS_VERSION}) onayınızı bekliyor.</span>`;
+ btnTerms.textContent = `Oku ve Onayla (${TERMS_VERSION})`;
+ }
  }
 
  // =====================================================================
@@ -2985,7 +3125,7 @@
  return state.licenses.some(l => {
  const aktif = (l.durum || "aktif").toLowerCase() === "aktif";
  const sureOk = !l.bitis_tarihi || new Date(l.bitis_tarihi).getTime() > nowMs;
- const kurumsal = Number(l.ek_proje || 0) > 0 || String(l.paket_kodu || "").toUpperCase().startsWith("KURUMSAL");
+ const kurumsal = Number(l.ek_proje || 0) > 0 || String(l.paket_kodu || "").toUpperCase().includes("KURUMSAL");
  return aktif && sureOk && kurumsal;
  });
  }
@@ -4530,8 +4670,12 @@
  const phoneRes = signupPhonePicker.validate();
  if (!phoneRes.ok) throw new Error(phoneRes.err);
 
+ if (!$("chkTerms").checked) {
+ throw new Error(`Devam etmek için Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${TERMS_VERSION}) onayı zorunludur.`);
+ }
+
  if (!$("chkKvkk").checked) {
- throw new Error("Devam etmek için KVKK Aydınlatma Metni ve Kullanıcı Sözleşmesi onayı zorunludur.");
+ throw new Error("Devam etmek için KVKK Aydınlatma Metni onayı zorunludur.");
  }
 
  // Kayıt öncesi e-posta mükerrerliği ve telefon (en fazla 2 hesap) sunucu kontrolü
@@ -4566,7 +4710,11 @@
  phone_number: phoneRes.full,
  lang: "tr",
  kvkk_onay: true,
+ kvkk_versiyon: KVKK_VERSION,
  kvkk_onay_tarihi: nowIso,
+ sozlesme_onay: true,
+ sozlesme_versiyon: TERMS_VERSION,
+ sozlesme_onay_tarihi: nowIso,
  ticari_ileti_onay: marketingOk,
  ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
  }
@@ -4583,6 +4731,7 @@
  if (data.access_token) {
  applyAuthResponse(data, true, true);
  await registerWebSession();
+ try { await api("/rest/v1/rpc/prj_sozlesme_onayla", { method: "POST", body: { p_versiyon: TERMS_VERSION } }); } catch {}
  try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
  updateHeaderUI();
  await loadAllData();
@@ -4640,7 +4789,6 @@
 
  $("btnSignOut").addEventListener("click", () => signOut());
 
- // Sekmeye dönüldüğünde / pencere odaklandığında başka web girişini anında yakala
  window.addEventListener("focus", () => {
  if (state.session) verifyWebSession();
  });
