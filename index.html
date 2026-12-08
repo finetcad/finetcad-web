@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co data:; connect-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co https://finetcad.com data:; connect-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>FiNeTCAD — AutoCAD Civil 3D Mühendislik ve Altyapı Araçları</title>
   <meta name="description" content="AutoCAD Civil 3D 2022, 2025, 2026 ve 2027 için profesyonel nokta, kesit, yüzey, LandXML ve KML/KMZ mühendislik eklenti paketi." />
   <link rel="icon" type="image/png" href="logo.png" />
@@ -906,6 +906,19 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
   </button>
 
+<script>
+    (function () {
+      try {
+        var h = window.location.hash || "";
+        var q = window.location.search || "";
+        var combined = (h + "&" + q).toLowerCase();
+        if (combined.indexOf("type=recovery") !== -1 || combined.indexOf("error_code=otp_expired") !== -1) {
+          var target = "sifre-sifirla.html" + (q || "") + (h || "");
+          window.location.replace(target);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script>
     const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
     const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";

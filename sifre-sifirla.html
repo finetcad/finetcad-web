@@ -230,17 +230,22 @@
   </div>
 
   <script>
-    (function () {
+    (async function () {
       "use strict";
 
       const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
       const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
 
-      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-      const queryParams = new URLSearchParams(window.location.search);
+      const rawHash = String(window.location.hash || "").replace(/^#/, "");
+      const rawSearch = String(window.location.search || "");
+      const hashParams = new URLSearchParams(rawHash);
+      const queryParams = new URLSearchParams(rawSearch);
 
-      let accessToken = hashParams.get("access_token") || "";
-      const type = hashParams.get("type") || queryParams.get("type") || "";
+      let accessToken = hashParams.get("access_token") || queryParams.get("access_token") || "";
+      const refreshToken = hashParams.get("refresh_token") || queryParams.get("refresh_token") || "";
+      const authCode = queryParams.get("code") || hashParams.get("code") || "";
+      const tokenHash = queryParams.get("token_hash") || hashParams.get("token_hash") || "";
+      const type = hashParams.get("type") || queryParams.get("type") || (authCode ? "recovery" : "");
       const errDesc = hashParams.get("error_description") || queryParams.get("error_description") || "";
 
       // Güvenlik: Token veya hassas parametreleri adres çubuğundan ve tarayıcı geçmişinden anında temizle
@@ -312,7 +317,50 @@
         return;
       }
 
-      if (accessToken && type === "recovery") {
+      if ((accessToken || authCode || tokenHash) && type === "recovery") {
+        if (!accessToken && authCode) {
+          try {
+            const exRes = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=pkce", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY
+              },
+              body: JSON.stringify({ auth_code: authCode })
+            });
+            if (exRes.ok) {
+              const exJson = await exRes.json();
+              accessToken = exJson.access_token || "";
+            }
+          } catch {}
+        } else if (!accessToken && tokenHash) {
+          try {
+            const vRes = await fetch(SUPABASE_URL + "/auth/v1/verify", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY
+              },
+              body: JSON.stringify({ token_hash: tokenHash, type: "recovery" })
+            });
+            if (vRes.ok) {
+              const vJson = await vRes.json();
+              accessToken = vJson.access_token || (vJson.session && vJson.session.access_token) || "";
+            }
+          } catch {}
+        }
+
+        if (!accessToken) {
+          durumGoster(
+            "Bağlantı Geçersiz veya Süresi Dolmuş",
+            "Link Invalid or Expired",
+            "Şifre sıfırlama bağlantısı doğrulanamadı veya süresi dolmuş. Lütfen yeni bir sıfırlama bağlantısı isteyin.",
+            "",
+            true
+          );
+          return;
+        }
+
         bolumSifre.classList.remove("gizli");
 
         const form = $("sifreForm");
