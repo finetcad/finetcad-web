@@ -459,18 +459,6 @@
   </style>
 </head>
 <body>
-  <script>
-    (function () {
-      try {
-        var h = window.location.hash || "";
-        var q = window.location.search || "";
-        var all = (h + "&" + q).toLowerCase();
-        if (all.indexOf("type=recovery") !== -1 || all.indexOf("error_code=otp_expired") !== -1) {
-          window.location.replace("https://finetcad.com/sifre-sifirla.html" + q + h);
-        }
-      } catch (e) {}
-    })();
-  </script>
   <div id="fntPageLoader" class="fnt-page-loader" role="status" aria-live="polite">
     <img id="fntLoaderLogo" src="icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="fnt-loader-logo" />
     <span class="fnt-loader-text" id="fntLoaderText" data-tr="Yükleniyor..." data-en="Loading...">Yükleniyor...</span>
