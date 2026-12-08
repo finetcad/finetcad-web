@@ -600,7 +600,7 @@
 
  <!-- YÜKLENİYOR EKRANI (Sekme titremesini önler) -->
  <main id="appBootLoader" class="boot-wrap hidden">
- <img src="icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="boot-logo" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='FNT_Altigen_256x256.png';}" />
+ <img id="bootLogoImg" src="icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="boot-logo" />
  <div>Çalışma alanınız hazırlanıyor...</div>
  </main>
 
@@ -5560,6 +5560,16 @@
  enableCardDrag($("authCard"), $("authDragHandle"));
  enableCardDrag($("profileModalCard"), $("profileModalHead"));
  enableCardDrag($("approverModalCard"), $("approverModalHead"));
+
+ const bootLogoImg = $("bootLogoImg");
+ if (bootLogoImg) {
+ bootLogoImg.addEventListener("error", () => {
+ if (!bootLogoImg.dataset.fb) {
+ bootLogoImg.dataset.fb = "1";
+ bootLogoImg.src = "FNT_Altigen_256x256.png";
+ }
+ });
+ }
 
  // Başlangıç kurulumu
  const params = new URLSearchParams(window.location.search);
