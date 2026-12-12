@@ -692,7 +692,7 @@
  <label class="consent-item" for="chkTerms">
  <input id="chkTerms" type="checkbox" />
  <span>
- <button type="button" id="btnOpenTerms" class="link-btn">Kullanım Koşulları ve Sorumluluk Reddi Beyanı</button>'nı (v1.0) okudum, anladım ve kabul ediyorum. <span class="req-star">*</span>
+ <button type="button" id="btnOpenTerms" class="link-btn">Kullanım Koşulları ve Sorumluluk Reddi Beyanı</button>'nı (<span id="signupTermsVerLabel">v1.1</span>) okudum, anladım ve kabul ediyorum. <span class="req-star">*</span>
  </span>
  </label>
 
@@ -1273,7 +1273,7 @@
  </div>
 
  <div id="myProfLegalBox" class="legal-status-box">
- <div id="myProfLegalStatus">Kullanım Koşulları (v1.0): Kontrol ediliyor...</div>
+ <div id="myProfLegalStatus">Kullanım Koşulları (v1.1): Kontrol ediliyor...</div>
  <div class="legal-status-links">
  <button type="button" id="btnProfOpenTerms" class="link-btn">Kullanım Koşulları</button>
  <button type="button" id="btnProfOpenKvkk" class="link-btn">KVKK Metni</button>
@@ -1611,12 +1611,37 @@
  </div>
  </div>
 
+ <!-- ZORUNLU GÜNCEL SÖZLEŞME ONAY KAPISI (v1.1 — ONAYLAMADAN PORTAL AÇILMAZ) -->
+ <div id="termsGateModal" class="modal-backdrop hidden" style="z-index:130;">
+ <div class="modal-card legal" style="max-width:720px;">
+ <div class="card-head" style="margin-bottom:8px;">
+ <div>
+ <div id="termsGateTitle" class="card-title" style="color:#FCD34D;">Kullanım Koşulları ve Sorumluluk Reddi Beyanı Güncellendi (v1.1)</div>
+ <div class="card-sub">Fotogrametri, zemin temizliği (DSM→DTM), 3B dışa aktarım (FBX/GLB) ve isteğe bağlı bulut servisleri kapsamında sözleşmemiz güncellendi. Devam etmek için güncel metni onaylamanız zorunludur.</div>
+ </div>
+ </div>
+ <div id="termsGateStatusRow" class="legal-meta">Mevcut onayınız: v1.0 → Zorunlu sürüm: v1.1</div>
+ <div id="termsGateAlert" class="alert"></div>
+ <div id="termsGateBody" class="legal-scroll" style="max-height:46vh;border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg-soft);"></div>
+ <div class="consent-box" style="margin-top:12px;">
+ <label class="consent-item" for="chkTermsGate">
+ <input id="chkTermsGate" type="checkbox" />
+ <span id="chkTermsGateText">FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı'nı (v1.1) okudum, anladım ve kabul ediyorum.</span>
+ </label>
+ </div>
+ <div class="row" style="justify-content:space-between;margin-top:14px;">
+ <button id="btnTermsGateSignOut" type="button" class="btn btn-ghost">Çıkış Yap</button>
+ <button id="btnTermsGateAccept" type="button" class="btn btn-green" disabled>✓ Onayla ve Devam Et</button>
+ </div>
+ </div>
+ </div>
+
  <script>
  (function () {
  const SUPABASE_URL = "https://lnxuswzvzrefnmlefwpa.supabase.co";
  const SUPABASE_KEY = "sb_publishable_frw8c1otOtyOIpMRythYPA_zLLyjCUC";
  const RESET_URL = "https://finetcad.com/sifre-sifirla.html";
- const TERMS_VERSION = "v1.0";
+ const TERMS_VERSION = "v1.1";
  const KVKK_VERSION = "v1.0";
  const SESSION_KEY = "finetcad_web_session_v1";
  const REMEMBER_KEY = "finetcad_web_remember_v1";
@@ -1649,6 +1674,8 @@
  authMode: "login",
  activeTab: "onaylar",
  legalModalTarget: null,
+ requiredTermsVersion: TERMS_VERSION,
+ termsGateBlocking: false,
  botCode: "",
  botVerified: false,
  lockTimer: null,
@@ -1904,8 +1931,151 @@
  });
 
  // =====================================================================
- // KVKK AYDINLATMA METNİ & KULLANIM KOŞULLARI / SORUMLULUK REDDİ MODALI
+ // KVKK AYDINLATMA METNİ & KULLANIM KOŞULLARI / SORUMLULUK REDDİ MODALI + ZORUNLU ONAY KAPISI (v1.1)
  // =====================================================================
+ function getActiveTermsVersion() {
+ return (state.requiredTermsVersion || TERMS_VERSION).trim();
+ }
+
+ function buildTermsHtml(version) {
+ const v = esc(version || getActiveTermsVersion());
+ return `
+ <div class="legal-meta"><strong>Yürürlük Tarihi:</strong> 12.12.2026 • <strong>Versiyon:</strong> ${v} • <strong>İletişim:</strong> info@finetcad.com</div>
+ <p>FiNeTCAD web portalına üye olarak, FiNeTCAD masaüstü eklentilerini, yazılımlarını veya bulut tabanlı hizmetlerini indirerek, kurarak ya da kullanarak aşağıdaki koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.</p>
+ <h4>1. Yazılımın Niteliği ve "Olduğu Gibi" (AS-IS) Sunum</h4>
+ <p>FiNeTCAD; harita, inşaat, altyapı mühendisliği, fotogrametri ve 3B görselleştirme süreçlerini kolaylaştırmak amacıyla geliştirilmiş bağımsız bir yardımcı CAD eklenti ve bulut platformudur. Yazılım ve bağlı hizmetler, açık veya zımni herhangi bir kesintisizlik, hatasızlık veya belirli bir ticari/resmî amaca mutlak uygunluk garantisi verilmeksizin <strong>"olduğu gibi" (AS-IS)</strong> ve <strong>"mevcut olduğu ölçüde"</strong> sunulmaktadır.</p>
+ <h4>2. Üçüncü Taraf Yazılımlar, Formatlar ve Sürüm Değişiklikleri</h4>
+ <ul>
+ <li>FiNeTCAD eklentileri; Autodesk AutoCAD Civil 3D, Microsoft Windows, .NET çalışma zamanı, Microsoft Excel, Google Earth ve NetCAD gibi bağımsız üçüncü taraf yazılımlar ile LandXML, KML/KMZ, NCZ, GeoTIFF, LAS/LAZ, FBX ve glTF/GLB gibi dosya formatlarıyla etkileşimli çalışır.</li>
+ <li>FiNeTCAD bağımsız bir yazılım platformudur; Autodesk, AutoCAD, Civil 3D, NetCAD veya anılan diğer üçüncü taraf markaların resmî ürünü, ortağı ya da iştiraki değildir. Anılan tüm ticari markalar ilgili hak sahiplerine aittir.</li>
+ <li>Üçüncü taraf üreticilerin yeni sürümlerde veya güncellemelerde (ör. AutoCAD Civil 3D'nin gelecek sürümlerinde) API/arayüz kaldırması, çalışma zamanı mimarisini değiştirmesi, dosya formatını güncellemesi veya eklenti erişimini kısıtlaması nedeniyle bazı araçların kısmen veya tamamen çalışmamasından FiNeTCAD hukuken veya maddi olarak sorumlu tutulamaz.</li>
+ <li>Üçüncü taraf yazılım lisanslarının yasal olarak temini tamamen kullanıcının sorumluluğundadır.</li>
+ </ul>
+ <h4>3. Donanım, İşletim Sistemi ve Kurumsal BT Kısıtlamaları</h4>
+ <p>Kullanıcının bilgisayar donanımının yetersizliği (işlemci, bellek/RAM, ekran kartı/GPU, disk alanı), sürücü uyumsuzlukları, bozuk işletim sistemi veya CAD kurulumları, diğer üçüncü taraf CAD eklentileriyle çakışmalar, antivirüs/güvenlik duvarı engellemeleri, kurumsal ağ/proxy kısıtlamaları veya yönetici yetkisi eksikliğinden kaynaklanan çalışmama, yavaşlama veya beklenmedik kapanma durumlarından FiNeTCAD sorumlu değildir.</p>
+ <h4>4. Mühendislik, Metraj, Hakediş ve Çıktı Doğrulama Sorumluluğu</h4>
+ <ul>
+ <li>FiNeTCAD tarafından üretilen tüm çizimler, koordinat/projeksiyon dönüşümleri, güzergah/profil/dever hesapları, yüzey ve kesit modelleri, KML/KMZ/NCZ/LandXML dışa aktarımları, DSM/DTM yüzeyleri, otomatik veya manuel zemin temizliği (araç, ağaç, bina filtreleme) çıktıları, nokta bulutu (LAS) ürünleri, PPK/YKN koordinatlamaları, 3B görselleştirme paketleri (FBX/GLB), kazı-dolgu metrajları ve hakediş icmalleri <strong>yardımcı mühendislik çıktısı</strong> niteliğindedir.</li>
+ <li>Bu çıktıların yürürlükteki şartnamelere, projeye, koordinat sistemine (EPSG) ve saha gerçekliğine uygunluğunun nihai kontrolü, doğrulanması ve onaylanması münhasıran yetkili mühendis ile kullanıcı kuruma aittir.</li>
+ <li>Otomatik filtreleme, enterpolasyon, karelaj/seyreltme, hatalı veya eksik girdi, yanlış koordinat sistemi seçimi, bozuk çizim geometrisi ya da kontrol edilmeden kullanılan çıktılar sebebiyle oluşabilecek proje hatası, ihale/hakediş uyuşmazlığı, saha imalat zararı, gecikme cezası veya üçüncü kişi taleplerinden FiNeTCAD hiçbir şekilde sorumlu tutulamaz.</li>
+ </ul>
+ <h4>5. Fotogrametri, İHA Uçuş İzinleri ve Mevzuat Sorumluluğu</h4>
+ <ul>
+ <li>İnsansız Hava Aracı (İHA/Drone) uçuş izinlerinin alınması (SHGM), hava fotoğrafı çekim, üretim ve yayın izinlerinin temini (Harita Genel Müdürlüğü ve ilgili kamu kurumları), uçuşa yasak veya askerî/güvenlik bölgelerine riayet edilmesi ile çekim alanında üçüncü kişilerin özel hayat ve mülkiyet haklarının korunması tamamen kullanıcının ve veri sahibi kurumun sorumluluğundadır.</li>
+ <li>Fotogrametrik veya nokta bulutu tabanlı çıktıların resmî kurumlara sunulması hâlinde <strong>Büyük Ölçekli Harita ve Harita Bilgileri Üretim Yönetmeliği (BÖHHBÜY)</strong> ve ilgili ulusal/uluslararası standartlara uygunluk tescili ile yasal mühendislik sorumluluğu münhasıran yetkili harita mühendisine ve kullanıcı kuruma aittir.</li>
+ </ul>
+ <h4>6. Yerel İşleme, Bulut Fotogrametri Hizmetleri ve Veri Güvenliği</h4>
+ <ul>
+ <li><strong>Yerel Masaüstü İşleme:</strong> FiNeTCAD masaüstü eklentisi içerisindeki CAD, DSM/Ortofoto okuma, zemin temizliği (DSM→DTM), nokta bulutu (LAS) ve 3B dışa aktarım (FBX/GLB) araçları verileri kullanıcının kendi bilgisayarında yerel olarak işler; ham fotoğraf, harita, nokta bulutu veya çizim dosyaları FiNeTCAD sunucularına gönderilmez.</li>
+ <li><strong>İsteğe Bağlı Bulut İşleme ve Proje Servisleri:</strong> Kullanıcının kendi tercihiyle bulut fotogrametri işleme veya bulut proje/hakediş servislerini kullanması hâlinde yüklenen veriler yalnızca ilgili hizmetin sunulması amacıyla izole bulut sunucularında işlenir; fotogrametri bulut işleme dosyaları geçici saklama süresi sonunda otomatik ve kalıcı olarak silinir.</li>
+ <li><strong>Veri Sorumluluğu (KVKK):</strong> Bulut servislerine yüklenen veri, belge ve görüntüler açısından kullanıcı/kurum 6698 sayılı KVKK kapsamında <strong>"Veri Sorumlusu"</strong>, FiNeTCAD ise yalnızca kullanıcının talimatı doğrultusunda teknik işlem yapan <strong>"Veri İşleyen"</strong> sıfatını taşır.</li>
+ </ul>
+ <h4>7. Veri Yedekleme ve Dosya Güvenliği</h4>
+ <p>Herhangi bir FiNeTCAD komutunu veya bulut işlemini başlatmadan önce ilgili .dwg, .xlsx, .xml, .ncz, .tif, .las, .fbx, .glb, ham drone fotoğrafları ve tüm proje dosyalarının güncel yedeğini almak kullanıcının sorumluluğundadır. Elektrik kesintisi, sistem çökmesi, disk arızası, internet kesintisi veya beklenmedik CAD hataları nedeniyle meydana gelebilecek veri kaybı veya dosya bozulmalarından FiNeTCAD sorumlu değildir.</p>
+ <h4>8. Lisans Kullanımı, Cihaz Bağlama ve Güvenlik Kuralları</h4>
+ <ul>
+ <li>Ücretsiz ve Beta araçlar dâhil tüm araçların kullanımı aktif FiNeTCAD üyeliğine ve cihaz eşleştirmesine tabidir.</li>
+ <li>Bireysel lisanslar aynı anda yalnızca <strong>1 (bir) aktif bilgisayarda</strong> kullanılabilir. Kullanıcı, yılda en fazla <strong>3 (üç) kez</strong> lisansını başka bir bilgisayara aktarabilir; yeni bilgisayarda etkinleştirme yapıldığında önceki bilgisayardaki oturum ve erişim otomatik olarak sonlandırılır.</li>
+ <li>Çevrimdışı kullanım belirli bir süreyle sınırlıdır; sürenin yenilenmesi için internet bağlantısı üzerinden doğrulama gerekir. Sistem saatinin kasıtlı olarak geri alınması durumunda erişim otomatik kilitlenir.</li>
+ <li>Hesap bilgilerinin paylaşılması, lisans koruma mekanizmalarının atlatılmaya çalışılması, tersine mühendislik, kaynak kod çözümü, izinsiz çoğaltma/dağıtım veya bulut servislerinin kötüye kullanımı tespit edildiğinde FiNeTCAD hesabı ve ilgili cihazı tek taraflı olarak askıya alma veya sonlandırma hakkını saklı tutar.</li>
+ </ul>
+ <h4>9. Beta, Ücretsiz Araçlar ve Hizmet Değişiklikleri</h4>
+ <p>FiNeTCAD; ücretsiz veya Beta statüsündeki araçların kapsamını, kullanım koşullarını, arayüzünü, paket içeriğini veya bulut işleme kotalarını önceden bildirimde bulunmaksızın güncelleme, ücretli pakete dahil etme veya sonlandırma hakkına sahiptir. Planlı bakım, sunucu sağlayıcı kesintileri veya mücbir sebepler kaynaklı geçici erişim kesintileri sözleşme ihlali sayılmaz.</p>
+ <h4>10. Sorumluluğun Sınırlandırılması</h4>
+ <p>Yürürlükteki zorunlu hukuk kurallarının izin verdiği azami ölçüde; FiNeTCAD, yazılımın veya bulut hizmetlerinin kullanımından ya da kullanılamamasından doğan dolaylı, arızi veya netice zararlardan (kâr kaybı, iş durması, şantiye gecikmesi, itibar veya veri kaybı dâhil) sorumlu değildir. FiNeTCAD'in herhangi bir hukuki nedene dayanan toplam mali sorumluluğu, her halükârda kullanıcının uyuşmazlığa konu ilgili lisans/hizmet dönemi için FiNeTCAD'e fiilen ödediği toplam bedel ile sınırlıdır (ücretsiz/Beta kullanımda bu üst sınır sıfırdır).</p>
+ <h4>11. Fikri Mülkiyet ve Açık Kaynak Bileşenler</h4>
+ <p>FiNeTCAD markası, logosu, kaynak kodları, arayüz tasarımları, veritabanı yapısı ve dokümantasyon üzerindeki tüm fikri ve sınai mülkiyet hakları FiNeTCAD'e aittir. Bulut tabanlı işleme servislerinde veya isteğe bağlı harici entegrasyonlarda kullanılabilecek bağımsız açık kaynak bileşenler kendi açık kaynak lisans koşullarına tabidir.</p>
+ <h4>12. Güncellemeler ve Yetkili Hukuk</h4>
+ <p>FiNeTCAD, bu koşulları mevzuat veya ürün değişikliklerine göre güncelleyebilir; güncellenen metinler web sitesinde ve portalda yayımlandığı tarihte yürürlüğe girer. İşbu koşullardan doğacak uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır.</p>
+ `;
+ }
+
+ async function fetchRequiredTermsVersion() {
+ try {
+ const resp = await fetch(
+ SUPABASE_URL + "/rest/v1/beta_ayarlari?id=eq.default&select=guncel_sozlesme_versiyon,kurumsal_paket_zorunlu",
+ { headers: { apikey: SUPABASE_KEY } }
+ );
+ if (resp.ok) {
+ const rows = await resp.json();
+ if (Array.isArray(rows) && rows[0]) {
+ if (rows[0].guncel_sozlesme_versiyon) {
+ state.requiredTermsVersion = String(rows[0].guncel_sozlesme_versiyon).trim() || TERMS_VERSION;
+ }
+ state.kurumsalPaketZorunlu = !!rows[0].kurumsal_paket_zorunlu;
+ }
+ }
+ } catch {}
+ const lbl = $("signupTermsVerLabel");
+ if (lbl) lbl.textContent = getActiveTermsVersion();
+ return getActiveTermsVersion();
+ }
+
+ function needsTermsApproval() {
+ if (!state.session) return false;
+ const reqVer = getActiveTermsVersion().toLowerCase();
+ const usrVer = String(state.session.terms_version || "").trim().toLowerCase();
+ return !state.session.terms_consent || usrVer !== reqVer;
+ }
+
+ function showMandatoryTermsGate() {
+ const reqVer = getActiveTermsVersion();
+ const curVer = state.session?.terms_consent && state.session?.terms_version
+ ? state.session.terms_version
+ : "Onaylanmadı";
+ state.termsGateBlocking = true;
+ $("appBootLoader").classList.add("hidden");
+ $("appSection").classList.add("hidden");
+ $("termsGateTitle").textContent = `Kullanım Koşulları ve Sorumluluk Reddi Beyanı Güncellendi (${reqVer})`;
+ $("termsGateStatusRow").textContent = `Mevcut onayınız: ${curVer}   →   Zorunlu sürüm: ${reqVer}`;
+ $("termsGateBody").innerHTML = buildTermsHtml(reqVer);
+ $("termsGateBody").scrollTop = 0;
+ $("chkTermsGateText").textContent = `FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı'nı (${reqVer}) okudum, anladım ve kabul ediyorum.`;
+ $("chkTermsGate").checked = false;
+ $("btnTermsGateAccept").disabled = true;
+ showAlert("termsGateAlert", "");
+ $("termsGateModal").classList.remove("hidden");
+ }
+
+ function hideMandatoryTermsGate() {
+ state.termsGateBlocking = false;
+ $("termsGateModal").classList.add("hidden");
+ }
+
+ $("chkTermsGate").addEventListener("change", () => {
+ $("btnTermsGateAccept").disabled = !$("chkTermsGate").checked;
+ });
+
+ $("btnTermsGateSignOut").addEventListener("click", () => {
+ hideMandatoryTermsGate();
+ signOut();
+ });
+
+ $("btnTermsGateAccept").addEventListener("click", async () => {
+ if (!$("chkTermsGate").checked || !state.session) return;
+ const reqVer = getActiveTermsVersion();
+ const btn = $("btnTermsGateAccept");
+ btn.disabled = true;
+ showAlert("termsGateAlert", "Onayınız kaydediliyor...", "info");
+ try {
+ const res = await api("/rest/v1/rpc/prj_sozlesme_onayla", {
+ method: "POST",
+ body: { p_versiyon: reqVer }
+ });
+ state.session.terms_consent = true;
+ state.session.terms_version = res?.sozlesme_versiyon || reqVer;
+ state.session.terms_accepted_at = res?.sozlesme_onay_tarihi || new Date().toISOString();
+ saveSession(state.session, state.persistentSession);
+ hideMandatoryTermsGate();
+ $("appBootLoader").classList.remove("hidden");
+ await loadAllData();
+ showAlert("globalAlert", `Kullanım Koşulları (${state.session.terms_version}) onayınız kaydedildi.`, "ok");
+ } catch (err) {
+ showAlert("termsGateAlert", "Onay kaydedilemedi: " + translateAuthError(err.message), "err");
+ btn.disabled = !$("chkTermsGate").checked;
+ }
+ });
+
  function openLegalModal(type, opts = {}) {
  const showAcceptBtn = !!opts.allowAccept;
  state.legalModalTarget = showAcceptBtn ? (opts.target || type) : null;
@@ -1932,45 +2102,9 @@
  <p>Kişisel verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme haklarınız için <strong>info@finetcad.com</strong> adresine başvurabilirsiniz.</p>
  `;
  } else {
- $("legalTitle").textContent = `FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${TERMS_VERSION})`;
- $("legalBody").innerHTML = `
- <div class="legal-meta"><strong>Yürürlük Tarihi:</strong> 07.12.2026 • <strong>Versiyon:</strong> ${TERMS_VERSION} • <strong>İletişim:</strong> info@finetcad.com</div>
- <p>FiNeTCAD web portalına üye olarak, FiNeTCAD eklenti ve yazılımlarını indirerek veya kullanarak aşağıdaki koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.</p>
- <h4>1. Yazılımın Niteliği ve "Olduğu Gibi" (AS-IS) Sunum</h4>
- <p>FiNeTCAD, harita, inşaat ve altyapı mühendisliği süreçlerini kolaylaştırmak amacıyla geliştirilmiş bir yardımcı CAD eklenti ve bulut platformudur. Yazılım, açık veya zımni herhangi bir kesintisizlik, hatasızlık veya belirli bir ticari amaca mutlak uygunluk garantisi verilmeksizin <strong>"olduğu gibi" (AS-IS)</strong> ve <strong>"mevcut olduğu ölçüde"</strong> sunulmaktadır.</p>
- <h4>2. Üçüncü Taraf Yazılımlar ve Sürüm Değişiklikleri</h4>
- <ul>
- <li>FiNeTCAD eklentileri; Autodesk AutoCAD Civil 3D, Microsoft Windows, .NET çalışma zamanı, Microsoft Excel, Google Earth ve NetCAD gibi bağımsız üçüncü taraf yazılım ve dosya formatlarıyla etkileşimli çalışır.</li>
- <li>FiNeTCAD, yalnızca resmî web sitesinde ve sürüm notlarında açıkça ilan edilen desteklenen yazılım sürümleriyle uyumluluk hedefi taşır.</li>
- <li>Üçüncü taraf üreticilerin yeni sürümlerde veya güncellemelerde (ör. AutoCAD Civil 3D'nin gelecek sürümlerinde) API/arayüz kaldırması, çalışma zamanı mimarisini değiştirmesi, dosya formatını güncellemesi veya eklenti erişimini kısıtlaması nedeniyle bazı araçların kısmen veya tamamen çalışmamasından FiNeTCAD hukuken veya maddi olarak sorumlu tutulamaz.</li>
- <li>Üçüncü taraf yazılım lisanslarının yasal olarak temini tamamen kullanıcının sorumluluğundadır.</li>
- </ul>
- <h4>3. Donanım, İşletim Sistemi ve Kurumsal BT Kısıtlamaları</h4>
- <p>Kullanıcının bilgisayar donanımının yetersizliği (işlemci, bellek/RAM, ekran kartı, disk alanı), sürücü uyumsuzlukları, bozuk işletim sistemi veya CAD kurulumları, diğer üçüncü taraf CAD eklentileriyle çakışmalar, antivirüs/güvenlik duvarı engellemeleri, kurumsal ağ/proxy kısıtlamaları veya yönetici yetkisi eksikliğinden kaynaklanan çalışmama, yavaşlama veya beklenmedik kapanma durumlarından FiNeTCAD sorumlu değildir.</p>
- <h4>4. Mühendislik, Metraj, Hakediş ve Çıktı Doğrulama Sorumluluğu</h4>
- <ul>
- <li>FiNeTCAD tarafından üretilen tüm çizimler, koordinat/projeksiyon dönüşümleri, yüzey ve kesit modelleri, KML/KMZ/NCZ/LandXML dışa aktarımları, kazı-dolgu metrajları ve hakediş icmalleri <strong>yardımcı mühendislik çıktısı</strong> niteliğindedir.</li>
- <li>Bu çıktıların yürürlükteki şartnamelere, projeye, koordinat sistemine (EPSG) ve saha gerçekliğine uygunluğunun nihai kontrolü, doğrulanması ve onaylanması münhasıran yetkili mühendis ile kullanıcı kuruma aittir.</li>
- <li>Hatalı veya eksik girdi, yanlış koordinat sistemi seçimi, bozuk çizim geometrisi ya da kontrol edilmeden kullanılan çıktılar sebebiyle oluşabilecek proje hatası, ihale/hakediş uyuşmazlığı, saha imalat zararı, gecikme cezası veya üçüncü kişi taleplerinden FiNeTCAD hiçbir şekilde sorumlu tutulamaz.</li>
- </ul>
- <h4>5. Veri Yedekleme ve Dosya Güvenliği</h4>
- <p>Herhangi bir FiNeTCAD komutunu çalıştırmadan önce ilgili .dwg, .xlsx, .xml, .ncz ve proje dosyalarının güncel yedeğini almak kullanıcının sorumluluğundadır. Elektrik kesintisi, sistem çökmesi, disk arızası, internet kesintisi veya beklenmedik CAD hataları nedeniyle meydana gelebilecek veri kaybı veya dosya bozulmalarından FiNeTCAD sorumlu değildir.</p>
- <h4>6. Lisans Kullanımı, Cihaz Bağlama ve Güvenlik Kuralları</h4>
- <ul>
- <li>Ücretsiz ve Beta araçlar dâhil tüm araçların kullanımı aktif FiNeTCAD üyeliğine ve cihaz eşleştirmesine tabidir.</li>
- <li>Bireysel lisanslar aynı anda yalnızca <strong>1 (bir) aktif bilgisayarda</strong> kullanılabilir. Kullanıcı, yılda en fazla <strong>3 (üç) kez</strong> lisansını başka bir bilgisayara aktarabilir; yeni bilgisayarda etkinleştirme yapıldığında önceki bilgisayardaki oturum ve erişim otomatik olarak sonlandırılır.</li>
- <li>Çevrimdışı kullanım belirli bir süreyle sınırlıdır; sürenin yenilenmesi için internet bağlantısı üzerinden doğrulama gerekir. Sistem saatinin kasıtlı olarak geri alınması durumunda erişim otomatik kilitlenir.</li>
- <li>Hesap bilgilerinin paylaşılması, lisans koruma mekanizmalarının atlatılmaya çalışılması, tersine mühendislik, kaynak kod çözümü veya izinsiz çoğaltma/dağıtım tespit edildiğinde FiNeTCAD hesabı ve ilgili cihazı tek taraflı olarak askıya alma veya sonlandırma hakkını saklı tutar.</li>
- </ul>
- <h4>7. Beta, Ücretsiz Araçlar ve Hizmet Değişiklikleri</h4>
- <p>FiNeTCAD; ücretsiz veya Beta statüsündeki araçların kapsamını, kullanım koşullarını, arayüzünü veya paket içeriğini önceden bildirimde bulunmaksızın güncelleme, ücretli pakete dahil etme veya sonlandırma hakkına sahiptir. Planlı bakım, sunucu sağlayıcı kesintileri veya mücbir sebepler kaynaklı geçici erişim kesintileri sözleşme ihlali sayılmaz.</p>
- <h4>8. Sorumluluğun Sınırlandırılması</h4>
- <p>Yürürlükteki zorunlu hukuk kurallarının izin verdiği azami ölçüde; FiNeTCAD, yazılımın kullanımından veya kullanılamamasından doğan dolaylı, arızi veya netice zararlardan (kâr kaybı, iş durması, şantiye gecikmesi, itibar veya veri kaybı dâhil) sorumlu değildir. FiNeTCAD'in herhangi bir hukuki nedene dayanan toplam mali sorumluluğu, her halükârda kullanıcının uyuşmazlığa konu ilgili lisans dönemi için FiNeTCAD'e fiilen ödediği toplam lisans bedeli ile sınırlıdır (ücretsiz/Beta kullanımda bu üst sınır sıfırdır).</p>
- <h4>9. Fikri Mülkiyet</h4>
- <p>FiNeTCAD markası, logosu, kaynak kodları, arayüz tasarımları, veritabanı yapısı ve dokümantasyon üzerindeki tüm fikri ve sınai mülkiyet hakları FiNeTCAD'e aittir.</p>
- <h4>10. Güncellemeler ve Yetkili Hukuk</h4>
- <p>FiNeTCAD, bu koşulları mevzuat veya ürün değişikliklerine göre güncelleyebilir; güncellenen metinler web sitesinde ve portalda yayımlandığı tarihte yürürlüğe girer. İşbu koşullardan doğacak uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır.</p>
- `;
+ const reqVer = getActiveTermsVersion();
+ $("legalTitle").textContent = `FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${reqVer})`;
+ $("legalBody").innerHTML = buildTermsHtml(reqVer);
  }
  $("legalModal").classList.remove("hidden");
  $("legalBody").scrollTop = 0;
@@ -1984,8 +2118,7 @@
  $("btnOpenTerms").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("terms", { allowAccept: true, target: "terms" }); });
  $("btnOpenKvkk").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openLegalModal("kvkk", { allowAccept: true, target: "kvkk" }); });
  $("btnProfOpenTerms").addEventListener("click", () => {
- const needsApproval = !state.session?.terms_consent || state.session?.terms_version !== TERMS_VERSION;
- openLegalModal("terms", { allowAccept: needsApproval, target: "terms_profile" });
+ openLegalModal("terms", { allowAccept: needsTermsApproval(), target: "terms_profile" });
  });
  $("btnProfOpenKvkk").addEventListener("click", () => openLegalModal("kvkk", { allowAccept: false }));
  $("btnCloseLegal").addEventListener("click", closeLegalModal);
@@ -2004,15 +2137,16 @@
  return;
  }
  if (target === "terms_profile" && state.session) {
+ const reqVer = getActiveTermsVersion();
  const btn = $("btnAcceptLegal");
  btn.disabled = true;
  try {
  const res = await api("/rest/v1/rpc/prj_sozlesme_onayla", {
  method: "POST",
- body: { p_versiyon: TERMS_VERSION }
+ body: { p_versiyon: reqVer }
  });
  state.session.terms_consent = true;
- state.session.terms_version = res?.sozlesme_versiyon || TERMS_VERSION;
+ state.session.terms_version = res?.sozlesme_versiyon || reqVer;
  state.session.terms_accepted_at = res?.sozlesme_onay_tarihi || new Date().toISOString();
  saveSession(state.session, state.persistentSession);
  syncMyProfileTabUI();
@@ -2398,7 +2532,7 @@
  state.session.marketing_consent = !!meta.ticari_ileti_onay;
  if (meta.sozlesme_onay) {
  state.session.terms_consent = true;
- state.session.terms_version = meta.sozlesme_versiyon || TERMS_VERSION;
+ state.session.terms_version = meta.sozlesme_versiyon || "";
  state.session.terms_accepted_at = meta.sozlesme_onay_tarihi || state.session.terms_accepted_at || "";
  }
  }
@@ -2412,8 +2546,8 @@
  state.session.marketing_consent = !!rows[0].ticari_ileti_onay;
  if ("sozlesme_onay" in rows[0]) {
  state.session.terms_consent = !!rows[0].sozlesme_onay;
- state.session.terms_version = rows[0].sozlesme_versiyon || state.session.terms_version || "";
- state.session.terms_accepted_at = rows[0].sozlesme_onay_tarihi || state.session.terms_accepted_at || "";
+ state.session.terms_version = rows[0].sozlesme_versiyon || "";
+ state.session.terms_accepted_at = rows[0].sozlesme_onay_tarihi || "";
  }
  }
  }
@@ -2739,12 +2873,13 @@
 
  function updateHeaderUI() {
  const loggedIn = !!state.session;
- const ready = loggedIn && state.initialDataLoaded;
+ const blocking = !!state.termsGateBlocking;
+ const ready = loggedIn && state.initialDataLoaded && !blocking;
 
  $("authSection").classList.toggle("hidden", loggedIn);
- $("appBootLoader").classList.toggle("hidden", !(loggedIn && !ready));
+ $("appBootLoader").classList.toggle("hidden", !(loggedIn && !ready && !blocking));
  $("appSection").classList.toggle("hidden", !ready);
- $("navUserChip").classList.toggle("hidden", !loggedIn);
+ $("navUserChip").classList.toggle("hidden", !loggedIn || blocking);
  $("btnSignOut").classList.toggle("hidden", !loggedIn);
 
  if (loggedIn) {
@@ -2870,6 +3005,7 @@
  }
 
  saveSession(null);
+ hideMandatoryTermsGate();
  state.companies = [];
  state.projects = [];
  state.periods = [];
@@ -2904,8 +3040,19 @@
  if (!webOk || !state.session) return;
  startWebSessionGuard();
 
- await fetchCurrentUserProfile();
+ await Promise.all([
+ fetchCurrentUserProfile(),
+ fetchRequiredTermsVersion()
+ ]);
  if (!state.session) return;
+
+ if (needsTermsApproval()) {
+ showMandatoryTermsGate();
+ updateHeaderUI();
+ return;
+ }
+ hideMandatoryTermsGate();
+
  syncMyProfileTabUI();
  await Promise.all([
  loadApprovalTasks(),
@@ -2916,7 +3063,7 @@
  if (!state.session) return;
  populateNonAdminChainProgressSelector();
  } finally {
- if (state.session) {
+ if (state.session && !state.termsGateBlocking) {
  state.initialDataLoaded = true;
  applyRoleVisibility();
  updateHeaderUI();
@@ -2934,7 +3081,8 @@
  const box = $("myProfLegalBox");
  const statusEl = $("myProfLegalStatus");
  const btnTerms = $("btnProfOpenTerms");
- const approved = !!state.session.terms_consent && state.session.terms_version === TERMS_VERSION;
+ const reqVer = getActiveTermsVersion();
+ const approved = !needsTermsApproval();
  if (approved) {
  box.classList.remove("pending");
  let dtTxt = "";
@@ -2945,8 +3093,8 @@
  btnTerms.textContent = "Kullanım Koşulları";
  } else {
  box.classList.add("pending");
- statusEl.innerHTML = `<span style="color:#FCD34D;font-weight:700;">⚠ Güncel Kullanım Koşulları (${TERMS_VERSION}) onayınızı bekliyor.</span>`;
- btnTerms.textContent = `Oku ve Onayla (${TERMS_VERSION})`;
+ statusEl.innerHTML = `<span style="color:#FCD34D;font-weight:700;">⚠ Güncel Kullanım Koşulları (${esc(reqVer)}) onayınızı bekliyor.</span>`;
+ btnTerms.textContent = `Oku ve Onayla (${reqVer})`;
  }
  }
 
@@ -4641,7 +4789,8 @@
  if (!phoneRes.ok) throw new Error(phoneRes.err);
 
  if (!$("chkTerms").checked) {
- throw new Error(`Devam etmek için Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${TERMS_VERSION}) onayı zorunludur.`);
+ const reqTermsVer = getActiveTermsVersion();
+ throw new Error(`Devam etmek için Kullanım Koşulları ve Sorumluluk Reddi Beyanı (${reqTermsVer}) onayı zorunludur.`);
  }
 
  if (!$("chkKvkk").checked) {
@@ -4683,7 +4832,7 @@
  kvkk_versiyon: KVKK_VERSION,
  kvkk_onay_tarihi: nowIso,
  sozlesme_onay: true,
- sozlesme_versiyon: TERMS_VERSION,
+ sozlesme_versiyon: getActiveTermsVersion(),
  sozlesme_onay_tarihi: nowIso,
  ticari_ileti_onay: marketingOk,
  ticari_ileti_onay_tarihi: marketingOk ? nowIso : null
@@ -4701,7 +4850,7 @@
  if (data.access_token) {
  applyAuthResponse(data, true, true);
  await registerWebSession();
- try { await api("/rest/v1/rpc/prj_sozlesme_onayla", { method: "POST", body: { p_versiyon: TERMS_VERSION } }); } catch {}
+ try { await api("/rest/v1/rpc/prj_sozlesme_onayla", { method: "POST", body: { p_versiyon: getActiveTermsVersion() } }); } catch {}
  try { await api("/rest/v1/rpc/prj_bekleyen_davetlerimi_esle", { method: "POST", body: {} }); } catch {}
  updateHeaderUI();
  await loadAllData();
@@ -5579,6 +5728,7 @@
  if (qEmail) $("authEmail").value = qEmail;
  if (qTab && ["onaylar", "projeler", "ekip", "zincir", "profil"].includes(qTab)) { state.initialTabResolved = true; switchTab(qTab); }
 
+ fetchRequiredTermsVersion();
  state.session = loadSession();
  updateHeaderUI();
  if (state.session) {
