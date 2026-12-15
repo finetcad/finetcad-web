@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- FiNeTCAD Web — Merkezi sozlesme.json v1.2 -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -354,12 +355,60 @@
     .footer-inner {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
+    .footer-right {
+      display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .footer-legal-btn {
+      background: none; border: none; padding: 0; color: #7DD3FC;
+      font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-legal-btn:hover { color: #BAE6FD; }
     .sig-fnt {
       font-family: "Segoe Script", "Brush Script MT", "Lucida Handwriting", Georgia, serif;
       font-style: italic;
       font-size: 1.04rem;
       color: #BAE6FD;
       letter-spacing: 0.02em;
+    }
+
+    /* Kullanım Koşulları Modalı (sozlesme.json'dan canlı okunur) */
+    .legal-backdrop {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(5, 10, 18, 0.78); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .legal-backdrop.hidden { display: none !important; }
+    .legal-dialog {
+      width: 100%; max-width: 720px; max-height: 86vh;
+      background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.58);
+    }
+    .legal-dialog-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .legal-dialog-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .legal-close-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .legal-close-btn:hover { border-color: var(--blue); color: #fff; }
+    .legal-body {
+      overflow-y: auto; padding-right: 8px; font-size: 0.87rem; color: #CBD5E1; line-height: 1.65;
+    }
+    .legal-body h4 { color: #7DD3FC; margin: 14px 0 5px; font-size: 0.94rem; }
+    .legal-body ul { padding-left: 19px; margin: 4px 0 8px; }
+    .legal-body li { margin-bottom: 5px; }
+    .legal-meta {
+      font-size: 0.8rem; color: var(--muted); padding: 9px 11px; border-radius: 8px;
+      background: var(--bg); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .legal-dialog-foot {
+      display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+      padding-top: 8px; border-top: 1px solid var(--border);
     }
 
     /* Yukarı Çık Butonu */
@@ -898,9 +947,27 @@
   <footer>
     <div class="container footer-inner">
       <span>© <span id="yil"></span> FiNeTCAD — <span class="sig-fnt">by FNT</span></span>
-      <span>AutoCAD Civil 3D 2022 / 2025 - 2027</span>
+      <div class="footer-right">
+        <button id="btnFooterTerms" type="button" class="footer-legal-btn" data-tr="Kullanım Koşulları" data-en="Terms of Use">Kullanım Koşulları</button>
+        <span aria-hidden="true">•</span>
+        <span>AutoCAD Civil 3D 2022 / 2025 - 2027</span>
+      </div>
     </div>
   </footer>
+
+  <!-- Merkezi sozlesme.json dosyasından canlı okunan Kullanım Koşulları modalı -->
+  <div id="legalModal" class="legal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="legal-dialog">
+      <div class="legal-dialog-head">
+        <div id="legalModalTitle" class="legal-dialog-title">FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı</div>
+        <button id="btnLegalCloseX" type="button" class="legal-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="legalModalBody" class="legal-body"></div>
+      <div class="legal-dialog-foot">
+        <button id="btnLegalClose" type="button" class="btn btn-primary" style="padding:8px 18px;font-size:0.86rem;" data-tr="Kapat" data-en="Close">Kapat</button>
+      </div>
+    </div>
+  </div>
 
   <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="Yukarı çık" title="Yukarı çık">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
@@ -915,6 +982,16 @@
     let exeHazir = false;
     let zipHazir = false;
     let veriYuklendi = false;
+    let sozlesmeBelgesi = null;
+    let sozlesmeYuklemePromise = null;
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function safeHttpsUrl(raw) {
       const s = String(raw || "").trim();
@@ -969,6 +1046,93 @@
     });
 
     document.getElementById("yil").textContent = new Date().getFullYear();
+
+    // Merkezi sozlesme.json okuyucu ve modal
+    async function sozlesmeBelgesiGetir() {
+      if (sozlesmeBelgesi) return sozlesmeBelgesi;
+      if (sozlesmeYuklemePromise) return sozlesmeYuklemePromise;
+      sozlesmeYuklemePromise = (async () => {
+        try {
+          const resp = await fetch("./sozlesme.json?t=" + Date.now(), { cache: "no-store" });
+          if (resp.ok) {
+            const j = await resp.json();
+            if (j && (j.tr || j.en)) {
+              sozlesmeBelgesi = j;
+              return sozlesmeBelgesi;
+            }
+          }
+        } catch {}
+        return null;
+      })();
+      const res = await sozlesmeYuklemePromise;
+      sozlesmeYuklemePromise = null;
+      return res;
+    }
+
+    function sozlesmeModaliniCiz(dil) {
+      const titleEl = document.getElementById("legalModalTitle");
+      const bodyEl = document.getElementById("legalModalBody");
+      const tr = dil === "tr";
+      if (!sozlesmeBelgesi) {
+        titleEl.textContent = tr
+          ? "FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı"
+          : "FiNeTCAD Terms of Use and Disclaimer";
+        bodyEl.innerHTML = `<p style="color:var(--muted);">${tr
+          ? "Sözleşme metni yüklenemedi. Lütfen sayfayı yenileyin veya info@finetcad.com ile iletişime geçin."
+          : "Terms document could not be loaded. Please refresh or contact info@finetcad.com."}</p>`;
+        return;
+      }
+
+      const d = (tr ? sozlesmeBelgesi.tr : sozlesmeBelgesi.en) || sozlesmeBelgesi.tr || sozlesmeBelgesi.en;
+      const ver = sozlesmeBelgesi.versiyon || "";
+      const tarih = sozlesmeBelgesi.yururluk_tarihi || "";
+      const iletisim = sozlesmeBelgesi.iletisim || "info@finetcad.com";
+
+      titleEl.textContent = (d.baslik || (tr ? "FiNeTCAD Kullanım Koşulları" : "FiNeTCAD Terms of Use")) + (ver ? ` (${ver})` : "");
+
+      const metaParts = [];
+      if (tarih) metaParts.push(`<strong>${tr ? "Yürürlük Tarihi" : "Effective Date"}:</strong> ${escHtml(tarih)}`);
+      if (ver) metaParts.push(`<strong>${tr ? "Versiyon" : "Version"}:</strong> ${escHtml(ver)}`);
+      if (iletisim) metaParts.push(`<strong>${tr ? "İletişim" : "Contact"}:</strong> ${escHtml(iletisim)}`);
+
+      let html = `<div class="legal-meta">${metaParts.join(" • ")}</div>`;
+      if (d.giris) html += `<p>${escHtml(d.giris)}</p>`;
+
+      for (const m of (d.maddeler || [])) {
+        if (m.baslik) html += `<h4>${escHtml(m.baslik)}</h4>`;
+        if (m.paragraf) html += `<p>${escHtml(m.paragraf)}</p>`;
+        if (Array.isArray(m.ogeler) && m.ogeler.length > 0) {
+          html += `<ul>${m.ogeler.map(o => `<li>${escHtml(o)}</li>`).join("")}</ul>`;
+        }
+      }
+      bodyEl.innerHTML = html;
+      bodyEl.scrollTop = 0;
+    }
+
+    async function sozlesmeModalAc() {
+      const modal = document.getElementById("legalModal");
+      const bodyEl = document.getElementById("legalModalBody");
+      modal.classList.remove("hidden");
+      if (!sozlesmeBelgesi) {
+        bodyEl.innerHTML = `<p style="color:var(--muted);">${aktifDil === "tr" ? "Kullanım koşulları yükleniyor..." : "Loading terms of use..."}</p>`;
+        await sozlesmeBelgesiGetir();
+      }
+      sozlesmeModaliniCiz(aktifDil);
+    }
+
+    function sozlesmeModalKapat() {
+      document.getElementById("legalModal").classList.add("hidden");
+    }
+
+    document.getElementById("btnFooterTerms").addEventListener("click", sozlesmeModalAc);
+    document.getElementById("btnLegalCloseX").addEventListener("click", sozlesmeModalKapat);
+    document.getElementById("btnLegalClose").addEventListener("click", sozlesmeModalKapat);
+    document.getElementById("legalModal").addEventListener("click", (ev) => {
+      if (ev.target === document.getElementById("legalModal")) sozlesmeModalKapat();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") sozlesmeModalKapat();
+    });
 
     // Kayan araç şeridi (Yavaş akış + Hover'da duraklama + < > manuel kaydırma)
     (function initToolsMarquee() {
@@ -1130,6 +1294,11 @@
       );
 
       oturumButonunuGuncelle(dil);
+
+      const legalModal = document.getElementById("legalModal");
+      if (legalModal && !legalModal.classList.contains("hidden")) {
+        sozlesmeModaliniCiz(dil);
+      }
     }
 
     document.getElementById("langToggle").addEventListener("click", () => {
@@ -1222,6 +1391,13 @@
 
     oturumButonunuGuncelle(aktifDil);
     surumuCek();
+    sozlesmeBelgesiGetir();
+
+    const h = (window.location.hash || "").toLowerCase();
+    const qs = new URLSearchParams(window.location.search);
+    if (h === "#sozlesme" || h === "#terms" || qs.get("sozlesme") === "1" || qs.get("terms") === "1") {
+      sozlesmeModalAc();
+    }
   </script>
 </body>
 </html>
