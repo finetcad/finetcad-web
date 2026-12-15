@@ -353,48 +353,71 @@
       font-size: 0.82rem; color: var(--muted);
     }
 
-    /* Paket Logolari Vitrini */
+    /* Paket Logolari Vitrini (Eklenti Araclari Kart Tarzi + Buyuk Logo + Rozet Sirali) */
     .pkg-showcase-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 26px;
     }
     .pkg-logo-tile {
-      background: var(--bg-soft);
+      width: 318px;
+      flex: 0 1 318px;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 14px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 15px;
       cursor: pointer;
       text-align: left;
-      font-family: inherit;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
-      transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
-    .pkg-logo-tile:hover {
+    .pkg-logo-tile:hover,
+    .pkg-logo-tile:focus-visible {
       border-color: var(--blue);
-      background: var(--card);
-      transform: translateY(-2px);
+      background: #2A3442;
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.36), 0 0 0 1px rgba(14, 165, 233, 0.35);
+      outline: none;
     }
     .pkg-logo-tile.featured {
-      border-color: rgba(14, 165, 233, 0.55);
+      border-color: rgba(14, 165, 233, 0.58);
     }
     .pkg-logo-tile img {
-      width: 42px;
-      height: 42px;
-      border-radius: 9px;
+      width: 68px;
+      height: 68px;
+      border-radius: 13px;
       object-fit: contain;
-      background: var(--card);
-      padding: 3px;
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
+      padding: 5px;
+      border: 1px solid rgba(71, 85, 105, 0.78);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
       flex-shrink: 0;
     }
-    .pkg-logo-meta { min-width: 0; }
-    .pkg-logo-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; }
-    .pkg-logo-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .pkg-logo-meta { min-width: 0; flex: 1; }
+    .pkg-logo-name { font-size: 1.02rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+    .pkg-logo-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .pkg-tier-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(14, 165, 233, 0.14);
+      color: #7DD3FC;
+      border: 1px solid rgba(14, 165, 233, 0.28);
+    }
+    .pkg-tier-badge.tier-hi {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86EFAC;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
 
     /* Plans (katalog.json'dan dinamik) */
     .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
@@ -911,7 +934,7 @@
         chain.push("Icons/" + fallbackFile);
       }
       chain.push("Icons/FNT_ALTIGEN.png");
-      chain.push("Icons/FNT_Altigen_256x256.png");
+      
       chain.push("logo.png");
       let idx = 0;
       imgEl.src = chain[0];
@@ -926,7 +949,7 @@
       loaderLogoImg.addEventListener("error", () => {
         if (!loaderLogoImg.dataset.fb) {
           loaderLogoImg.dataset.fb = "1";
-          loaderLogoImg.src = "Icons/FNT_Altigen_256x256.png";
+          loaderLogoImg.src = "logo.png";
         }
       });
     }
@@ -1065,9 +1088,14 @@
         });
       });
 
-      const secili = aktifModulFiltre === "TUMU"
-        ? tumu
-        : tumu.filter(a => a.modul === aktifModulFiltre);
+      const secili = (aktifModulFiltre === "TUMU"
+        ? tumu.slice()
+        : tumu.filter(a => a.modul === aktifModulFiltre)
+      ).sort((a, b) => {
+        const ms = String(a.modul || "").localeCompare(String(b.modul || ""));
+        if (ms !== 0) return ms;
+        return (Number(a.sira) || 0) - (Number(b.sira) || 0);
+      });
 
       const marquee = document.getElementById("toolsMarquee");
       const track = document.getElementById("toolsTrack");
@@ -1167,17 +1195,31 @@
       const strip = document.getElementById("pkgShowcaseStrip");
       if (strip) {
         strip.innerHTML = "";
-        vitrin.forEach(p => {
+        const rozetSirali = tumu
+          .filter(p => p.kod !== "UCRETSIZ" && p.kod !== "BETA")
+          .slice()
+          .sort((a, b) => {
+            const rA = Number(a.rozet_seviyesi) || 0;
+            const rB = Number(b.rozet_seviyesi) || 0;
+            if (rA !== rB) return rA - rB;
+            return (Number(a.sira) || 0) - (Number(b.sira) || 0);
+          });
+
+        rozetSirali.forEach(p => {
           const tile = document.createElement("button");
           tile.type = "button";
-          tile.className = "pkg-logo-tile" + (p.one_cikan ? " featured" : "");
+          const sev = Number(p.rozet_seviyesi) || 1;
+          tile.className = "pkg-logo-tile" + (p.one_cikan || sev >= 3 ? " featured" : "");
           const pAd = tr ? p.ad_tr : p.ad_en;
           const pSub = `${p.arac_sayisi} ${tr ? "araç" : "tools"} • ${tr ? p.fiyat_tr : p.fiyat_en}`;
+          const sevEtiket = tr ? `Seviye ${sev}` : `Tier ${sev}`;
+          const sevCls = sev >= 3 ? "pkg-tier-badge tier-hi" : "pkg-tier-badge";
           tile.innerHTML = `
             <img alt="${escHtml(pAd)}" loading="lazy" />
             <div class="pkg-logo-meta">
               <div class="pkg-logo-name">${escHtml(pAd)}</div>
               <div class="pkg-logo-sub">${escHtml(pSub)}</div>
+              <span class="${sevCls}">${escHtml(sevEtiket)}</span>
             </div>
           `;
           applyIconFallback(tile.querySelector("img"), p.logo, "FNT_ALTIGEN.png");
