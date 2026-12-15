@@ -232,25 +232,26 @@
 
     button.tool-card {
       width: 336px;
-      min-height: 132px;
+      min-height: 126px;
       flex: 0 0 336px;
-      padding: 20px 22px;
+      padding: 18px 20px;
       gap: 0;
       cursor: pointer;
       text-align: left;
-      font-family: inherit;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: inherit;
       position: relative;
       z-index: 1;
       justify-content: center;
-      transform-origin: center top;
-      transition: border-color 0.22s ease, transform 0.24s ease, box-shadow 0.24s ease, padding 0.22s ease;
+      -webkit-font-smoothing: subpixel-antialiased;
+      text-rendering: optimizeLegibility;
+      transition: border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
     }
     button.tool-card:hover,
     button.tool-card:focus-visible {
       border-color: var(--blue);
-      transform: translateY(-10px) scale(1.08);
-      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.45);
+      transform: translateY(-6px);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(14, 165, 233, 0.45);
       z-index: 20;
       outline: none;
     }
@@ -351,6 +352,49 @@
       margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--border);
       font-size: 0.82rem; color: var(--muted);
     }
+
+    /* Paket Logolari Vitrini */
+    .pkg-showcase-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .pkg-logo-tile {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+    }
+    .pkg-logo-tile:hover {
+      border-color: var(--blue);
+      background: var(--card);
+      transform: translateY(-2px);
+    }
+    .pkg-logo-tile.featured {
+      border-color: rgba(14, 165, 233, 0.55);
+    }
+    .pkg-logo-tile img {
+      width: 42px;
+      height: 42px;
+      border-radius: 9px;
+      object-fit: contain;
+      background: var(--card);
+      padding: 3px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .pkg-logo-meta { min-width: 0; }
+    .pkg-logo-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; }
+    .pkg-logo-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
     /* Plans (katalog.json'dan dinamik) */
     .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
@@ -541,7 +585,7 @@
 </head>
 <body>
   <div id="fntPageLoader" class="fnt-page-loader" role="status" aria-live="polite">
-    <img id="fntLoaderLogo" src="Icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="fnt-loader-logo" />
+    <img id="fntLoaderLogo" src="Icons/FNT_ALTIGEN.png" alt="FiNeTCAD" class="fnt-loader-logo" />
     <span class="fnt-loader-text" id="fntLoaderText" data-tr="Yükleniyor..." data-en="Loading...">Yükleniyor...</span>
   </div>
   <header>
@@ -713,6 +757,7 @@
           </p>
         </div>
 
+        <div class="pkg-showcase-strip" id="pkgShowcaseStrip"></div>
         <div class="filter-bar" id="planFilterBar"></div>
         <div class="plan-grid" id="planGrid"></div>
       </div>
@@ -881,7 +926,7 @@
       loaderLogoImg.addEventListener("error", () => {
         if (!loaderLogoImg.dataset.fb) {
           loaderLogoImg.dataset.fb = "1";
-          loaderLogoImg.src = "logo.png";
+          loaderLogoImg.src = "Icons/FNT_Altigen_256x256.png";
         }
       });
     }
@@ -898,6 +943,10 @@
     document.addEventListener("click", (e) => {
       const link = e.target.closest("a[href]");
       if (!link) return;
+      if (link.id === "downloadExeBtn" || link.id === "downloadZipBtn") {
+        hidePageLoader();
+        return;
+      }
       const href = (link.getAttribute("href") || "").trim();
       if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) return;
       showPageLoader();
@@ -968,7 +1017,6 @@
             <h3>${escHtml(ad)}</h3>
             <div class="tool-tags">
               <span class="${tagCls}">${escHtml(kat)}</span>
-              <span class="tag mono">${escHtml(arac.komut)}</span>
             </div>
           </div>
         </div>
@@ -1074,6 +1122,15 @@
       if (prevBtn) prevBtn.addEventListener("click", () => { marqueeState.targetDelta -= getStepWidth(); });
       if (nextBtn) nextBtn.addEventListener("click", () => { marqueeState.targetDelta += getStepWidth(); });
 
+      wrap.addEventListener("wheel", (e) => {
+        if (marqueeState.staticMode) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (!delta) return;
+        e.preventDefault();
+        marqueeState.paused = true;
+        marqueeState.targetDelta += delta * 1.15;
+      }, { passive: false });
+
       function tick(now) {
         const dt = Math.min(0.05, (now - marqueeState.lastTime) / 1000);
         marqueeState.lastTime = now;
@@ -1106,6 +1163,28 @@
       const tr = aktifDil === "tr";
       const tumu = katalogBelgesi.paketler || [];
       const vitrin = tumu.filter(p => p.web_vitrin);
+
+      const strip = document.getElementById("pkgShowcaseStrip");
+      if (strip) {
+        strip.innerHTML = "";
+        vitrin.forEach(p => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "pkg-logo-tile" + (p.one_cikan ? " featured" : "");
+          const pAd = tr ? p.ad_tr : p.ad_en;
+          const pSub = `${p.arac_sayisi} ${tr ? "araç" : "tools"} • ${tr ? p.fiyat_tr : p.fiyat_en}`;
+          tile.innerHTML = `
+            <img alt="${escHtml(pAd)}" loading="lazy" />
+            <div class="pkg-logo-meta">
+              <div class="pkg-logo-name">${escHtml(pAd)}</div>
+              <div class="pkg-logo-sub">${escHtml(pSub)}</div>
+            </div>
+          `;
+          applyIconFallback(tile.querySelector("img"), p.logo, "FNT_ALTIGEN.png");
+          tile.addEventListener("click", () => paketModalAc(p.kod));
+          strip.appendChild(tile);
+        });
+      }
 
       const bar = document.getElementById("planFilterBar");
       bar.innerHTML = `
@@ -1179,7 +1258,7 @@
       const icerik = tr ? arac.web_icerik_tr : arac.web_icerik_en;
       const kilavuz = (tr ? arac.kilavuz_tr : arac.kilavuz_en) || [];
 
-      document.getElementById("catalogModalTitle").textContent = `${ad} (${arac.komut})`;
+      document.getElementById("catalogModalTitle").textContent = ad;
       const body = document.getElementById("catalogModalBody");
       body.innerHTML = `
         <div class="modal-tool-hero">
@@ -1187,7 +1266,6 @@
           <div>
             <div style="font-size:1.05rem;font-weight:700;color:var(--text);">${escHtml(ad)}</div>
             <div class="chip-row">
-              <span class="tag mono">${escHtml(arac.komut)}</span>
               <span class="tag">${escHtml(kat)}</span>
               ${arac.tekil_satis ? `<span class="tag green">${tr ? "Tekil Lisansa Uygun" : "Single-Tool Ready"}</span>` : `<span class="tag green">${tr ? "Ücretsiz" : "Free"}</span>`}
             </div>
@@ -1245,7 +1323,7 @@
           ${(p.araclar || []).map(ak => {
             const a = aracBul(ak);
             const aAd = a ? (tr ? a.ad_tr : a.ad_en) : ak;
-            return `<button type="button" class="pkg-tool-btn" data-open-tool="${escHtml(ak)}"><span>${escHtml(aAd)}</span><span class="tag mono">${escHtml(ak)}</span></button>`;
+            return `<button type="button" class="pkg-tool-btn" data-open-tool="${escHtml(ak)}"><span>${escHtml(aAd)}</span></button>`;
           }).join("")}
         </div>
       `;
@@ -1462,12 +1540,22 @@
           const exeUrl = safeHttpsUrl(rows[0].exe_indirme_url);
 
           const zBtn = document.getElementById("downloadZipBtn");
-          if (zipUrl) { zipHazir = true; zBtn.href = zipUrl; zBtn.setAttribute("download", ""); }
-          else { zipHazir = false; }
+          if (zipUrl) {
+            zipHazir = true;
+            zBtn.href = zipUrl;
+            zBtn.removeAttribute("target");
+            const zName = decodeURIComponent(new URL(zipUrl).pathname.split("/").pop() || ("FiNeTCAD_v" + (guncelSurum || "latest") + ".zip"));
+            zBtn.setAttribute("download", zName);
+          } else { zipHazir = false; }
 
           const eBtn = document.getElementById("downloadExeBtn");
-          if (exeUrl) { exeHazir = true; eBtn.href = exeUrl; eBtn.setAttribute("download", ""); }
-          else { exeHazir = false; }
+          if (exeUrl) {
+            exeHazir = true;
+            eBtn.href = exeUrl;
+            eBtn.removeAttribute("target");
+            const eName = decodeURIComponent(new URL(exeUrl).pathname.split("/").pop() || ("FiNeTCAD_Kurulum_v" + (guncelSurum || "latest") + ".exe"));
+            eBtn.setAttribute("download", eName);
+          } else { exeHazir = false; }
 
           veriYuklendi = true;
           diliUygula(aktifDil);

@@ -12,8 +12,8 @@
     },
     {
       "kod": "NetCAD",
-      "ad_tr": "NCZ / KTB",
-      "ad_en": "NCZ / KTB",
+      "ad_tr": "NetCAD",
+      "ad_en": "NetCAD",
       "renk": "amber"
     },
     {
@@ -498,8 +498,8 @@
       "komut": "FNT_NCZ",
       "modul": "NetCAD",
       "kategori": "Dosya",
-      "kategori_tr": "NCZ / KTB",
-      "kategori_en": "NCZ / KTB",
+      "kategori_tr": "NetCAD",
+      "kategori_en": "NetCAD",
       "sira": 10,
       "ad_tr": ".NCZ İki Yönlü Aktarım",
       "ad_en": ".NCZ Bidirectional Transfer",
@@ -537,8 +537,8 @@
       "komut": "FNT_KTB",
       "modul": "NetCAD",
       "kategori": "Dosya",
-      "kategori_tr": "NCZ / KTB",
-      "kategori_en": "NCZ / KTB",
+      "kategori_tr": "NetCAD",
+      "kategori_en": "NetCAD",
       "sira": 20,
       "ad_tr": ".KTB Güzergâh Aktarımı",
       "ad_en": ".KTB Alignment Transfer",
