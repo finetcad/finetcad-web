@@ -541,7 +541,7 @@
 </head>
 <body>
   <div id="fntPageLoader" class="fnt-page-loader" role="status" aria-live="polite">
-    <img id="fntLoaderLogo" src="icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="fnt-loader-logo" />
+    <img id="fntLoaderLogo" src="Icons/FNT_Altigen_256x256.png" alt="FiNeTCAD" class="fnt-loader-logo" />
     <span class="fnt-loader-text" id="fntLoaderText" data-tr="Yükleniyor..." data-en="Loading...">Yükleniyor...</span>
   </div>
   <header>
@@ -858,9 +858,15 @@
 
     function applyIconFallback(imgEl, primaryFile, fallbackFile) {
       const chain = [];
-      if (primaryFile) chain.push("icons/" + primaryFile);
-      if (fallbackFile) chain.push("icons/" + fallbackFile);
-      chain.push("icons/FNT_Altigen_256x256.png");
+      if (primaryFile) {
+        chain.push("Icons/" + primaryFile);
+        if (primaryFile !== primaryFile.toUpperCase()) chain.push("Icons/" + primaryFile.toUpperCase());
+      }
+      if (fallbackFile) {
+        chain.push("Icons/" + fallbackFile);
+      }
+      chain.push("Icons/FNT_ALTIGEN.png");
+      chain.push("Icons/FNT_Altigen_256x256.png");
       chain.push("logo.png");
       let idx = 0;
       imgEl.src = chain[0];
