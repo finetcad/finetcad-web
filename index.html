@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- FiNeTCAD Web — Merkezi sozlesme.json v1.2 -->
+<!-- FiNeTCAD Web — Merkezi katalog.json & sozlesme.json (v26.12.6) -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co data:; connect-src 'self' https://lnxuswzvzrefnmlefwpa.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <title>FiNeTCAD — AutoCAD Civil 3D Mühendislik ve Altyapı Araçları</title>
-  <meta name="description" content="AutoCAD Civil 3D 2022, 2025, 2026 ve 2027 için profesyonel nokta, kesit, yüzey, LandXML ve KML/KMZ mühendislik eklenti paketi." />
+  <title>FiNeTCAD — AutoCAD Civil 3D Mühendislik ve Fotogrametri Araçları</title>
+  <meta name="description" content="AutoCAD Civil 3D 2022, 2025, 2026 ve 2027 için profesyonel nokta, kesit, güzergâh, NCZ/KTB, Drone PPK, LAS ve fotogrametri eklenti paketi." />
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
@@ -94,7 +94,7 @@
       margin-bottom: 18px; letter-spacing: -0.02em;
     }
     .hero p {
-      max-width: 740px; margin: 0 auto 30px; color: var(--muted); font-size: 1.06rem;
+      max-width: 760px; margin: 0 auto 30px; color: var(--muted); font-size: 1.06rem;
     }
     .cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
     .btn {
@@ -120,9 +120,33 @@
 
     /* Sections */
     section { padding: 54px 0; }
-    .section-head { text-align: center; margin-bottom: 34px; }
+    .section-head { text-align: center; margin-bottom: 26px; }
     .section-head h2 { font-size: 1.85rem; margin-bottom: 8px; }
-    .section-head p { color: var(--muted); max-width: 660px; margin: 0 auto; }
+    .section-head p { color: var(--muted); max-width: 680px; margin: 0 auto; }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 22px;
+    }
+    .filter-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 15px; border-radius: 999px;
+      background: var(--card); color: var(--muted);
+      border: 1px solid var(--border); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: 0.16s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--blue); }
+    .filter-pill.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: var(--blue);
+      color: #ECF1F7;
+      box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.35);
+    }
+    .pill-cnt {
+      font-size: 0.74rem; padding: 1px 7px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65); color: #7DD3FC;
+    }
 
     /* Cards Base */
     .card {
@@ -143,9 +167,10 @@
       padding: 2px 9px; border-radius: 6px; background: rgba(14, 165, 233, 0.15); color: #7DD3FC;
     }
     .tag.green { background: rgba(34, 197, 94, 0.16); color: #86EFAC; }
-    .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+    .tag.amber, .tag.soon { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+    .tag.mono { font-family: Consolas, monospace; background: rgba(15, 23, 42, 0.75); color: #BAE6FD; border: 1px solid var(--border); }
 
-    /* Kayan Araç Şeridi (Kartvizit -> Hover'da Açılan Detay + < > Butonları) */
+    /* Kayan Araç Şeridi (katalog.json'dan dinamik) */
     .tools-marquee-wrap {
       position: relative;
       padding: 0 54px;
@@ -158,12 +183,22 @@
       -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
       mask-image: linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%);
     }
+    .tools-marquee.static-mode {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
     .tools-track {
       display: flex;
       align-items: flex-start;
       gap: 22px;
       width: max-content;
       will-change: transform;
+    }
+    .tools-marquee.static-mode .tools-track {
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+      transform: none !important;
     }
     .marquee-nav-btn {
       position: absolute;
@@ -182,6 +217,7 @@
       cursor: pointer;
       transition: color 0.18s ease, transform 0.18s ease, filter 0.18s ease;
     }
+    .marquee-nav-btn.hidden { display: none !important; }
     .marquee-nav-btn.prev { left: -4px; }
     .marquee-nav-btn.next { right: -4px; }
     .marquee-nav-btn:hover {
@@ -194,14 +230,15 @@
     }
     .marquee-nav-btn svg { width: 42px; height: 42px; }
 
-    a.tool-card {
+    button.tool-card {
       width: 336px;
       min-height: 132px;
       flex: 0 0 336px;
       padding: 20px 22px;
       gap: 0;
       cursor: pointer;
-      text-decoration: none;
+      text-align: left;
+      font-family: inherit;
       color: inherit;
       position: relative;
       z-index: 1;
@@ -209,25 +246,30 @@
       transform-origin: center top;
       transition: border-color 0.22s ease, transform 0.24s ease, box-shadow 0.24s ease, padding 0.22s ease;
     }
-    a.tool-card:hover,
-    a.tool-card:focus-visible {
+    button.tool-card:hover,
+    button.tool-card:focus-visible {
       border-color: var(--blue);
-      transform: translateY(-10px) scale(1.10);
+      transform: translateY(-10px) scale(1.08);
       box-shadow: 0 22px 44px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(14, 165, 233, 0.45);
       z-index: 20;
+      outline: none;
     }
     .tool-head {
       display: flex; align-items: center; gap: 16px;
     }
     .tool-meta {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0;
     }
-    a.tool-card h3 {
-      font-size: 1.12rem;
+    .tool-tags {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    button.tool-card h3 {
+      font-size: 1.08rem;
       line-height: 1.25;
+      color: var(--text);
     }
     .tool-icon {
-      width: 92px; height: 92px; border-radius: 16px; padding: 6px;
+      width: 86px; height: 86px; border-radius: 15px; padding: 6px;
       display: inline-flex; align-items: center; justify-content: center;
       background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
       border: 1px solid rgba(71, 85, 105, 0.78);
@@ -236,13 +278,13 @@
     }
     .tool-icon.green { border-color: rgba(34, 197, 94, 0.45); }
     .tool-icon.amber { border-color: rgba(245, 158, 11, 0.45); }
-    a.tool-card:hover .tool-icon {
+    button.tool-card:hover .tool-icon {
       border-color: var(--blue);
-      transform: scale(1.06);
+      transform: scale(1.05);
       box-shadow: 0 12px 26px rgba(14, 165, 233, 0.30);
     }
-    a.tool-card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 12px 26px rgba(34, 197, 94, 0.30); }
-    a.tool-card:hover .tool-icon.amber { border-color: var(--amber); box-shadow: 0 12px 26px rgba(245, 158, 11, 0.30); }
+    button.tool-card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 12px 26px rgba(34, 197, 94, 0.30); }
+    button.tool-card:hover .tool-icon.amber { border-color: var(--amber); box-shadow: 0 12px 26px rgba(245, 158, 11, 0.30); }
     .tool-icon img {
       width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 10px;
     }
@@ -255,22 +297,22 @@
       margin-top: 0;
       transition: max-height 0.28s ease, opacity 0.24s ease, margin-top 0.24s ease;
     }
-    a.tool-card:hover .tool-details,
-    a.tool-card:focus-visible .tool-details {
-      max-height: 220px;
+    button.tool-card:hover .tool-details,
+    button.tool-card:focus-visible .tool-details {
+      max-height: 230px;
       opacity: 1;
-      margin-top: 14px;
+      margin-top: 13px;
     }
-    a.tool-card p {
-      font-size: 0.91rem;
-      line-height: 1.56;
+    button.tool-card p {
+      font-size: 0.89rem;
+      line-height: 1.54;
     }
     .video-cue {
-      margin-top: 11px; padding-top: 9px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
+      margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
       display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.82rem; font-weight: 600; color: #7DD3FC;
+      font-size: 0.81rem; font-weight: 600; color: #7DD3FC;
     }
-    .video-cue svg { width: 16px; height: 16px; color: #EF4444; flex-shrink: 0; }
+    .video-cue svg { width: 15px; height: 15px; color: #38BDF8; flex-shrink: 0; }
     .marquee-hint {
       text-align: center;
       font-size: 0.83rem;
@@ -310,16 +352,30 @@
       font-size: 0.82rem; color: var(--muted);
     }
 
-    /* Plans */
-    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    /* Plans (katalog.json'dan dinamik) */
+    .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
     .plan-card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 26px; display: flex; flex-direction: column; gap: 14px;
+      padding: 22px; display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
     }
-    .plan-card.featured { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.3); }
-    .plan-price { font-size: 1.42rem; font-weight: 700; color: var(--green); }
-    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; color: var(--muted); }
+    .plan-card:hover { border-color: #4A5B72; transform: translateY(-2px); }
+    .plan-card.featured { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.32); }
+    .plan-price { font-size: 1.25rem; font-weight: 700; color: var(--green); }
+    .plan-summary { font-size: 0.86rem; color: var(--muted); line-height: 1.5; }
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: #CBD5E1; }
     .plan-list li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    .plan-foot {
+      margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .plan-detail-btn {
+      background: rgba(14, 165, 233, 0.12); color: #7DD3FC;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    .plan-detail-btn:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
 
     /* Contact & Social */
     .contact-box {
@@ -372,7 +428,7 @@
       letter-spacing: 0.02em;
     }
 
-    /* Kullanım Koşulları Modalı (sozlesme.json'dan canlı okunur) */
+    /* Modals (Kullanım Koşulları + Araç/Paket Detay & Kılavuz) */
     .legal-backdrop {
       position: fixed; inset: 0; z-index: 120;
       background: rgba(5, 10, 18, 0.78); backdrop-filter: blur(5px);
@@ -397,90 +453,66 @@
     }
     .legal-close-btn:hover { border-color: var(--blue); color: #fff; }
     .legal-body {
-      overflow-y: auto; padding-right: 8px; font-size: 0.87rem; color: #CBD5E1; line-height: 1.65;
+      overflow-y: auto; padding-right: 8px; font-size: 0.88rem; color: #CBD5E1; line-height: 1.65;
     }
-    .legal-body h4 { color: #7DD3FC; margin: 14px 0 5px; font-size: 0.94rem; }
-    .legal-body ul { padding-left: 19px; margin: 4px 0 8px; }
+    .legal-body h4 { color: #7DD3FC; margin: 14px 0 6px; font-size: 0.94rem; }
+    .legal-body ul, .legal-body ol { padding-left: 20px; margin: 4px 0 10px; }
     .legal-body li { margin-bottom: 5px; }
     .legal-meta {
-      font-size: 0.8rem; color: var(--muted); padding: 9px 11px; border-radius: 8px;
+      font-size: 0.81rem; color: var(--muted); padding: 9px 11px; border-radius: 8px;
       background: var(--bg); border: 1px solid var(--border); margin-bottom: 10px;
     }
     .legal-dialog-foot {
-      display: flex; justify-content: flex-end; align-items: center; gap: 10px;
-      padding-top: 8px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding-top: 10px; border-top: 1px solid var(--border);
     }
+    .modal-tool-hero {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+      padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .modal-tool-hero img {
+      width: 68px; height: 68px; border-radius: 12px; object-fit: contain;
+      background: var(--card); padding: 5px; border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pkg-tool-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .pkg-tool-btn:hover { border-color: var(--blue); color: #7DD3FC; }
 
     /* Yukarı Çık Butonu */
     .scroll-top-btn {
-      position: fixed;
-      right: 26px;
-      bottom: 26px;
-      z-index: 60;
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
-      background: rgba(36, 44, 55, 0.92);
-      color: var(--text);
-      border: 1px solid var(--border);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+      position: fixed; right: 26px; bottom: 26px; z-index: 60;
+      width: 46px; height: 46px; border-radius: 12px;
+      background: rgba(36, 44, 55, 0.92); color: var(--text);
+      border: 1px solid var(--border); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
       backdrop-filter: blur(8px);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(12px);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(12px);
       transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.18s ease, background 0.18s ease, visibility 0.22s;
     }
-    .scroll-top-btn.visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-    .scroll-top-btn:hover {
-      border-color: var(--blue);
-      background: var(--blue);
-      color: #fff;
-      transform: translateY(-3px);
-    }
+    .scroll-top-btn.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+    .scroll-top-btn:hover { border-color: var(--blue); background: var(--blue); color: #fff; transform: translateY(-3px); }
     .scroll-top-btn svg { width: 20px; height: 20px; }
 
     /* Sayfa Geçiş / Yükleniyor Ekranı (Dönen FNT Altıgen Logo) */
     .fnt-page-loader {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(15, 20, 27, 0.92);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      opacity: 1;
-      visibility: visible;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 20, 27, 0.92); backdrop-filter: blur(8px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; opacity: 1; visibility: visible;
       transition: opacity 0.32s ease, visibility 0.32s ease;
     }
-    .fnt-page-loader.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    .fnt-page-loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
     .fnt-loader-logo {
-      width: 78px;
-      height: 78px;
-      object-fit: contain;
+      width: 78px; height: 78px; object-fit: contain;
       animation: fntHexSpin 1.8s linear infinite;
       filter: drop-shadow(0 0 18px rgba(14, 165, 233, 0.42));
     }
-    .fnt-loader-text {
-      font-size: 0.9rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
+    .fnt-loader-text { font-size: 0.9rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted); }
     @keyframes fntHexSpin {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
@@ -496,12 +528,12 @@
       .tools-track { gap: 14px; }
       .marquee-nav-btn { width: 30px; height: 48px; top: 68px; }
       .marquee-nav-btn svg { width: 26px; height: 26px; }
-      a.tool-card { width: 215px; min-height: 86px; flex: 0 0 215px; padding: 12px 13px; border-radius: 12px; }
-      a.tool-card:hover, a.tool-card:focus-visible { transform: translateY(-4px) scale(1.03); }
+      button.tool-card { width: 225px; min-height: 92px; flex: 0 0 225px; padding: 12px 13px; border-radius: 12px; }
+      button.tool-card:hover, button.tool-card:focus-visible { transform: translateY(-4px) scale(1.03); }
       .tool-head { gap: 11px; }
       .tool-meta { gap: 4px; }
-      a.tool-card h3 { font-size: 0.92rem; }
-      a.tool-card p { font-size: 0.81rem; line-height: 1.45; }
+      button.tool-card h3 { font-size: 0.92rem; }
+      button.tool-card p { font-size: 0.81rem; line-height: 1.45; }
       .tool-icon { width: 56px; height: 56px; border-radius: 11px; padding: 4px; }
       .scroll-top-btn { right: 16px; bottom: 16px; width: 42px; height: 42px; }
     }
@@ -540,9 +572,9 @@
             data-en="Fast and Reliable Engineering Automation Suite for Civil 3D">
           AutoCAD Civil 3D için Hızlı ve Güvenilir Mühendislik Paketi
         </h1>
-        <p data-tr="Harita, altyapı, demiryolu ve karayolu projelerinde tekrarlayan nokta, kesit, yüzey ve Google Earth aktarım işlerini tek şerit (Ribbon) altında saniyelere indiren yerli .NET eklenti paketi."
-           data-en="A native .NET add-in suite bringing point, cross-section, surface, LandXML, and Google Earth KML/KMZ workflows together under one Civil 3D ribbon.">
-          Harita, altyapı, demiryolu ve karayolu projelerinde tekrarlayan nokta, kesit, yüzey ve Google Earth aktarım işlerini tek şerit (Ribbon) altında saniyelere indiren yerli .NET eklenti paketi.
+        <p data-tr="Harita, altyapı, demiryolu, karayolu ve drone fotogrametri projelerinde nokta, kesit, güzergâh, NCZ/KTB, PPK, LAS ve Google Earth işlerini tek şerit (Ribbon) altında saniyelere indiren yerli .NET eklenti paketi."
+           data-en="A native .NET add-in suite uniting point, cross-section, alignment, NCZ/KTB, Drone PPK, GPU LAS, photogrammetry, and Google Earth KML/KMZ workflows under one Civil 3D ribbon.">
+          Harita, altyapı, demiryolu, karayolu ve drone fotogrametri projelerinde nokta, kesit, güzergâh, NCZ/KTB, PPK, LAS ve Google Earth işlerini tek şerit (Ribbon) altında saniyelere indiren yerli .NET eklenti paketi.
         </p>
 
         <div class="cta-row">
@@ -574,209 +606,28 @@
       <div class="container">
         <div class="section-head">
           <h2 data-tr="Eklenti Araçları" data-en="Included Tools">Eklenti Araçları</h2>
-          <p data-tr="Civil 3D 2022, 2025, 2026 ve 2027 sürümlerinde tek kurulum paketiyle otomatik yüklenir."
+          <p id="toolsSubtitle" data-tr="Civil 3D 2022, 2025, 2026 ve 2027 sürümlerinde tek kurulum paketiyle otomatik yüklenir."
              data-en="Single package automatically detects and loads for Civil 3D 2022, 2025, 2026, and 2027.">
             Civil 3D 2022, 2025, 2026 ve 2027 sürümlerinde tek kurulum paketiyle otomatik yüklenir.
           </p>
         </div>
+
+        <div class="filter-bar" id="toolFilterBar"></div>
 
         <div class="tools-marquee-wrap" id="toolsMarqueeWrap">
           <button id="toolsPrevBtn" class="marquee-nav-btn prev" type="button" aria-label="Önceki araçlar" title="Önceki araçlar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
           <div class="tools-marquee" id="toolsMarquee">
-            <div class="tools-track" id="toolsTrack">
-
-              <!-- Video linki hazır olduğunda href kısmına doğrudan YouTube video URL'sini yapıştırın -->
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/PointEditor_64x64.png" alt="Nokta Editörü" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Nokta Editörü" data-en="Point Editor">Nokta Editörü</h3>
-                    <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı." data-en="Bulk edit, filter, re-code, and manage Civil 3D COGO points through an interactive grid.">
-                    COGO noktalarını tablo üzerinden toplu düzenleme, filtreleme, kodlama ve hızlı şablon aktarımı.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/Polyline3DPoints_64x64.png" alt="3D Polyline Nokta Üretici" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="3D Polyline Nokta Üretici" data-en="3D Polyline Points">3D Polyline Nokta Üretici</h3>
-                    <span class="tag" data-tr="Nokta" data-en="Point">Nokta</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma." data-en="Extract accurate elevated COGO points directly from 3D Polyline vertices.">
-                    3D Polyline köşe ve kırık noktalarından hassas kotlu COGO noktalarını tek adımda oluşturma.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/SampleMore_64x64.png" alt="Kesit ve Yüzey Yöneticisi" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Kesit ve Yüzey Yöneticisi" data-en="Sample Line &amp; Surface Manager">Kesit ve Yüzey Yöneticisi</h3>
-                    <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni." data-en="Manage sample line groups, batch-add surfaces, update styles, and filter by station range.">
-                    Sample Line gruplarına yüzey ekleme, stil atama, kilometre aralığı filtreleme ve klasör düzeni.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/SectionToSurface_64x64.png" alt="Kesitten Yüzey Oluşturma" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Kesitten Yüzey Oluşturma" data-en="Section to Surface">Kesitten Yüzey Oluşturma</h3>
-                    <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme." data-en="Generate 3D breaklines and TIN surfaces directly from cross-section geometry.">
-                    Enkesit çizgilerini seçerek doğrudan 3B breakline ve TIN yüzey modeli üretme.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/SectionPlanTwoWay_64x64.png" alt="Kesit ⇄ Plan İki Yönlü İzdüşüm" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Kesit ⇄ Plan İki Yönlü İzdüşüm" data-en="Section ⇄ Plan Two-Way">Kesit ⇄ Plan İki Yönlü İzdüşüm</h3>
-                    <span class="tag" data-tr="Kesit" data-en="Section">Kesit</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme." data-en="Bidirectional live projection between plan view and cross-section views.">
-                    Plandaki bir noktayı canlı olarak enkesitte, enkesitteki noktayı ise planda anlık takip ve işaretleme.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon green">
-                    <img src="icons/PointImport_64x64.png" alt="Nokta İçe Aktarıcı" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Nokta İçe Aktarıcı" data-en="Point Importer">Nokta İçe Aktarıcı</h3>
-                    <span class="tag green" data-tr="İçe Aktarım" data-en="Import">İçe Aktarım</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım." data-en="Fast import from TXT, CSV, NCN, and Excel files as COGO points or AutoCAD entities.">
-                    TXT, CSV, NCN ve Excel dosyalarından COGO noktası veya AutoCAD objesi (Point, Circle, Yazı) olarak hızlı içe aktarım.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon">
-                    <img src="icons/PointExport_64x64.png" alt="Nokta Dışa Aktarıcı" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Nokta Dışa Aktarıcı" data-en="Point Exporter">Nokta Dışa Aktarıcı</h3>
-                    <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım." data-en="Export COGO points and CAD entities to TXT, CSV, NCN, and Excel with custom templates.">
-                    COGO noktalarını ve CAD objelerini (Blok, Circle, Polyline, Yazı) özelleştirilebilir şablonlarla TXT, CSV, NCN ve Excel'e aktarım.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon amber">
-                    <img src="icons/SurfaceExport_64x64.png" alt="Toplu Yüzey LandXML Aktarımı" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Toplu Yüzey LandXML Aktarımı" data-en="Batch Surface LandXML Export">Toplu Yüzey LandXML Aktarımı</h3>
-                    <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma." data-en="Batch export selected TIN surfaces cleanly into individual LandXML files.">
-                    Seçilen TIN yüzeylerini düzenli dosya adlarıyla tek seferde LandXML olarak dışa aktarma.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon green">
-                    <img src="icons/ExportKMLKMZ_64x64.png" alt="Google Earth KML / KMZ Aktarımı" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Google Earth KML / KMZ Aktarımı" data-en="Google Earth KML / KMZ Export">Google Earth KML / KMZ Aktarımı</h3>
-                    <span class="tag" data-tr="Aktarım" data-en="Export">Aktarım</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme." data-en="Export alignments, geometry, hatches, and COGO points into lightweight KML/KMZ files.">
-                    Güzergâh, çizim, tarama ve COGO noktalarını hafif ve yüksek hassasiyetli KML/KMZ dosyalarına dönüştürme.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-              <a href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="card tool-card">
-                <div class="tool-head">
-                  <span class="tool-icon green">
-                    <img src="icons/FiNeT_CAD_Altyapi_64x64.png" alt="Altyapı 3B &amp; Bulut Hakediş" loading="lazy" />
-                  </span>
-                  <div class="tool-meta">
-                    <h3 data-tr="Altyapı 3B &amp; Bulut Hakediş" data-en="3D Infrastructure &amp; Cloud Billing">Altyapı 3B &amp; Bulut Hakediş</h3>
-                    <span class="tag green" data-tr="Altyapı" data-en="Infrastructure">Altyapı</span>
-                  </div>
-                </div>
-                <div class="tool-details">
-                  <p data-tr="Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi." data-en="Parametric cross-sections, 3D trench solids, sheet production, cumulative BOQ, and web approval workflows.">
-                    Parametrik tip kesit, 3B solid kazı/dolgu modeli, pafta üretimi, kümülatif icmal ve web tabanlı hakediş onay sistemi.
-                  </p>
-                  <span class="video-cue"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span data-tr="Tanıtım Videosunu İzle" data-en="Watch Demo Video">Tanıtım Videosunu İzle</span></span>
-                </div>
-              </a>
-
-            </div>
+            <div class="tools-track" id="toolsTrack"></div>
           </div>
           <button id="toolsNextBtn" class="marquee-nav-btn next" type="button" aria-label="Sonraki araçlar" title="Sonraki araçlar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
-        <div class="marquee-hint" data-tr="Detayları görmek için kartın üzerine gelin • Tanıtım videosu için tıklayın"
-             data-en="Hover over a card to view details • Click to watch demo video">
-          Detayları görmek için kartın üzerine gelin • Tanıtım videosu için tıklayın
+        <div class="marquee-hint" data-tr="Detayları görmek için kartın üzerine gelin • Kullanım kılavuzu ve video için tıklayın"
+             data-en="Hover over a card for a quick summary • Click for usage guide &amp; video">
+          Detayları görmek için kartın üzerine gelin • Kullanım kılavuzu ve video için tıklayın
         </div>
       </div>
     </section>
@@ -862,40 +713,8 @@
           </p>
         </div>
 
-        <div class="plan-grid">
-          <div class="plan-card">
-            <h3 data-tr="Ücretsiz" data-en="Free">Ücretsiz</h3>
-            <div class="plan-price" data-tr="0 ₺" data-en="$0">0 ₺</div>
-            <ul class="plan-list">
-              <li data-tr="Temel yardımcı araçlar" data-en="Core utility tools">Temel yardımcı araçlar</li>
-              <li data-tr="Civil 3D 2022 / 2025 - 2027 desteği" data-en="Civil 3D 2022 / 2025 - 2027 support">Civil 3D 2022 / 2025 - 2027 desteği</li>
-              <li data-tr="Otomatik sürüm güncelleyici" data-en="Built-in auto-updater">Otomatik sürüm güncelleyici</li>
-            </ul>
-          </div>
-
-          <div class="plan-card featured">
-            <div class="card-top">
-              <h3 data-tr="Beta / Premium Erişim" data-en="Beta / Premium Access">Beta / Premium Erişim</h3>
-              <span class="tag green" data-tr="Aktif" data-en="Active">Aktif</span>
-            </div>
-            <div class="plan-price" data-tr="Beta Süresince Ücretsiz" data-en="Free During Beta">Beta Süresince Ücretsiz</div>
-            <ul class="plan-list">
-              <li data-tr="Tüm Nokta, Kesit ve Aktarım araçları" data-en="All Point, Section, and Export tools">Tüm Nokta, Kesit ve Aktarım araçları</li>
-              <li data-tr="Eklenti içi istek ve hata bildirimi" data-en="In-app feedback &amp; issue tracking">Eklenti içi istek ve hata bildirimi</li>
-              <li data-tr="Makine ID bazlı hızlı lisans aktivasyonu" data-en="Instant Machine ID activation">Makine ID bazlı hızlı lisans aktivasyonu</li>
-            </ul>
-          </div>
-
-          <div class="plan-card">
-            <h3 data-tr="Kurumsal / Ekip" data-en="Enterprise / Team">Kurumsal / Ekip</h3>
-            <div class="plan-price" data-tr="İletişime Geçin" data-en="Contact Us">İletişime Geçin</div>
-            <ul class="plan-list">
-              <li data-tr="Çoklu cihaz ve şantiye ekibi lisanslama" data-en="Multi-seat site &amp; office licensing">Çoklu cihaz ve şantiye ekibi lisanslama</li>
-              <li data-tr="Projeye özel araç geliştirme" data-en="Custom workflow automation">Projeye özel araç geliştirme</li>
-              <li data-tr="Öncelikli teknik destek" data-en="Priority engineering support">Öncelikli teknik destek</li>
-            </ul>
-          </div>
-        </div>
+        <div class="filter-bar" id="planFilterBar"></div>
+        <div class="plan-grid" id="planGrid"></div>
       </div>
     </section>
 
@@ -963,8 +782,26 @@
         <button id="btnLegalCloseX" type="button" class="legal-close-btn" aria-label="Kapat">✕</button>
       </div>
       <div id="legalModalBody" class="legal-body"></div>
-      <div class="legal-dialog-foot">
+      <div class="legal-dialog-foot" style="justify-content:flex-end;">
         <button id="btnLegalClose" type="button" class="btn btn-primary" style="padding:8px 18px;font-size:0.86rem;" data-tr="Kapat" data-en="Close">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Merkezi katalog.json dosyasından canlı okunan Araç / Paket Detay & Kılavuz modalı -->
+  <div id="catalogModal" class="legal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="catalogModalTitle">
+    <div class="legal-dialog">
+      <div class="legal-dialog-head">
+        <div id="catalogModalTitle" class="legal-dialog-title">FiNeTCAD</div>
+        <button id="btnCatalogCloseX" type="button" class="legal-close-btn" aria-label="Kapat">✕</button>
+      </div>
+      <div id="catalogModalBody" class="legal-body"></div>
+      <div class="legal-dialog-foot">
+        <a id="btnCatalogVideo" href="https://www.youtube.com/@FiNeTCAD" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:16px;height:16px;color:#EF4444;"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+          <span id="btnCatalogVideoTxt">Tanıtım Videosunu İzle</span>
+        </a>
+        <button id="btnCatalogClose" type="button" class="btn btn-primary" style="padding:8px 18px;font-size:0.86rem;" data-tr="Kapat" data-en="Close">Kapat</button>
       </div>
     </div>
   </div>
@@ -985,6 +822,21 @@
     let sozlesmeBelgesi = null;
     let sozlesmeYuklemePromise = null;
 
+    let katalogBelgesi = null;
+    let aktifModulFiltre = "TUMU";
+    let aktifPaketFiltre = "VITRIN";
+    let aktifModalDurum = null; // { tip: "arac"|"paket", kod: "..." }
+
+    // Marquee kontrol durumu
+    const marqueeState = {
+      offset: 0,
+      targetDelta: 0,
+      paused: false,
+      staticMode: false,
+      lastTime: performance.now(),
+      started: false
+    };
+
     function escHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1004,50 +856,416 @@
       }
     }
 
-    // Görsel yüklenemezse güvenli yedek/gizleme (inline onerror yerine)
+    function applyIconFallback(imgEl, primaryFile, fallbackFile) {
+      const chain = [];
+      if (primaryFile) chain.push("icons/" + primaryFile);
+      if (fallbackFile) chain.push("icons/" + fallbackFile);
+      chain.push("icons/FNT_Altigen_256x256.png");
+      chain.push("logo.png");
+      let idx = 0;
+      imgEl.src = chain[0];
+      imgEl.addEventListener("error", () => {
+        idx += 1;
+        if (idx < chain.length) imgEl.src = chain[idx];
+      });
+    }
+
     const loaderLogoImg = document.getElementById("fntLoaderLogo");
     if (loaderLogoImg) {
       loaderLogoImg.addEventListener("error", () => {
         if (!loaderLogoImg.dataset.fb) {
           loaderLogoImg.dataset.fb = "1";
-          loaderLogoImg.src = "FNT_Altigen_256x256.png";
+          loaderLogoImg.src = "logo.png";
         }
       });
     }
     const brandLogoImg = document.getElementById("brandLogoImg");
     if (brandLogoImg) {
-      brandLogoImg.addEventListener("error", () => {
-        brandLogoImg.style.display = "none";
-      });
+      brandLogoImg.addEventListener("error", () => { brandLogoImg.style.display = "none"; });
     }
 
-    // Sayfa geçiş / yükleniyor (FNT Altıgen Logo)
     const fntPageLoader = document.getElementById("fntPageLoader");
-    function hidePageLoader() {
-      if (fntPageLoader) fntPageLoader.classList.add("hidden");
-    }
-    function showPageLoader() {
-      if (fntPageLoader) fntPageLoader.classList.remove("hidden");
-    }
-    window.addEventListener("load", () => {
-      setTimeout(hidePageLoader, 240);
-    });
-    window.addEventListener("pageshow", () => {
-      hidePageLoader();
-    });
+    function hidePageLoader() { if (fntPageLoader) fntPageLoader.classList.add("hidden"); }
+    function showPageLoader() { if (fntPageLoader) fntPageLoader.classList.remove("hidden"); }
+    window.addEventListener("load", () => setTimeout(hidePageLoader, 240));
+    window.addEventListener("pageshow", hidePageLoader);
     document.addEventListener("click", (e) => {
       const link = e.target.closest("a[href]");
       if (!link) return;
       const href = (link.getAttribute("href") || "").trim();
-      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) {
-        return;
-      }
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) return;
       showPageLoader();
     });
 
     document.getElementById("yil").textContent = new Date().getFullYear();
 
-    // Merkezi sozlesme.json okuyucu ve modal
+    // =========================================================================
+    // MERKEZİ katalog.json OKUYUCU + DİNAMİK ARAÇLAR & PAKETLER
+    // =========================================================================
+    async function katalogYukle() {
+      try {
+        const resp = await fetch("./katalog.json?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const j = await resp.json();
+        if (j && Array.isArray(j.araclar) && Array.isArray(j.paketler)) {
+          katalogBelgesi = j;
+          araclariCiz();
+          paketleriCiz();
+          if (aktifModalDurum) {
+            if (aktifModalDurum.tip === "arac") aracModalAc(aktifModalDurum.kod);
+            else if (aktifModalDurum.tip === "paket") paketModalAc(aktifModalDurum.kod);
+          }
+          return;
+        }
+      } catch {}
+      const track = document.getElementById("toolsTrack");
+      if (track && !track.children.length) {
+        track.innerHTML = `<div style="color:var(--muted);padding:20px;">${aktifDil === "tr" ? "Katalog yüklenemedi (katalog.json)." : "Catalog could not be loaded (katalog.json)."}</div>`;
+      }
+    }
+
+    function modulRengiBul(modulKod) {
+      const mod = (katalogBelgesi?.moduller || []).find(m => m.kod === modulKod);
+      return mod?.renk || "blue";
+    }
+
+    function paketAdBul(paketKod, tr) {
+      const p = (katalogBelgesi?.paketler || []).find(x => x.kod === paketKod);
+      return p ? (tr ? p.ad_tr : p.ad_en) : paketKod;
+    }
+
+    function aracBul(komut) {
+      return (katalogBelgesi?.araclar || []).find(a => a.komut === komut) || null;
+    }
+
+    function aracKartElementiOlustur(arac, tr, klonMu) {
+      const renk = modulRengiBul(arac.modul);
+      const ad = tr ? arac.ad_tr : arac.ad_en;
+      const kat = tr ? arac.kategori_tr : arac.kategori_en;
+      const ozet = tr ? arac.ribbon_ozet_tr : arac.ribbon_ozet_en;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "card tool-card";
+      btn.setAttribute("data-komut", arac.komut);
+      if (klonMu) {
+        btn.setAttribute("aria-hidden", "true");
+        btn.setAttribute("tabindex", "-1");
+      }
+
+      const tagCls = renk === "green" ? "tag green" : (renk === "amber" ? "tag amber" : "tag");
+      const icoCls = renk === "green" ? "tool-icon green" : (renk === "amber" ? "tool-icon amber" : "tool-icon");
+
+      btn.innerHTML = `
+        <div class="tool-head">
+          <span class="${icoCls}"><img alt="${escHtml(ad)}" loading="lazy" /></span>
+          <div class="tool-meta">
+            <h3>${escHtml(ad)}</h3>
+            <div class="tool-tags">
+              <span class="${tagCls}">${escHtml(kat)}</span>
+              <span class="tag mono">${escHtml(arac.komut)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="tool-details">
+          <p>${escHtml(ozet)}</p>
+          <span class="video-cue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>${tr ? "Kılavuz, Formatlar & Video" : "Guide, Formats & Video"}</span>
+          </span>
+        </div>
+      `;
+
+      const img = btn.querySelector("img");
+      applyIconFallback(img, arac.logo, arac.web_yedek_logo);
+      btn.addEventListener("click", () => aracModalAc(arac.komut));
+      return btn;
+    }
+
+    function araclariCiz() {
+      if (!katalogBelgesi) return;
+      const tr = aktifDil === "tr";
+      const tumu = katalogBelgesi.araclar || [];
+      const moduller = katalogBelgesi.moduller || [];
+
+      const bar = document.getElementById("toolFilterBar");
+      const filtreler = [
+        { kod: "TUMU", ad: tr ? "Tümü" : "All", sayi: tumu.length },
+        ...moduller.map(m => ({
+          kod: m.kod,
+          ad: tr ? m.ad_tr : m.ad_en,
+          sayi: tumu.filter(a => a.modul === m.kod).length
+        }))
+      ];
+
+      bar.innerHTML = filtreler.map(f => `
+        <button type="button" class="filter-pill${aktifModulFiltre === f.kod ? " active" : ""}" data-mod="${escHtml(f.kod)}">
+          <span>${escHtml(f.ad)}</span>
+          <span class="pill-cnt">${f.sayi}</span>
+        </button>
+      `).join("");
+
+      bar.querySelectorAll("[data-mod]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          aktifModulFiltre = btn.getAttribute("data-mod") || "TUMU";
+          araclariCiz();
+        });
+      });
+
+      const secili = aktifModulFiltre === "TUMU"
+        ? tumu
+        : tumu.filter(a => a.modul === aktifModulFiltre);
+
+      const marquee = document.getElementById("toolsMarquee");
+      const track = document.getElementById("toolsTrack");
+      const prevBtn = document.getElementById("toolsPrevBtn");
+      const nextBtn = document.getElementById("toolsNextBtn");
+
+      track.innerHTML = "";
+      marqueeState.offset = 0;
+      marqueeState.targetDelta = 0;
+
+      const statik = secili.length <= 3;
+      marqueeState.staticMode = statik;
+      marquee.classList.toggle("static-mode", statik);
+      prevBtn.classList.toggle("hidden", statik);
+      nextBtn.classList.toggle("hidden", statik);
+
+      secili.forEach(a => track.appendChild(aracKartElementiOlustur(a, tr, false)));
+      if (!statik) {
+        secili.forEach(a => track.appendChild(aracKartElementiOlustur(a, tr, true)));
+      } else {
+        track.style.transform = "none";
+      }
+
+      if (!marqueeState.started) {
+        marqueeState.started = true;
+        marqueeDongusuBaslat();
+      }
+    }
+
+    function marqueeDongusuBaslat() {
+      const wrap = document.getElementById("toolsMarqueeWrap");
+      const track = document.getElementById("toolsTrack");
+      const prevBtn = document.getElementById("toolsPrevBtn");
+      const nextBtn = document.getElementById("toolsNextBtn");
+      if (!wrap || !track) return;
+
+      const speedPxPerSec = 32;
+
+      function getStepWidth() {
+        const firstCard = track.querySelector("button.tool-card");
+        if (!firstCard) return 358;
+        const style = window.getComputedStyle(track);
+        const gap = parseFloat(style.columnGap || style.gap || "22") || 22;
+        return firstCard.getBoundingClientRect().width + gap;
+      }
+
+      wrap.addEventListener("mouseenter", () => { marqueeState.paused = true; });
+      wrap.addEventListener("mouseleave", () => { marqueeState.paused = false; });
+      wrap.addEventListener("focusin", () => { marqueeState.paused = true; });
+      wrap.addEventListener("focusout", () => { marqueeState.paused = false; });
+
+      if (prevBtn) prevBtn.addEventListener("click", () => { marqueeState.targetDelta -= getStepWidth(); });
+      if (nextBtn) nextBtn.addEventListener("click", () => { marqueeState.targetDelta += getStepWidth(); });
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - marqueeState.lastTime) / 1000);
+        marqueeState.lastTime = now;
+
+        if (!marqueeState.staticMode) {
+          const loopW = track.scrollWidth / 2;
+          if (loopW > 0) {
+            if (!marqueeState.paused && Math.abs(marqueeState.targetDelta) < 0.5) {
+              marqueeState.offset += speedPxPerSec * dt;
+            }
+            if (Math.abs(marqueeState.targetDelta) > 0.2) {
+              const step = marqueeState.targetDelta * Math.min(1, dt * 11);
+              marqueeState.offset += step;
+              marqueeState.targetDelta -= step;
+            } else {
+              marqueeState.targetDelta = 0;
+            }
+            marqueeState.offset = ((marqueeState.offset % loopW) + loopW) % loopW;
+            track.style.transform = `translate3d(${-marqueeState.offset.toFixed(2)}px, 0, 0)`;
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function paketleriCiz() {
+      if (!katalogBelgesi) return;
+      const tr = aktifDil === "tr";
+      const tumu = katalogBelgesi.paketler || [];
+      const vitrin = tumu.filter(p => p.web_vitrin);
+
+      const bar = document.getElementById("planFilterBar");
+      bar.innerHTML = `
+        <button type="button" class="filter-pill${aktifPaketFiltre === "VITRIN" ? " active" : ""}" data-pf="VITRIN">
+          <span>${tr ? "Öne Çıkan Paketler" : "Featured Plans"}</span>
+          <span class="pill-cnt">${vitrin.length}</span>
+        </button>
+        <button type="button" class="filter-pill${aktifPaketFiltre === "TUMU" ? " active" : ""}" data-pf="TUMU">
+          <span>${tr ? "Tüm Paketler" : "All Plans"}</span>
+          <span class="pill-cnt">${tumu.length}</span>
+        </button>
+      `;
+      bar.querySelectorAll("[data-pf]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          aktifPaketFiltre = btn.getAttribute("data-pf") || "VITRIN";
+          paketleriCiz();
+        });
+      });
+
+      const liste = aktifPaketFiltre === "TUMU" ? tumu : vitrin;
+      const grid = document.getElementById("planGrid");
+      grid.innerHTML = "";
+
+      liste.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "plan-card" + (p.one_cikan ? " featured" : "");
+        const ad = tr ? p.ad_tr : p.ad_en;
+        const fiyat = tr ? p.fiyat_tr : p.fiyat_en;
+        const kisa = tr ? p.kisa_ozet_tr : p.kisa_ozet_en;
+        const aracKodlari = p.araclar || [];
+        const onizleme = aracKodlari.slice(0, 5).map(k => {
+          const a = aracBul(k);
+          return a ? (tr ? a.ad_tr : a.ad_en) : k;
+        });
+        const kalan = Math.max(0, aracKodlari.length - onizleme.length);
+
+        const rozetHtml = p.kod === "BETA"
+          ? `<span class="tag green">${tr ? "Aktif" : "Active"}</span>`
+          : (p.one_cikan
+              ? `<span class="tag">${tr ? "Tam Paket" : "Full Suite"}</span>`
+              : `<span class="tag mono">${p.arac_sayisi} ${tr ? "Araç" : "Tools"}</span>`);
+
+        card.innerHTML = `
+          <div class="card-top">
+            <h3>${escHtml(ad)}</h3>
+            ${rozetHtml}
+          </div>
+          <div class="plan-price">${escHtml(fiyat)}</div>
+          <div class="plan-summary">${escHtml(kisa)}</div>
+          <ul class="plan-list">
+            ${onizleme.map(x => `<li>${escHtml(x)}</li>`).join("")}
+            ${kalan > 0 ? `<li style="color:#7DD3FC;font-weight:600;">+${kalan} ${tr ? "araç daha..." : "more tools..."}</li>` : ""}
+          </ul>
+          <div class="plan-foot">
+            <span class="tag mono">${p.arac_sayisi} ${tr ? "araç dahil" : "tools included"}</span>
+            <button type="button" class="plan-detail-btn" data-pkg="${escHtml(p.kod)}">${tr ? "Kapsamı Gör" : "View Details"}</button>
+          </div>
+        `;
+        card.querySelector("[data-pkg]").addEventListener("click", () => paketModalAc(p.kod));
+        grid.appendChild(card);
+      });
+    }
+
+    function aracModalAc(komut) {
+      const arac = aracBul(komut);
+      if (!arac) return;
+      aktifModalDurum = { tip: "arac", kod: komut };
+      const tr = aktifDil === "tr";
+      const ad = tr ? arac.ad_tr : arac.ad_en;
+      const kat = tr ? arac.kategori_tr : arac.kategori_en;
+      const icerik = tr ? arac.web_icerik_tr : arac.web_icerik_en;
+      const kilavuz = (tr ? arac.kilavuz_tr : arac.kilavuz_en) || [];
+
+      document.getElementById("catalogModalTitle").textContent = `${ad} (${arac.komut})`;
+      const body = document.getElementById("catalogModalBody");
+      body.innerHTML = `
+        <div class="modal-tool-hero">
+          <img id="modalToolImg" alt="${escHtml(ad)}" />
+          <div>
+            <div style="font-size:1.05rem;font-weight:700;color:var(--text);">${escHtml(ad)}</div>
+            <div class="chip-row">
+              <span class="tag mono">${escHtml(arac.komut)}</span>
+              <span class="tag">${escHtml(kat)}</span>
+              ${arac.tekil_satis ? `<span class="tag green">${tr ? "Tekil Lisansa Uygun" : "Single-Tool Ready"}</span>` : `<span class="tag green">${tr ? "Ücretsiz" : "Free"}</span>`}
+            </div>
+          </div>
+        </div>
+        <p>${escHtml(icerik)}</p>
+        <h4>${tr ? "Hızlı Kullanım Kılavuzu" : "Quick Usage Guide"}</h4>
+        <ol>${kilavuz.map(s => `<li>${escHtml(s)}</li>`).join("")}</ol>
+        <h4>${tr ? "Desteklenen Formatlar" : "Supported Formats"}</h4>
+        <div class="legal-meta"><code>${escHtml(arac.formatlar || "-")}</code></div>
+        <h4>${tr ? "Dahil Olduğu Paketler" : "Included in Packages"}</h4>
+        <div class="chip-row" id="modalToolPkgs">
+          ${(arac.paketler || []).map(pk => `<button type="button" class="pkg-tool-btn" data-open-pkg="${escHtml(pk)}">${escHtml(paketAdBul(pk, tr))}</button>`).join("")}
+        </div>
+      `;
+
+      const img = document.getElementById("modalToolImg");
+      if (img) applyIconFallback(img, arac.logo, arac.web_yedek_logo);
+      body.querySelectorAll("[data-open-pkg]").forEach(b => {
+        b.addEventListener("click", () => paketModalAc(b.getAttribute("data-open-pkg")));
+      });
+
+      const vBtn = document.getElementById("btnCatalogVideo");
+      const vTxt = document.getElementById("btnCatalogVideoTxt");
+      vBtn.href = safeHttpsUrl(arac.video_url) || "https://www.youtube.com/@FiNeTCAD";
+      vBtn.classList.remove("hidden");
+      vTxt.textContent = tr ? "Tanıtım Videosunu İzle" : "Watch Demo Video";
+
+      document.getElementById("catalogModal").classList.remove("hidden");
+      body.scrollTop = 0;
+    }
+
+    function paketModalAc(paketKod) {
+      const p = (katalogBelgesi?.paketler || []).find(x => x.kod === paketKod);
+      if (!p) return;
+      aktifModalDurum = { tip: "paket", kod: paketKod };
+      const tr = aktifDil === "tr";
+      const ad = tr ? p.ad_tr : p.ad_en;
+      const aciklama = tr ? p.genel_aciklama_tr : p.genel_aciklama_en;
+      const hedef = tr ? p.hedef_kitle_tr : p.hedef_kitle_en;
+
+      document.getElementById("catalogModalTitle").textContent = `FiNeTCAD — ${ad}`;
+      const body = document.getElementById("catalogModalBody");
+      body.innerHTML = `
+        <div class="legal-meta">
+          <strong>${tr ? "Paket Kodu" : "Plan Code"}:</strong> <code>${escHtml(p.kod)}</code> •
+          <strong>${tr ? "Kapsam" : "Scope"}:</strong> ${p.arac_sayisi} ${tr ? "araç" : "tools"} •
+          <strong>${tr ? "Durum" : "Plan"}:</strong> ${escHtml(tr ? p.fiyat_tr : p.fiyat_en)}
+        </div>
+        <p>${escHtml(aciklama)}</p>
+        <h4>${tr ? "Hedef Kullanıcı Profili" : "Target Audience"}</h4>
+        <p>${escHtml(hedef)}</p>
+        <h4>${tr ? "Dahil Olan Araçlar (Kılavuz için tıklayın)" : "Included Tools (Click for guide)"}</h4>
+        <div class="chip-row">
+          ${(p.araclar || []).map(ak => {
+            const a = aracBul(ak);
+            const aAd = a ? (tr ? a.ad_tr : a.ad_en) : ak;
+            return `<button type="button" class="pkg-tool-btn" data-open-tool="${escHtml(ak)}"><span>${escHtml(aAd)}</span><span class="tag mono">${escHtml(ak)}</span></button>`;
+          }).join("")}
+        </div>
+      `;
+      body.querySelectorAll("[data-open-tool]").forEach(b => {
+        b.addEventListener("click", () => aracModalAc(b.getAttribute("data-open-tool")));
+      });
+
+      document.getElementById("btnCatalogVideo").classList.add("hidden");
+      document.getElementById("catalogModal").classList.remove("hidden");
+      body.scrollTop = 0;
+    }
+
+    function catalogModalKapat() {
+      document.getElementById("catalogModal").classList.add("hidden");
+      aktifModalDurum = null;
+    }
+
+    document.getElementById("btnCatalogCloseX").addEventListener("click", catalogModalKapat);
+    document.getElementById("btnCatalogClose").addEventListener("click", catalogModalKapat);
+    document.getElementById("catalogModal").addEventListener("click", (ev) => {
+      if (ev.target === document.getElementById("catalogModal")) catalogModalKapat();
+    });
+
+    // =========================================================================
+    // MERKEZİ sozlesme.json OKUYUCU VE MODAL
+    // =========================================================================
     async function sozlesmeBelgesiGetir() {
       if (sozlesmeBelgesi) return sozlesmeBelgesi;
       if (sozlesmeYuklemePromise) return sozlesmeYuklemePromise;
@@ -1074,12 +1292,8 @@
       const bodyEl = document.getElementById("legalModalBody");
       const tr = dil === "tr";
       if (!sozlesmeBelgesi) {
-        titleEl.textContent = tr
-          ? "FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı"
-          : "FiNeTCAD Terms of Use and Disclaimer";
-        bodyEl.innerHTML = `<p style="color:var(--muted);">${tr
-          ? "Sözleşme metni yüklenemedi. Lütfen sayfayı yenileyin veya info@finetcad.com ile iletişime geçin."
-          : "Terms document could not be loaded. Please refresh or contact info@finetcad.com."}</p>`;
+        titleEl.textContent = tr ? "FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı" : "FiNeTCAD Terms of Use and Disclaimer";
+        bodyEl.innerHTML = `<p style="color:var(--muted);">${tr ? "Sözleşme metni yüklenemedi. Lütfen sayfayı yenileyin veya info@finetcad.com ile iletişime geçin." : "Terms document could not be loaded. Please refresh or contact info@finetcad.com."}</p>`;
         return;
       }
 
@@ -1131,102 +1345,18 @@
       if (ev.target === document.getElementById("legalModal")) sozlesmeModalKapat();
     });
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") sozlesmeModalKapat();
+      if (ev.key === "Escape") {
+        sozlesmeModalKapat();
+        catalogModalKapat();
+      }
     });
-
-    // Kayan araç şeridi (Yavaş akış + Hover'da duraklama + < > manuel kaydırma)
-    (function initToolsMarquee() {
-      const wrap = document.getElementById("toolsMarqueeWrap");
-      const track = document.getElementById("toolsTrack");
-      const prevBtn = document.getElementById("toolsPrevBtn");
-      const nextBtn = document.getElementById("toolsNextBtn");
-      if (!wrap || !track) return;
-
-      const originals = Array.from(track.children);
-      originals.forEach(card => {
-        const clone = card.cloneNode(true);
-        clone.setAttribute("aria-hidden", "true");
-        clone.setAttribute("tabindex", "-1");
-        track.appendChild(clone);
-      });
-
-      let offset = 0;
-      let targetDelta = 0;
-      let paused = false;
-      let lastTime = performance.now();
-      const speedPxPerSec = 34;
-
-      function getLoopWidth() {
-        return track.scrollWidth / 2;
-      }
-
-      function getStepWidth() {
-        const firstCard = track.querySelector("a.tool-card");
-        if (!firstCard) return 358;
-        const style = window.getComputedStyle(track);
-        const gap = parseFloat(style.columnGap || style.gap || "22") || 22;
-        return firstCard.getBoundingClientRect().width + gap;
-      }
-
-      function normalize(val, loopW) {
-        if (loopW <= 0) return 0;
-        return ((val % loopW) + loopW) % loopW;
-      }
-
-      wrap.addEventListener("mouseenter", () => { paused = true; });
-      wrap.addEventListener("mouseleave", () => { paused = false; });
-      wrap.addEventListener("focusin", () => { paused = true; });
-      wrap.addEventListener("focusout", () => { paused = false; });
-
-      if (prevBtn) {
-        prevBtn.addEventListener("click", () => {
-          targetDelta -= getStepWidth();
-        });
-      }
-      if (nextBtn) {
-        nextBtn.addEventListener("click", () => {
-          targetDelta += getStepWidth();
-        });
-      }
-
-      function tick(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const loopW = getLoopWidth();
-
-        if (!paused && Math.abs(targetDelta) < 0.5) {
-          offset += speedPxPerSec * dt;
-        }
-
-        if (Math.abs(targetDelta) > 0.2) {
-          const step = targetDelta * Math.min(1, dt * 11);
-          offset += step;
-          targetDelta -= step;
-        } else {
-          targetDelta = 0;
-        }
-
-        offset = normalize(offset, loopW);
-        track.style.transform = `translate3d(${-offset.toFixed(2)}px, 0, 0)`;
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-    })();
 
     // Yukarı çık oku
     const scrollTopBtn = document.getElementById("scrollTopBtn");
     window.addEventListener("scroll", () => {
-      if (window.scrollY > 320) {
-        scrollTopBtn.classList.add("visible");
-      } else {
-        scrollTopBtn.classList.remove("visible");
-      }
+      scrollTopBtn.classList.toggle("visible", window.scrollY > 320);
     }, { passive: true });
-
-    scrollTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
+    scrollTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
     function butonDurumuUygula(btnId, subId, hazir, pasifTr, pasifEn, dil) {
       const btn = document.getElementById(btnId);
@@ -1251,6 +1381,7 @@
       document.getElementById("langToggle").textContent = dil === "tr" ? "EN" : "TR";
       scrollTopBtn.title = dil === "tr" ? "Yukarı çık" : "Back to top";
       scrollTopBtn.setAttribute("aria-label", scrollTopBtn.title);
+
       const prevBtnEl = document.getElementById("toolsPrevBtn");
       const nextBtnEl = document.getElementById("toolsNextBtn");
       if (prevBtnEl) {
@@ -1275,25 +1406,21 @@
           (dil === "tr" ? "Kurulum Sihirbazı v" : "Setup Wizard v") + guncelSurum + " (EXE)";
       }
 
-      butonDurumuUygula(
-        "downloadExeBtn",
-        "exeBtnSub",
-        exeHazir,
-        "Kişisel bilgisayarlar için (Yakında aktif)",
-        "For personal PCs (Coming soon)",
-        dil
-      );
-
-      butonDurumuUygula(
-        "downloadZipBtn",
-        "zipBtnSub",
-        zipHazir,
-        "Kurumsal ve kısıtlı bilgisayarlar için (Yakında aktif)",
-        "For corporate & restricted PCs (Coming soon)",
-        dil
-      );
+      butonDurumuUygula("downloadExeBtn", "exeBtnSub", exeHazir,
+        "Kişisel bilgisayarlar için (Yakında aktif)", "For personal PCs (Coming soon)", dil);
+      butonDurumuUygula("downloadZipBtn", "zipBtnSub", zipHazir,
+        "Kurumsal ve kısıtlı bilgisayarlar için (Yakında aktif)", "For corporate & restricted PCs (Coming soon)", dil);
 
       oturumButonunuGuncelle(dil);
+
+      if (katalogBelgesi) {
+        araclariCiz();
+        paketleriCiz();
+        if (aktifModalDurum) {
+          if (aktifModalDurum.tip === "arac") aracModalAc(aktifModalDurum.kod);
+          else if (aktifModalDurum.tip === "paket") paketModalAc(aktifModalDurum.kod);
+        }
+      }
 
       const legalModal = document.getElementById("legalModal");
       if (legalModal && !legalModal.classList.contains("hidden")) {
@@ -1311,9 +1438,7 @@
       try {
         await navigator.clipboard.writeText(yol);
         btn.textContent = aktifDil === "tr" ? "Kopyalandı" : "Copied";
-        setTimeout(() => {
-          btn.textContent = aktifDil === "tr" ? "Kopyala" : "Copy";
-        }, 1800);
+        setTimeout(() => { btn.textContent = aktifDil === "tr" ? "Kopyala" : "Copy"; }, 1800);
       } catch {}
     });
 
@@ -1331,22 +1456,12 @@
           const exeUrl = safeHttpsUrl(rows[0].exe_indirme_url);
 
           const zBtn = document.getElementById("downloadZipBtn");
-          if (zipUrl) {
-            zipHazir = true;
-            zBtn.href = zipUrl;
-            zBtn.setAttribute("download", "");
-          } else {
-            zipHazir = false;
-          }
+          if (zipUrl) { zipHazir = true; zBtn.href = zipUrl; zBtn.setAttribute("download", ""); }
+          else { zipHazir = false; }
 
           const eBtn = document.getElementById("downloadExeBtn");
-          if (exeUrl) {
-            exeHazir = true;
-            eBtn.href = exeUrl;
-            eBtn.setAttribute("download", "");
-          } else {
-            exeHazir = false;
-          }
+          if (exeUrl) { exeHazir = true; eBtn.href = exeUrl; eBtn.setAttribute("download", ""); }
+          else { exeHazir = false; }
 
           veriYuklendi = true;
           diliUygula(aktifDil);
@@ -1392,6 +1507,7 @@
     oturumButonunuGuncelle(aktifDil);
     surumuCek();
     sozlesmeBelgesiGetir();
+    katalogYukle();
 
     const h = (window.location.hash || "").toLowerCase();
     const qs = new URLSearchParams(window.location.search);
