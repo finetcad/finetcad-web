@@ -1,0 +1,186 @@
+{
+  "versiyon": "v1.2",
+  "yururluk_tarihi": "15.12.2026",
+  "iletisim": "info@finetcad.com",
+  "web": "https://finetcad.com",
+  "tr": {
+    "baslik": "FiNeTCAD Kullanım Koşulları ve Sorumluluk Reddi Beyanı",
+    "guncelleme_ozeti": "Fotogrametri (yerel OpenDroneMap & bulut GPU), Drone PPK, LAS nokta bulutu ve bağımsız açık kaynak bileşen ilkeleri kapsamında sözleşmemiz güncellenmiştir. FiNeTCAD araçlarını kullanmaya devam etmek için güncel metni onaylamanız zorunludur.",
+    "giris": "FiNeTCAD web portalına üye olarak, FiNeTCAD masaüstü eklentilerini, yazılımlarını veya bulut tabanlı hizmetlerini indirerek, kurarak ya da kullanarak aşağıdaki koşulları okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.",
+    "maddeler": [
+      {
+        "no": 1,
+        "baslik": "1. Yazılımın Niteliği ve \"Olduğu Gibi\" (AS-IS) Sunum",
+        "paragraf": "FiNeTCAD; harita, inşaat, altyapı mühendisliği, fotogrametri, PPK/GNSS konumlama ve 3B görselleştirme süreçlerini kolaylaştırmak amacıyla geliştirilmiş bağımsız bir yardımcı CAD eklenti ve bulut platformudur. Yazılım ve bağlı hizmetler, açık veya zımni herhangi bir kesintisizlik, hatasızlık veya belirli bir ticari/resmî amaca mutlak uygunluk garantisi verilmeksizin \"olduğu gibi\" (AS-IS) ve \"mevcut olduğu ölçüde\" sunulmaktadır."
+      },
+      {
+        "no": 2,
+        "baslik": "2. Üçüncü Taraf Yazılımlar, Formatlar ve Sürüm Değişiklikleri",
+        "ogeler": [
+          "FiNeTCAD eklentileri; Autodesk AutoCAD Civil 3D, Microsoft Windows, .NET çalışma zamanı, Microsoft Excel, Google Earth ve NetCAD gibi bağımsız üçüncü taraf yazılımlar ile LandXML, KML/KMZ, NCZ, KTB, GeoTIFF, LAS/LAZ, RINEX/MRK, FBX ve glTF/GLB gibi dosya formatlarıyla etkileşimli çalışır.",
+          "FiNeTCAD bağımsız bir yazılım platformudur; Autodesk, AutoCAD, Civil 3D, NetCAD, DJI veya anılan diğer üçüncü taraf markaların resmî ürünü, ortağı ya da iştiraki değildir. Anılan tüm ticari markalar ilgili hak sahiplerine aittir.",
+          "FiNeTCAD, yalnızca resmî web sitesinde ve sürüm notlarında açıkça ilan edilen desteklenen yazılım sürümleriyle uyumluluk hedefi taşır.",
+          "Üçüncü taraf üreticilerin yeni sürümlerde veya güncellemelerde (ör. AutoCAD Civil 3D'nin gelecek sürümlerinde) API/arayüz kaldırması, çalışma zamanı mimarisini değiştirmesi, dosya formatını güncellemesi veya eklenti erişimini kısıtlaması nedeniyle bazı araçların kısmen veya tamamen çalışmamasından FiNeTCAD hukuken veya maddi olarak sorumlu tutulamaz.",
+          "Üçüncü taraf yazılım lisanslarının yasal olarak temini tamamen kullanıcının sorumluluğundadır."
+        ]
+      },
+      {
+        "no": 3,
+        "baslik": "3. Donanım, İşletim Sistemi ve Kurumsal BT Kısıtlamaları",
+        "paragraf": "Kullanıcının bilgisayar donanımının yetersizliği (işlemci, bellek/RAM, ekran kartı/GPU, disk alanı), sürücü uyumsuzlukları, bozuk işletim sistemi veya CAD kurulumları, diğer üçüncü taraf CAD eklentileriyle çakışmalar, antivirüs/güvenlik duvarı engellemeleri, kurumsal ağ/proxy kısıtlamaları veya yönetici yetkisi eksikliğinden kaynaklanan çalışmama, yavaşlama veya beklenmedik kapanma durumlarından FiNeTCAD sorumlu değildir."
+      },
+      {
+        "no": 4,
+        "baslik": "4. Mühendislik, Metraj, Hakediş ve Çıktı Doğrulama Sorumluluğu",
+        "ogeler": [
+          "FiNeTCAD tarafından üretilen tüm çizimler, koordinat/projeksiyon ve jeoit dönüşümleri, güzergah/profil/dever hesapları, yüzey ve kesit modelleri, KML/KMZ/NCZ/KTB/LandXML dışa aktarımları, DSM/DTM yüzeyleri, otomatik veya manuel zemin temizliği çıktıları, nokta bulutu (LAS) sınıflandırma ve GPU temizlik ürünleri, Drone PPK/GNSS/EXIF/XMP konumlamaları, fotogrametrik ortofoto/DSM/LAS çıktıları, 3B görselleştirme paketleri (FBX/GLB), kazı-dolgu metrajları ve hakediş icmalleri yardımcı mühendislik çıktısı niteliğindedir.",
+          "Bu çıktıların yürürlükteki şartnamelere, projeye, koordinat sistemine (EPSG), jeoit modeline ve saha gerçekliğine uygunluğunun nihai kontrolü, doğrulanması ve onaylanması münhasıran yetkili mühendis ile kullanıcı kuruma aittir.",
+          "Otomatik filtreleme, renk/bitki sınıflandırması, PPK/GNSS çözümü, enterpolasyon, seyreltme (karelaj/gridleme) veya format dönüşümü sırasında oluşabilecek küçük sapmaların, eksik ya da hatalı girdilerin, yanlış koordinat sistemi/jeoit seçiminin, bozuk çizim geometrisinin ya da saha kontrolü yapılmadan kullanılan çıktıların yol açabileceği proje hatası, ihale/hakediş uyuşmazlığı, saha imalat zararı, gecikme cezası veya üçüncü kişi taleplerinden FiNeTCAD hiçbir şekilde sorumlu tutulamaz."
+        ]
+      },
+      {
+        "no": 5,
+        "baslik": "5. Fotogrametri, İHA Uçuş İzinleri ve Mevzuat Sorumluluğu",
+        "ogeler": [
+          "İnsansız Hava Aracı (İHA/Drone) uçuş izinlerinin alınması (SHGM), hava fotoğrafı çekim, üretim ve yayın izinlerinin temini (Harita Genel Müdürlüğü ve ilgili kamu kurumları), uçuşa yasak veya askerî/güvenlik bölgelerine riayet edilmesi ile çekim alanında üçüncü kişilerin özel hayat ve mülkiyet haklarının korunması tamamen kullanıcının ve veri sahibi kurumun sorumluluğundadır.",
+          "Fotogrametrik, PPK veya nokta bulutu tabanlı üretilen harita, ortofoto, DSM/DTM, kesit ve hacim çıktılarının resmî kurumlara sunulması hâlinde, bu çıktıların Büyük Ölçekli Harita ve Harita Bilgileri Üretim Yönetmeliği (BÖHHBÜY) ve ilgili ulusal/uluslararası standartlara uygunluğunun tescili ile yasal mühendislik sorumluluğu münhasıran yetkili harita mühendisine ve kullanıcı kuruma aittir."
+        ]
+      },
+      {
+        "no": 6,
+        "baslik": "6. Yerel İşleme, Bulut Fotogrametri Hizmetleri ve Veri Güvenliği",
+        "ogeler": [
+          "Yerel Masaüstü İşleme: FiNeTCAD masaüstü eklentisi içerisindeki CAD, DSM/Ortofoto okuma, zemin temizliği (DSM→DTM), nokta bulutu (LAS) GPU önizleme/sınıflandırma, Drone PPK, yerel fotogrametri işleme ve 3B dışa aktarım (FBX/GLB) araçları verileri kullanıcının kendi bilgisayarında yerel olarak işler; ham fotoğraf, GNSS/RINEX verisi, harita, nokta bulutu veya çizim dosyaları FiNeTCAD sunucularına gönderilmez.",
+          "İsteğe Bağlı Bulut / GPU Fotogrametri ve Proje Servisleri: Kullanıcının kendi tercihiyle bulut tabanlı GPU fotogrametri işleme (NodeODM API) veya bulut proje/hakediş servislerini kullanması hâlinde, yüklenen fotoğraf, YKN/GCP, GNSS/PPK, proje verisi ve oluşturulan çıktılar yalnızca ilgili hizmetin yerine getirilmesi amacıyla izole sunucularda işlenir. Fotogrametri bulut işleme dosyaları geçici saklama süresi sonunda (veya kullanıcının silme talebiyle) sistemden otomatik ve kalıcı olarak silinir.",
+          "Veri Sorumluluğu ve Hukuka Uygunluk (KVKK): Bulut servislerine yüklenen veri, belge ve görüntüler açısından kullanıcı/kurum 6698 sayılı KVKK kapsamında \"Veri Sorumlusu\", FiNeTCAD ise yalnızca kullanıcının talimatı doğrultusunda teknik işlem gerçekleştiren \"Veri İşleyen\" sıfatını taşır."
+        ]
+      },
+      {
+        "no": 7,
+        "baslik": "7. Veri Yedekleme ve Dosya Güvenliği",
+        "paragraf": "Herhangi bir FiNeTCAD komutunu, yerinde EXIF güncellemesini veya bulut işlemini başlatmadan önce ilgili .dwg, .xlsx, .xml, .ncz, .ktb, .tif, .las, .fbx, .glb, ham drone fotoğrafları, GNSS/RINEX kayıtları ve tüm proje dosyalarının güncel yedeğini almak kullanıcının sorumluluğundadır. Elektrik kesintisi, sistem çökmesi, disk arızası, internet kesintisi, bulut saklama süresinin dolması veya beklenmedik CAD hataları nedeniyle meydana gelebilecek veri kaybı veya dosya bozulmalarından FiNeTCAD sorumlu değildir."
+      },
+      {
+        "no": 8,
+        "baslik": "8. Lisans Kullanımı, Cihaz Bağlama ve Güvenlik Kuralları",
+        "ogeler": [
+          "Ücretsiz ve Beta araçlar dâhil tüm araçların kullanımı aktif FiNeTCAD üyeliğine ve cihaz eşleştirmesine tabidir.",
+          "Bireysel lisanslar aynı anda yalnızca 1 (bir) aktif bilgisayarda kullanılabilir. Kullanıcı, yılda en fazla 3 (üç) kez lisansını başka bir bilgisayara aktarabilir; yeni bilgisayarda etkinleştirme yapıldığında önceki bilgisayardaki oturum ve erişim otomatik olarak sonlandırılır.",
+          "Çevrimdışı kullanım belirli bir süreyle sınırlıdır; sürenin yenilenmesi için internet bağlantısı üzerinden doğrulama gerekir. Sistem saatinin kasıtlı olarak geri alınması durumunda erişim otomatik kilitlenir.",
+          "Hesap bilgilerinin paylaşılması, lisans koruma mekanizmalarının atlatılmaya çalışılması, tersine mühendislik, kaynak kod çözümü, izinsiz çoğaltma/dağıtım veya bulut servislerine yönelik kötüye kullanım tespit edildiğinde FiNeTCAD hesabı ve ilgili cihazı tek taraflı olarak askıya alma veya sonlandırma hakkını saklı tutar."
+        ]
+      },
+      {
+        "no": 9,
+        "baslik": "9. Beta, Ücretsiz Araçlar ve Hizmet Değişiklikleri",
+        "paragraf": "FiNeTCAD; ücretsiz veya Beta statüsündeki araçların kapsamını, kullanım koşullarını, arayüzünü, paket içeriğini veya bulut işleme kotalarını önceden bildirimde bulunmaksızın güncelleme, ücretli pakete dahil etme veya sonlandırma hakkına sahiptir. Planlı bakım çalışmaları, sunucu sağlayıcı kesintileri veya mücbir sebepler kaynaklı geçici erişim kesintileri sözleşme ihlali sayılmaz."
+      },
+      {
+        "no": 10,
+        "baslik": "10. Sorumluluğun Sınırlandırılması",
+        "paragraf": "Yürürlükteki zorunlu hukuk kurallarının izin verdiği azami ölçüde; FiNeTCAD, yazılımın veya bulut hizmetlerinin kullanımından ya da kullanılamamasından doğan dolaylı, arızi veya netice zararlardan (kâr kaybı, iş durması, şantiye gecikmesi, itibar veya veri kaybı dâhil) sorumlu değildir. FiNeTCAD'in herhangi bir hukuki nedene dayanan toplam mali sorumluluğu, her halükârda kullanıcının uyuşmazlığa konu ilgili lisans/hizmet dönemi için FiNeTCAD'e fiilen ödediği toplam bedel ile sınırlıdır (ücretsiz/Beta kullanımda bu üst sınır sıfırdır)."
+      },
+      {
+        "no": 11,
+        "baslik": "11. Fikri Mülkiyet, Bağımsız Açık Kaynak Bileşenler ve Harici İşlem Motorları",
+        "ogeler": [
+          "FiNeTCAD Hakları: FiNeTCAD markası, logosu, kaynak kodları, arayüz tasarımları, veritabanı yapısı ve dokümantasyon üzerindeki tüm fikri ve sınai mülkiyet hakları FiNeTCAD'e aittir. Kullanıcıya yalnızca yürürlükteki lisansı süresince sınırlı, devredilemez ve münhasır olmayan kullanım hakkı tanınır.",
+          "Bağımsız Açık Kaynak Motorlar (Bağımsız Program İlkesi): FiNeTCAD, belirli mühendislik iş akışlarında bağımsız açık kaynak yazılımlarla — örneğin yerel veya bulut fotogrametri işleme için OpenDroneMap / NodeODM (AGPL-3.0) ve PPK/GNSS çözümleme için RTKLIB (BSD-2-Clause) — dış komut satırı (CLI) veya HTTP API arayüzleri üzerinden birlikte çalışabilir.",
+          "Ayrı Lisans ve Ücretsiz Erişim: Söz konusu açık kaynak motorlar FiNeTCAD yazılımının bir parçası, gömülü bileşeni veya türev eseri değildir; ilgili hak sahiplerinin kendi açık kaynak lisans koşullarına tabidir ve kullanıcı tarafından doğrudan resmî kaynaklarından (github.com/OpenDroneMap/ODM, github.com/OpenDroneMap/NodeODM, github.com/tomojitakasu/RTKLIB) ücretsiz olarak edinilebilir.",
+          "Ücretlendirme Kapsamı: FiNeTCAD lisans bedeli yalnızca FiNeTCAD arayüzü, iş akışı otomasyonu, veri dönüştürme ve AutoCAD Civil 3D entegrasyon yazılımını kapsar; bulut işleme paketleri veya kredileri ise GPU sunucu barındırma, API yönetimi, depolama ve veri aktarımı hizmeti karşılığı sunulur."
+        ]
+      },
+      {
+        "no": 12,
+        "baslik": "12. Güncellemeler ve Yetkili Hukuk",
+        "paragraf": "FiNeTCAD, bu koşulları mevzuat veya ürün değişikliklerine göre güncelleyebilir; güncellenen metinler web sitesinde ve portalda yayımlandığı tarihte yürürlüğe girer. Zorunlu sürüm güncellemelerinde FiNeTCAD araçlarına erişim, güncel metnin kullanıcı tarafından onaylanmasına kadar geçici olarak bekletilebilir. İşbu koşullardan doğacak uyuşmazlıklarda Türkiye Cumhuriyeti hukuku uygulanır."
+      }
+    ]
+  },
+  "en": {
+    "baslik": "FiNeTCAD Terms of Use and Disclaimer",
+    "guncelleme_ozeti": "Our terms have been updated for local/cloud photogrammetry (OpenDroneMap / NodeODM), Drone PPK, LAS point cloud processing, and independent open-source engine principles. Accepting the updated terms is required to continue using FiNeTCAD tools.",
+    "giris": "By registering on the FiNeTCAD web portal, or by downloading, installing, or using FiNeTCAD desktop add-ins, software, or cloud services, you confirm that you have read, understood, and accepted the following terms.",
+    "maddeler": [
+      {
+        "no": 1,
+        "baslik": "1. Nature of Software & \"AS-IS\" Provision",
+        "paragraf": "FiNeTCAD is an independent auxiliary CAD add-in and cloud platform designed to assist surveying, civil, infrastructure engineering, photogrammetry, PPK/GNSS positioning, and 3D visualization workflows. The software and related services are provided \"AS-IS\" and \"AS AVAILABLE\" without any express or implied warranty of uninterrupted or error-free operation."
+      },
+      {
+        "no": 2,
+        "baslik": "2. Third-Party Software, Formats & Version Changes",
+        "ogeler": [
+          "FiNeTCAD interoperates with independent third-party software (Autodesk AutoCAD Civil 3D, Microsoft Windows, .NET runtime, Microsoft Excel, Google Earth, NetCAD) and file formats (LandXML, KML/KMZ, NCZ, KTB, GeoTIFF, LAS/LAZ, RINEX/MRK, FBX, glTF/GLB).",
+          "FiNeTCAD is an independent software platform and is not an official product, partner, or affiliate of Autodesk, AutoCAD, Civil 3D, NetCAD, DJI, or any other third-party trademark holder.",
+          "FiNeTCAD cannot be held legally or financially liable if third-party vendors remove APIs, change runtimes, alter formats, or restrict add-in access in future releases. Obtaining valid third-party licenses is solely the user's responsibility."
+        ]
+      },
+      {
+        "no": 3,
+        "baslik": "3. Hardware, Operating System & Corporate IT Restrictions",
+        "paragraf": "FiNeTCAD is not responsible for crashes, slowdowns, or failures caused by insufficient hardware (CPU, RAM, GPU, storage), driver conflicts, damaged OS/CAD installations, third-party add-in conflicts, antivirus/firewall blocks, corporate network/proxy restrictions, or lack of administrator privileges."
+      },
+      {
+        "no": 4,
+        "baslik": "4. Engineering, Quantities, Progress Payments & Output Verification",
+        "ogeler": [
+          "All drawings, coordinate/projection and geoid transforms, alignment/profile/superelevation calculations, surfaces, cross-sections, KML/KMZ/NCZ/KTB/LandXML exports, DSM/DTM surfaces, automatic/manual ground filtering outputs, LAS point cloud classification and GPU cleaning outputs, Drone PPK/GNSS/EXIF/XMP coordinates, photogrammetric orthophotos/DSMs/LAS, 3D packages (FBX/GLB), earthwork quantities, and payment summaries are auxiliary engineering outputs.",
+          "Final verification, compliance with specifications/EPSG/geoid models/field reality, and formal sign-off rest exclusively with the licensed engineer and user organization."
+        ]
+      },
+      {
+        "no": 5,
+        "baslik": "5. Photogrammetry, UAV Flight Permits & Regulatory Compliance",
+        "ogeler": [
+          "Obtaining UAV/drone flight permits (SHGM or applicable aviation authorities), aerial imaging/publication authorizations, complying with no-fly/restricted zones, and protecting third-party privacy and property rights are solely the user's responsibility.",
+          "Compliance of photogrammetric, PPK, or point-cloud deliverables with official mapping regulations (including BÖHHBÜY in Türkiye or local equivalents) rests exclusively with the licensed surveying engineer and user organization."
+        ]
+      },
+      {
+        "no": 6,
+        "baslik": "6. Local Processing, Optional Cloud Processing & Data Security",
+        "ogeler": [
+          "Local Desktop Processing: Desktop CAD, GeoTIFF DSM/Orthophoto reading, ground filtering (DSM→DTM), LAS GPU preview/classification, Drone PPK, local photogrammetry, and 3D export (FBX/GLB) tools process data locally on the user's computer; raw drone imagery, GNSS/RINEX logs, maps, or drawings are not sent to FiNeTCAD servers.",
+          "Optional Cloud / GPU Services: If the user elects to use cloud GPU photogrammetry (NodeODM API) or project/payment services, uploaded files are processed on isolated servers strictly to deliver the requested service, and temporary photogrammetry files are automatically purged after the retention window.",
+          "Data Protection (KVKK): For user-uploaded cloud data, the user/organization acts as the \"Data Controller\" and FiNeTCAD acts solely as the \"Data Processor\" executing user instructions."
+        ]
+      },
+      {
+        "no": 7,
+        "baslik": "7. Data Backup & File Safety",
+        "paragraf": "Users are solely responsible for backing up all .dwg, .xlsx, .xml, .ncz, .ktb, .tif, .las, .fbx, .glb, raw imagery, GNSS/RINEX files, and project files before running any command, in-place EXIF update, or cloud job."
+      },
+      {
+        "no": 8,
+        "baslik": "8. Licensing, Device Binding & Security Rules",
+        "paragraf": "All tools (including Free and Beta tools) require an active FiNeTCAD account and device binding. Individual licenses run on 1 active PC at a time (up to 3 device transfers per year; activating on a new PC suspends the previous PC). Offline grace periods are limited, and system clock rollback locks access. Account sharing, reverse engineering, or abuse may result in immediate suspension."
+      },
+      {
+        "no": 9,
+        "baslik": "9. Beta, Free Tools & Service Changes",
+        "paragraf": "FiNeTCAD may modify, move to paid plans, or discontinue Free/Beta tools, package contents, or cloud processing quotas without prior notice."
+      },
+      {
+        "no": 10,
+        "baslik": "10. Limitation of Liability",
+        "paragraf": "To the maximum extent permitted by mandatory law, FiNeTCAD is not liable for indirect, incidental, or consequential damages. Total aggregate liability is capped at the amount actually paid by the user for the relevant license/service period (zero for Free/Beta use)."
+      },
+      {
+        "no": 11,
+        "baslik": "11. Intellectual Property, Independent Open-Source Components & External Engines",
+        "ogeler": [
+          "FiNeTCAD Rights: All intellectual property rights in the FiNeTCAD brand, logo, source code, UI, and documentation belong to FiNeTCAD.",
+          "Independent Open-Source Engines: FiNeTCAD may interoperate with independent open-source software — such as OpenDroneMap / NodeODM (AGPL-3.0) for local or cloud photogrammetry and RTKLIB (BSD-2-Clause) for PPK/GNSS solving — exclusively via external command-line (CLI) or HTTP API interfaces.",
+          "Separate Licenses & Free Access: Such open-source engines are not part of or derivative works of FiNeTCAD; they remain governed by their respective open-source licenses and can be obtained free of charge from their official repositories (github.com/OpenDroneMap/ODM, github.com/OpenDroneMap/NodeODM, github.com/tomojitakasu/RTKLIB).",
+          "Scope of Fees: FiNeTCAD license fees cover only FiNeTCAD's UI, automation, conversion, and Civil 3D integration software; cloud processing plans or credits cover GPU server hosting, API management, storage, and data transfer services."
+        ]
+      },
+      {
+        "no": 12,
+        "baslik": "12. Updates & Governing Law",
+        "paragraf": "FiNeTCAD may update these terms as needed; updated terms take effect upon publication. Access to tools may be paused during mandatory version updates until the user accepts the updated terms. These terms are governed by the laws of the Republic of Türkiye."
+      }
+    ]
+  }
+}
