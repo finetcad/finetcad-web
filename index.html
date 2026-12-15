@@ -362,8 +362,8 @@
       margin-bottom: 26px;
     }
     .pkg-logo-tile {
-      width: 318px;
-      flex: 0 1 318px;
+      width: 356px;
+      flex: 0 1 356px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -389,9 +389,9 @@
       border-color: rgba(14, 165, 233, 0.58);
     }
     .pkg-logo-tile img {
-      width: 68px;
-      height: 68px;
-      border-radius: 13px;
+      width: 92px;
+      height: 92px;
+      border-radius: 15px;
       object-fit: contain;
       background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
       padding: 5px;
@@ -692,8 +692,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
         </div>
-        <div class="marquee-hint" data-tr="Detayları görmek için kartın üzerine gelin • Kullanım kılavuzu ve video için tıklayın"
-             data-en="Hover over a card for a quick summary • Click for usage guide &amp; video">
+        <div class="marquee-hint" data-tr="Detayları görmek için kartın üzerine gelin • Oklarla veya Shift+Tekerlek ile kaydırın • Kılavuz için tıklayın"
+             data-en="Hover over a card for a quick summary • Scroll with arrows or Shift+Wheel • Click for guide">
           Detayları görmek için kartın üzerine gelin • Kullanım kılavuzu ve video için tıklayın
         </div>
       </div>
@@ -1152,11 +1152,17 @@
 
       wrap.addEventListener("wheel", (e) => {
         if (marqueeState.staticMode) return;
-        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        if (!delta) return;
-        e.preventDefault();
-        marqueeState.paused = true;
-        marqueeState.targetDelta += delta * 1.15;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+          e.preventDefault();
+          marqueeState.paused = true;
+          marqueeState.targetDelta += e.deltaX * 1.1;
+          return;
+        }
+        if (e.shiftKey && Math.abs(e.deltaY) > 2) {
+          e.preventDefault();
+          marqueeState.paused = true;
+          marqueeState.targetDelta += e.deltaY * 1.1;
+        }
       }, { passive: false });
 
       function tick(now) {
@@ -1269,10 +1275,14 @@
               ? `<span class="tag">${tr ? "Tam Paket" : "Full Suite"}</span>`
               : `<span class="tag mono">${p.arac_sayisi} ${tr ? "Araç" : "Tools"}</span>`);
 
+        const ustRozetHtml = p.kod === "BETA"
+          ? `<span class="tag green">${tr ? "Aktif" : "Active"}</span>`
+          : (p.one_cikan ? `<span class="tag">${tr ? "Tam Paket" : "Full Suite"}</span>` : "");
+
         card.innerHTML = `
           <div class="card-top">
             <h3>${escHtml(ad)}</h3>
-            ${rozetHtml}
+            ${ustRozetHtml}
           </div>
           <div class="plan-price">${escHtml(fiyat)}</div>
           <div class="plan-summary">${escHtml(kisa)}</div>
@@ -1361,14 +1371,19 @@
         <h4>${tr ? "Hedef Kullanıcı Profili" : "Target Audience"}</h4>
         <p>${escHtml(hedef)}</p>
         <h4>${tr ? "Dahil Olan Araçlar (Kılavuz için tıklayın)" : "Included Tools (Click for guide)"}</h4>
-        <div class="chip-row">
-          ${(p.araclar || []).map(ak => {
+        <div class="chip-row" id="pkgModalToolsRow">
+          ${(p.araclar || []).map((ak, idx) => {
             const a = aracBul(ak);
             const aAd = a ? (tr ? a.ad_tr : a.ad_en) : ak;
-            return `<button type="button" class="pkg-tool-btn" data-open-tool="${escHtml(ak)}"><span>${escHtml(aAd)}</span></button>`;
+            return `<button type="button" class="pkg-tool-btn" data-open-tool="${escHtml(ak)}"><img id="pkgToolIco_${idx}" alt="${escHtml(aAd)}" style="width:24px;height:24px;border-radius:5px;object-fit:contain;background:var(--bg);padding:2px;border:1px solid var(--border);flex-shrink:0;" /><span>${escHtml(aAd)}</span></button>`;
           }).join("")}
         </div>
       `;
+      (p.araclar || []).forEach((ak, idx) => {
+        const a = aracBul(ak);
+        const icoEl = document.getElementById("pkgToolIco_" + idx);
+        if (icoEl) applyIconFallback(icoEl, a ? a.logo : (ak + ".png"), a ? a.web_yedek_logo : "");
+      });
       body.querySelectorAll("[data-open-tool]").forEach(b => {
         b.addEventListener("click", () => aracModalAc(b.getAttribute("data-open-tool")));
       });
