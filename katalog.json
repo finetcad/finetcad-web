@@ -45,24 +45,23 @@
         "Komutu çalıştırın (FNT_3DPOINT).",
         "Çizimden bir veya birden fazla 3D Polyline seçin.",
         "Başlangıç nokta numarası, açıklama ve hedef nokta grubunu belirleyin.",
-        "Oluştur'a basarak kotlu COGO noktalarını çizime ekleyin."
+        "Oluştur'a basarak COGO noktalarını ekleyin."
       ],
       "kilavuz_en": [
         "Run FNT_3DPOINT.",
         "Select one or more 3D Polylines in Model Space.",
-        "Set starting point number, raw description, and target point group.",
-        "Click Create to generate elevated COGO points."
+        "Set starting point number, description, and point group.",
+        "Click Create to generate COGO points."
       ],
-      "formatlar": "DWG, 3D Polyline → Civil 3D COGO Point",
+      "formatlar": "DWG, 3D Polyline -> Civil 3D COGO Point",
       "paketler": [
         "UCRETSIZ",
         "STANDART",
         "PREMIUM_C3D",
         "PREMIUM_NET",
+        "PREMIUM_FOTOGR",
         "PREMIUM_XL",
         "PREMIUM_XXL",
-        "ALTYAPI_BIREYSEL",
-        "ALTYAPI_KURUMSAL",
         "BETA"
       ],
       "video_url": "https://www.youtube.com/@FiNeTCAD"
@@ -88,12 +87,12 @@
         "FNT_NOKTAEDITOR ile pencereyi açın.",
         "Nokta grubu veya arama kutusuyla noktaları süzün.",
         "Hücrelerde kot, açıklama veya UDP değerlerini toplu güncelleyin.",
-        "Uygula diyerek değişiklikleri Civil 3D çizimine işleyin."
+        "Uygula diyerek değişiklikleri çizime işleyin."
       ],
       "kilavuz_en": [
         "Launch FNT_NOKTAEDITOR.",
         "Filter points by point group or search box.",
-        "Bulk-edit elevations, raw descriptions, or UDPs in the grid.",
+        "Bulk-edit elevations, descriptions, or UDPs in the grid.",
         "Click Apply to commit changes to Civil 3D."
       ],
       "formatlar": "Civil 3D COGO Points, Point Groups, UDP",
@@ -132,7 +131,7 @@
       "kilavuz_en": [
         "Open FNT_KESITYONET.",
         "Pick Alignment and Sample Line Group.",
-        "Check target surfaces and assign section styles.",
+        "Check target surfaces and assign styles.",
         "Click Apply to update all sample lines."
       ],
       "formatlar": "Civil 3D Alignment, Sample Line Group, TinSurface",
@@ -173,7 +172,7 @@
         "Select section polylines or layers.",
         "Enter surface name to generate 3D breaklines and TinSurface."
       ],
-      "formatlar": "Section View 2D Lines → 3D Polyline, TinSurface",
+      "formatlar": "Section View 2D Lines -> 3D Polyline, TinSurface",
       "paketler": [
         "STANDART",
         "PREMIUM_C3D",
@@ -190,8 +189,8 @@
       "kategori_tr": "Kesit",
       "kategori_en": "Section",
       "sira": 30,
-      "ad_tr": "Kesit ⇄ Plan",
-      "ad_en": "Section ⇄ Plan Two-Way",
+      "ad_tr": "Kesit-Plan",
+      "ad_en": "Section-Plan Two-Way",
       "logo": "FNT_KESITPLAN.png",
       "web_yedek_logo": "SectionPlanTwoWay_64x64.png",
       "yayin_durumu": "Aktif",
@@ -204,15 +203,15 @@
         "FNT_KESITPLAN aracını başlatın.",
         "Güzergâh ve enkesit grubunu belirleyin.",
         "Plan → Kesit veya Kesit → Plan modunu seçip ekranda noktaya tıklayın.",
-        "Karşılık gelen noktaya otomatik odaklanıp kot/ofseti kontrol edin."
+        "Karşılık gelen noktaya otomatik odaklanın."
       ],
       "kilavuz_en": [
         "Run FNT_KESITPLAN.",
         "Select Alignment and Section View group.",
-        "Choose Plan → Section or Section → Plan mode and click a point.",
-        "Inspect the projected location and elevation/offset automatically."
+        "Choose Plan→Section or Section→Plan mode and click a point.",
+        "Inspect the projected location automatically."
       ],
-      "formatlar": "Civil 3D Plan ⇄ Section View",
+      "formatlar": "Civil 3D Plan <-> Section View",
       "paketler": [
         "PREMIUM_C3D",
         "PREMIUM_XL",
@@ -241,14 +240,14 @@
       "kilavuz_tr": [
         "FNT_GUZERGAH_EDITOR penceresini açın.",
         "Mevcut bir Civil 3D Alignment seçin veya CSV/Excel'den PI tablosu yükleyin.",
-        "Yarıçap, klotoid ve hız kurallarını tablo üzerinden düzenleyin.",
+        "Yarıçap, klotoid ve hız kurallarını düzenleyin.",
         "Çizime Aktar/Güncelle ile Civil 3D güzergâhını oluşturun."
       ],
       "kilavuz_en": [
         "Open FNT_GUZERGAH_EDITOR.",
-        "Pick an existing Alignment or import a PI table from CSV/Excel.",
-        "Edit radii, spirals, and design rules in the table.",
-        "Click Apply to create or update the Civil 3D alignment."
+        "Pick an existing Alignment or import PI table from CSV/Excel.",
+        "Edit radii, spirals, and design rules.",
+        "Apply to create or update the Civil 3D alignment."
       ],
       "formatlar": "Civil 3D Alignment, CSV, TXT, Excel, Polyline",
       "paketler": [
@@ -359,15 +358,15 @@
         "FNT_IMPORT_NOKTA aracını açın.",
         "Dosya Ekle ile bir veya daha fazla koordinat dosyası seçin.",
         "Sütun düzenini (P, X, Y, Z, D, UDP) ve hedef tipi (COGO/CAD) belirleyin.",
-        "İçe Aktar ile noktaları çizime ekleyin."
+        "İçe Aktar ile çizime ekleyin."
       ],
       "kilavuz_en": [
         "Open FNT_IMPORT_NOKTA.",
-        "Add one or more coordinate files.",
+        "Add one or more point files.",
         "Configure column order (P, X, Y, Z, D, UDP) and target type (COGO/CAD).",
-        "Click Import to insert into the drawing."
+        "Click Import to insert into drawing."
       ],
-      "formatlar": "TXT, CSV, NCN, XLSX → Civil 3D COGO / CAD",
+      "formatlar": "TXT, CSV, NCN, XLSX -> Civil 3D COGO / CAD",
       "paketler": [
         "PREMIUM_C3D",
         "PREMIUM_NET",
@@ -390,8 +389,8 @@
       "web_yedek_logo": "SurfaceExport_64x64.png",
       "yayin_durumu": "Aktif",
       "tekil_satis": true,
-      "ribbon_ozet_tr": "Seçilen TIN yüzeylerini düzenli dosya adlarıyla toplu LandXML aktarır.",
-      "ribbon_ozet_en": "Batch-export selected TIN surfaces cleanly to individual LandXML files.",
+      "ribbon_ozet_tr": "Seçilen TIN yüzeylerini ve güzergâhları düzenli adlarla toplu LandXML aktarır.",
+      "ribbon_ozet_en": "Batch-export selected TIN surfaces and alignments cleanly to LandXML.",
       "web_icerik_tr": "Çizimdeki TIN yüzeylerini klasör hiyerarşisiyle listeleyerek seçilenleri tek seferde temiz dosya adlarıyla ayrı ayrı veya toplu LandXML (.xml) formatında dışa aktarır; nokta/üçgen istatistiklerini sunar.",
       "web_icerik_en": "Displays drawing TIN surfaces in a folder tree and batch-exports selected surfaces into cleanly named LandXML (.xml) files with point and triangle statistics.",
       "kilavuz_tr": [
@@ -406,7 +405,7 @@
         "Choose destination folder and naming rule.",
         "Click Export to write LandXML files."
       ],
-      "formatlar": "Civil 3D TinSurface → LandXML (.xml)",
+      "formatlar": "Civil 3D TinSurface -> LandXML (.xml)",
       "paketler": [
         "STANDART",
         "PREMIUM_C3D",
@@ -445,7 +444,7 @@
         "Configure output columns and file format.",
         "Click Export to save."
       ],
-      "formatlar": "Civil 3D COGO / CAD → TXT, CSV, NCN, XLSX",
+      "formatlar": "Civil 3D COGO / CAD -> TXT, CSV, NCN, XLSX",
       "paketler": [
         "PREMIUM_C3D",
         "PREMIUM_NET",
@@ -468,7 +467,7 @@
       "web_yedek_logo": "ExportKMLKMZ_64x64.png",
       "yayin_durumu": "Aktif",
       "tekil_satis": true,
-      "ribbon_ozet_tr": "Çizim, güzergâh, tarama ve COGO noktalarını hassas KML/KMZ olarak dışa aktarır.",
+      "ribbon_ozet_tr": "Çizim, güzergâh, tarama ve COGO noktalarını hassas KML/KMZ olarak Google Earth'e aktarır.",
       "ribbon_ozet_en": "Export alignments, geometry, hatches, and COGO points to lightweight KML/KMZ.",
       "web_icerik_tr": "ITRF96 / TUREF ve UTM projeksiyonlarındaki çizim elemanlarını, güzergâh kilometre etiketlerini, tarama dolgu alanlarını ve COGO noktalarını yüksek hassasiyetle hafif KML/KMZ dosyalarına dönüştürür.",
       "web_icerik_en": "Converts georeferenced geometry, alignment station labels, translucent hatch polygons, and COGO points from ITRF96/UTM into lightweight Google Earth KML/KMZ files.",
@@ -476,15 +475,15 @@
         "FNT_EXPORTKML penceresini açın.",
         "Koordinat sistemini (EPSG / ITRF96 / UTM) seçin.",
         "Aktarılacak katmanları, güzergâhları veya ekrandan objeleri seçin.",
-        "KML/KMZ Oluştur diyerek dışa aktarın."
+        "KML/KMZ Oluştur diyerek Google Earth'te açın."
       ],
       "kilavuz_en": [
         "Launch FNT_EXPORTKML.",
         "Select coordinate system (EPSG / ITRF96 / UTM).",
         "Pick layers, alignments, or screen objects.",
-        "Click Export KML/KMZ to save."
+        "Click Export KML/KMZ and open in Google Earth."
       ],
-      "formatlar": "DWG, Alignment, Hatch, COGO → KML, KMZ",
+      "formatlar": "DWG, Alignment, Hatch, COGO -> KML, KMZ",
       "paketler": [
         "STANDART",
         "PREMIUM_C3D",
@@ -501,29 +500,27 @@
       "kategori_tr": "NCZ / KTB",
       "kategori_en": "NCZ / KTB",
       "sira": 10,
-      "ad_tr": ".NCZ İki Yönlü Aktarım",
-      "ad_en": ".NCZ Bidirectional Transfer",
+      "ad_tr": "NetCAD (.NCZ) Aktarım",
+      "ad_en": "NetCAD (.NCZ) Transfer",
       "logo": "FNT_NCZ.png",
       "web_yedek_logo": "",
       "yayin_durumu": "Aktif",
       "tekil_satis": true,
-      "ribbon_ozet_tr": ".NCZ çizim dosyalarını doğrudan Civil 3D'ye aktarır ve DWG'yi .NCZ olarak kaydeder.",
-      "ribbon_ozet_en": "Import .NCZ drawings directly into Civil 3D and export DWG to .NCZ.",
+      "ribbon_ozet_tr": "NetCAD .NCZ çizimlerini doğrudan Civil 3D'ye aktarır ve DWG'yi .NCZ olarak kaydeder.",
+      "ribbon_ozet_en": "Import NetCAD .NCZ drawings directly into Civil 3D and export DWG to .NCZ.",
       "web_icerik_tr": ".NCZ çizim dosyalarını katman, renk, çizgi tipi, yazı, nokta ve çoklu çizgi yapılarıyla harici dönüştürücüye gerek kalmadan doğrudan Civil 3D'ye okur; Civil 3D çizimlerini standart .NCZ formatında dışa aktarır.",
       "web_icerik_en": "Reads .NCZ drawing files directly into Civil 3D preserving layers, colors, linetypes, texts, points, and polylines without external converters, and exports Civil 3D drawings to .NCZ.",
       "kilavuz_tr": [
         "FNT_NCZ aracını açın.",
         "İçe Aktar veya Dışa Aktar sekmesini seçin.",
-        "İçe aktarımda .NCZ dosyasını ve katman filtresini seçip çizime alın.",
-        "Dışa aktarımda objeleri seçip .NCZ olarak kaydedin."
+        "İçe aktarımda .NCZ dosyasını ve katman filtresini seçip çizime alın; dışa aktarımda objeleri seçip .NCZ kaydedin."
       ],
       "kilavuz_en": [
         "Run FNT_NCZ.",
         "Choose Import or Export tab.",
-        "Pick an .NCZ file and layer filters to import into Civil 3D.",
-        "Or select drawing entities to export as .NCZ."
+        "Pick an .NCZ file and layer filters to import, or select drawing entities to save as .NCZ."
       ],
-      "formatlar": ".NCZ ⇄ AutoCAD Civil 3D DWG",
+      "formatlar": "NetCAD .NCZ <-> AutoCAD Civil 3D DWG",
       "paketler": [
         "STANDART",
         "PREMIUM_NET",
@@ -540,16 +537,16 @@
       "kategori_tr": "NCZ / KTB",
       "kategori_en": "NCZ / KTB",
       "sira": 20,
-      "ad_tr": ".KTB Güzergâh Aktarımı",
-      "ad_en": ".KTB Alignment Transfer",
+      "ad_tr": "NetCAD (.KTB) Aktarım",
+      "ad_en": "NetCAD (.KTB) Transfer",
       "logo": "FNT_KTB.png",
       "web_yedek_logo": "",
       "yayin_durumu": "Aktif",
       "tekil_satis": true,
-      "ribbon_ozet_tr": ".KTB yatay güzergâh ve düşey profil dosyalarını Civil 3D ile iki yönlü aktarır.",
-      "ribbon_ozet_en": "Bidirectional transfer of .KTB horizontal/vertical alignments with Civil 3D.",
-      "web_icerik_tr": ".KTB formatındaki yatay güzergâh, kurp, klotoid, kilometre eşitlemesi ve düşey profil verilerini doğrudan Civil 3D Alignment & Profile nesnelerine çevirir veya Civil 3D güzergâhlarını .KTB olarak kaydeder.",
-      "web_icerik_en": "Converts .KTB horizontal alignments, curves, spirals, station equations, and vertical profiles directly to Civil 3D Alignments/Profiles, and exports Civil 3D alignments back to .KTB.",
+      "ribbon_ozet_tr": "NetCAD .KTB güzergâh ve düşey profil dosyalarını Civil 3D ile iki yönlü aktarır.",
+      "ribbon_ozet_en": "Bidirectional transfer of NetCAD .KTB horizontal/vertical alignments with Civil 3D.",
+      "web_icerik_tr": "NetCAD .KTB formatındaki yatay güzergâh, kurp, klotoid, kilometre eşitlemesi ve düşey profil verilerini doğrudan Civil 3D Alignment & Profile nesnelerine çevirir veya Civil 3D güzergâhlarını .KTB olarak kaydeder.",
+      "web_icerik_en": "Converts NetCAD .KTB horizontal alignments, curves, spirals, station equations, and vertical profiles directly to Civil 3D Alignments/Profiles, and exports Civil 3D alignments back to .KTB.",
       "kilavuz_tr": [
         "FNT_KTB penceresini açın.",
         "İçe Aktar ile .KTB dosyasını seçip yatay/düşey nesneleri Civil 3D'de oluşturun.",
@@ -560,7 +557,7 @@
         "Import a .KTB file to build Civil 3D Alignment and Profile objects.",
         "Or export existing Civil 3D Alignments/Profiles to .KTB."
       ],
-      "formatlar": ".KTB ⇄ Civil 3D Alignment & Profile",
+      "formatlar": "NetCAD .KTB <-> Civil 3D Alignment & Profile",
       "paketler": [
         "PREMIUM_NET",
         "PREMIUM_XL",
@@ -587,7 +584,7 @@
       "web_icerik_tr": "Büyük boyutlu drone GeoTIFF DSM (.tif) dosyalarını harici program gerektirmeden okuyarak kare/poligon kırpma, akıllı karelaj analizi ve ortofoto/kabartma doku giydirme seçenekleriyle Civil 3D TinSurface veya LandXML üretir.",
       "web_icerik_en": "Reads large drone GeoTIFF DSM (.tif) files natively with box/polygon clipping, smart grid-step analysis, and orthophoto/hillshade draping to build Civil 3D TinSurface or LandXML.",
       "kilavuz_tr": [
-        "FNT_DSM_YUZEY aracını açın ve DSM (.tif) dosyasını seçin.",
+        "FNT_DSM_YUZEY aracını açın ve DSM (.tif) seçin.",
         "İsteğe bağlı çalışma alanını kare/poligon ile kırpın ve ortofoto bağlayın.",
         "Oto Analiz ile güvenli karelajı ayarlayıp TIN Yüzey veya LandXML üretin."
       ],
@@ -596,7 +593,7 @@
         "Optionally clip by box/polygon and link an orthophoto.",
         "Use Auto Analyze for grid step and build TinSurface or LandXML."
       ],
-      "formatlar": "GeoTIFF (.tif/.tiff) → Civil 3D TinSurface, LandXML",
+      "formatlar": "GeoTIFF (.tif/.tiff) -> Civil 3D TinSurface, LandXML",
       "paketler": [
         "STANDART",
         "PREMIUM_FOTOGR",
@@ -632,7 +629,7 @@
         "Choose an SMRF preset or draw obstacle clean polygons.",
         "Generate DTM Surface or LandXML."
       ],
-      "formatlar": "GeoTIFF DSM / TinSurface → DTM TinSurface, LandXML",
+      "formatlar": "GeoTIFF DSM / TinSurface -> DTM TinSurface, LandXML",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -660,14 +657,14 @@
       "kilavuz_tr": [
         "FNT_RASTER araç çubuğunu açın.",
         "İçe Aktar ile koordinatlı ortofoto ekleyin veya mevcut rasterları tarayın.",
-        "Kare/poligon kırpma, şeffaflık veya mozaik uygulayıp Uygula / Dışa Aktar ile kaydedin."
+        "Kare/poligon kırpma, şeffaflık veya birleştirme yapıp Uygula / Dışa Aktar ile kaydedin."
       ],
       "kilavuz_en": [
         "Open FNT_RASTER toolset.",
         "Import georeferenced orthophotos or scan drawing rasters.",
         "Apply clipping, border transparency, or mosaic and export."
       ],
-      "formatlar": "GeoTIFF, PNG, JPG, BMP ⇄ Civil 3D Raster",
+      "formatlar": "GeoTIFF, PNG, JPG, BMP <-> Civil 3D Raster",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -694,15 +691,15 @@
       "web_icerik_en": "Drapes orthophotos onto DSM or Civil 3D surfaces, merges CAD 3D solids/lines/labels, previews in an interactive 3D viewport, and exports Binary FBX 7.4 / glTF 2.0 (.glb) with OriginShift.json.",
       "kilavuz_tr": [
         "FNT_3B_FBX aracında DSM veya C3D Yüzey ve Ortofoto seçin.",
-        "İsteğe bağlı CAD objelerini seçip sahneye dahil edin.",
-        "3B Önizle ile kontrol edip FBX / GLB olarak dışa aktarın."
+        "İsteğe bağlı CAD objelerini seçip dahil edin.",
+        "3B Önizle ile sahneyi kontrol edip FBX / GLB olarak dışa aktarın."
       ],
       "kilavuz_en": [
         "Pick DSM or C3D Surface and Orthophoto in FNT_3B_FBX.",
         "Optionally select CAD elements to merge.",
         "Inspect in 3D Preview and export FBX / GLB."
       ],
-      "formatlar": "DSM / TinSurface + CAD → Binary FBX 7.4, GLB, JSON",
+      "formatlar": "DSM / TinSurface + CAD -> Binary FBX 7.4, GLB, JSON",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -725,8 +722,8 @@
       "tekil_satis": true,
       "ribbon_ozet_tr": "Doğrudan GPU üzerinde .LAS görüntüler, ExG/RGB ile temizler; TinSurface ve COGO üretir.",
       "ribbon_ozet_en": "View .LAS directly on GPU, clean via ExG/RGB, and build TinSurface or COGO.",
-      "web_icerik_tr": "ASPRS .LAS (v1.0–1.4) nokta bulutlarını DWG'yi şişirmeden (0 KB) doğrudan GPU üzerinde RGB/Sınıf/Kot renkleriyle gösterir; ASPRS sınıf filtresi, ExG yeşil bitki ve RGB damlalık temizliğiyle TinSurface, LandXML, COGO ve temiz .LAS/.CSV üretir.",
-      "web_icerik_en": "Renders ASPRS .LAS (v1.0–1.4) point clouds natively on GPU with 0 KB DWG overhead; supports ASPRS class filters, ExG vegetation & RGB eyedropper cleaning, box/polygon edits, and export to TinSurface, LandXML, COGO, LAS, or CSV.",
+      "web_icerik_tr": "ASPRS .LAS (v1.0–1.4) nokta bulutlarını DWG'yi şişirmeden (0 KB) GPU üzerinde RGB/Sınıf/Kot renkleriyle gösterir; ASPRS sınıf filtresi, ExG yeşil bitki ve RGB damlalık temizliğiyle TinSurface, LandXML, COGO ve temiz .LAS/.CSV üretir.",
+      "web_icerik_en": "Renders ASPRS .LAS (v1.0–1.4) point clouds on GPU with 0 KB DWG overhead; supports ASPRS class filters, ExG vegetation & RGB eyedropper cleaning, box/polygon edits, and export to TinSurface, LandXML, COGO, LAS, or CSV.",
       "kilavuz_tr": [
         "FNT_LAS ile .LAS dosyasını seçip GPU Bulut'u açın.",
         "ASPRS sınıfı, ExG bitki, RGB damlalık veya kare/poligon ile temizlik yapın.",
@@ -737,7 +734,7 @@
         "Clean via ASPRS classes, ExG vegetation, RGB eyedropper, or box/polygon tools.",
         "Build TinSurface, COGO Points, or export cleaned .LAS/.CSV."
       ],
-      "formatlar": "ASPRS .LAS (1.0–1.4) → TinSurface, LandXML, COGO, LAS, CSV",
+      "formatlar": "ASPRS .LAS (1.0-1.4) -> TinSurface, LandXML, COGO, LAS, CSV",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -772,7 +769,7 @@
         "Configure base coordinates, antenna (.ATX), and Geoid model.",
         "Run Solve PPK, then Write EXIF, Export CSV, Draw in C3D, or generate HTML Report."
       ],
-      "formatlar": "DJI MRK, RINEX/Raw, .POS, .ATX, Geoid → EXIF/XMP, CSV, DWG, HTML",
+      "formatlar": "DJI MRK, RINEX/Hatanaka/Raw, .POS, .ATX, Geoid -> EXIF/XMP, CSV, DWG, HTML",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -795,19 +792,19 @@
       "tekil_satis": true,
       "ribbon_ozet_tr": "Yerel ODM veya Bulut GPU (NodeODM) ile Ortofoto, DSM, DTM ve LAS üretip C3D'ye aktarır.",
       "ribbon_ozet_en": "Generate Orthophoto, DSM, DTM, and LAS via Local ODM or Cloud GPU (NodeODM) and import to C3D.",
-      "web_icerik_tr": "Drone fotoğraf klasöründen Yerel Bilgisayar (Native OpenDroneMap) veya Bulut/Ofis GPU Sunucusu (canlı NodeODM API) ile doğrudan Ortofoto, DSM, DTM ve LAS üretir; dahili YKN (GCP) fotoğraf işaretleyicisi ve tek tıkla Civil 3D aktarım köprüsü içerir.",
+      "web_icerik_tr": "Drone fotoğraf klasöründen Yerel Bilgisayar (Native OpenDroneMap — tek tıkla kurulum) veya Bulut/Ofis GPU Sunucusu (canlı NodeODM API) ile doğrudan Ortofoto, DSM, DTM ve LAS üretir; dahili YKN (GCP) fotoğraf işaretleyicisi ve tek tıkla Civil 3D aktarım köprüsü içerir.",
       "web_icerik_en": "Processes drone imagery directly on Local PC (Native OpenDroneMap) or Cloud/Office GPU Server (live NodeODM API) to generate Orthophoto, DSM, DTM, and LAS, complete with built-in GCP photo marker and one-click Civil 3D import.",
       "kilavuz_tr": [
         "FNT_FOTO_PROCESS içinde Foto Klasörünü seçin; varsa PPK CSV ekleyin veya YKN İşaretle ile gcp_list.txt oluşturun.",
         "Yerel PC (ODM) veya Bulut GPU modunu seçip Proses Başlat'a basın.",
-        "Üretilen Ortofoto, DSM ve LAS çıktılarını tek tıkla Civil 3D'ye aktarın."
+        "Üretilen Ortofoto, DSM ve LAS'ı tek tıkla Civil 3D'ye aktarın."
       ],
       "kilavuz_en": [
         "Pick the drone Photo Folder in FNT_FOTO_PROCESS; optionally add PPK CSV or mark GCPs.",
         "Select Local PC (ODM) or Cloud GPU mode and click Start Process.",
         "Import resulting Orthophoto, DSM, and LAS into Civil 3D in one click."
       ],
-      "formatlar": "JPG/TIF/DNG + PPK CSV + GCP → Orthophoto, DSM, DTM, LAS → Civil 3D",
+      "formatlar": "JPG/TIF/DNG + PPK CSV + GCP -> Orthophoto, DSM, DTM, LAS -> Civil 3D",
       "paketler": [
         "PREMIUM_FOTOGR",
         "PREMIUM_XXL",
@@ -834,55 +831,11 @@
       "kisa_ozet_en": "Core utility tools and built-in auto-updater",
       "genel_aciklama_tr": "Aktif FiNeTCAD hesabıyla tüm kullanıcıların süresiz ve ücretsiz kullanabildiği başlangıç paketidir. Civil 3D 2022/2025–2027 desteği ve 3D Polyline Nokta aracını içerir.",
       "genel_aciklama_en": "Free starter plan available to all registered FiNeTCAD users with Civil 3D 2022/2025–2027 support and 3D Polyline Points.",
-      "hedef_kitle_tr": "Tüm Civil 3D kullanıcıları",
+      "hedef_kitle_tr": "Tüm Civil 3D kullanıcıları ve deneme yapmak isteyen mühendisler",
       "hedef_kitle_en": "All Civil 3D users",
       "arac_sayisi": 1,
       "araclar": [
         "FNT_3DPOINT"
-      ]
-    },
-    {
-      "kod": "BETA",
-      "ad_tr": "Beta / Tam Erişim",
-      "ad_en": "Beta / Full Access",
-      "urun_alani": "eklenti",
-      "ikon_anahtar": "PKG_BETA",
-      "logo": "PKG_BETA.png",
-      "rozet_seviyesi": 0,
-      "sira": 5,
-      "web_vitrin": true,
-      "one_cikan": true,
-      "fiyat_tr": "Beta Süresince Ücretsiz",
-      "fiyat_en": "Free During Beta",
-      "kisa_ozet_tr": "Açık beta döneminde tüm 21 aktif eklenti aracına tam erişim",
-      "kisa_ozet_en": "Full access to all 21 active add-in tools during open beta",
-      "genel_aciklama_tr": "Açık beta ve geliştirme test süreçlerinde Civil 3D, NCZ/KTB ve Fotogrametri modüllerindeki tüm aktif araçlara (21 araç) erişim sağlayan test ve değerlendirme paketidir.",
-      "genel_aciklama_en": "Evaluation and testing plan granting access to all 21 active add-in tools across Civil 3D, NCZ/KTB, and Photogrammetry during open beta.",
-      "hedef_kitle_tr": "Açık beta test kullanıcıları ve erken erişim mühendisleri",
-      "hedef_kitle_en": "Open beta testers and early-access engineers",
-      "arac_sayisi": 21,
-      "araclar": [
-        "FNT_3DPOINT",
-        "FNT_NOKTAEDITOR",
-        "FNT_KESITYONET",
-        "FNT_KESITYUZEY",
-        "FNT_KESITPLAN",
-        "FNT_GUZERGAH_EDITOR",
-        "FNT_PROFIL_EDITOR",
-        "FNT_DEVER",
-        "FNT_IMPORT_NOKTA",
-        "FNT_EXPORTXML",
-        "FNT_EXPORT_NOKTA",
-        "FNT_EXPORTKML",
-        "FNT_NCZ",
-        "FNT_KTB",
-        "FNT_DSM_YUZEY",
-        "FNT_DSM_DTM",
-        "FNT_RASTER",
-        "FNT_3B_FBX",
-        "FNT_LAS",
-        "FNT_PPK",
-        "FNT_FOTO_PROCESS"
       ]
     },
     {
@@ -900,8 +853,8 @@
       "fiyat_en": "Contact Us",
       "kisa_ozet_tr": "Günlük harita, güzergâh, aktarım ve temel DSM araçları",
       "kisa_ozet_en": "Daily surveying, alignment, export, and core DSM tools",
-      "genel_aciklama_tr": "Nokta Editörü, Kesitten Yüzey, Güzergâh/Profil/Dever editörleri, LandXML, KML/KMZ, .NCZ aktarımı ve DSM → Yüzey dahil 10 temel mühendislik aracını tek pakette sunar.",
-      "genel_aciklama_en": "Bundles 10 essential engineering tools including Point Editor, Section to Surface, Alignment/Profile/Superelevation editors, LandXML, KML/KMZ, .NCZ transfer, and DSM to Surface.",
+      "genel_aciklama_tr": "Nokta Editörü, Kesitten Yüzey, Güzergâh/Profil/Dever editörleri, LandXML, KML/KMZ, NetCAD .NCZ ve DSM → Yüzey dahil 10 temel mühendislik aracını tek pakette sunar.",
+      "genel_aciklama_en": "Bundles 10 essential engineering tools including Point Editor, Section to Surface, Alignment/Profile/Superelevation editors, LandXML, KML/KMZ, NetCAD .NCZ, and DSM to Surface.",
       "hedef_kitle_tr": "Şantiye ve ofiste günlük yol, demiryolu ve harita işleri yapan mühendisler",
       "hedef_kitle_en": "Site and office highway, railway, and surveying engineers",
       "arac_sayisi": 10,
@@ -966,11 +919,11 @@
       "one_cikan": false,
       "fiyat_tr": "İletişime Geçin",
       "fiyat_en": "Contact Us",
-      "kisa_ozet_tr": ".NCZ / .KTB iki yönlü aktarım ve çoklu nokta transferi paketi",
-      "kisa_ozet_en": ".NCZ / .KTB bidirectional transfer and multi-format point package",
-      "genel_aciklama_tr": ".NCZ çizim ve .KTB güzergâh/profil dosyalarını harici dönüştürücüye gerek kalmadan Civil 3D ile doğrudan iki yönlü aktaran, çoklu nokta içe/dışa aktarım destekli özel dönüştürme paketidir.",
-      "genel_aciklama_en": "Dedicated interoperability suite for direct bidirectional .NCZ and .KTB alignment/profile transfer with Civil 3D plus multi-format point import/export.",
-      "hedef_kitle_tr": ".NCZ/.KTB ve Civil 3D arasında sürekli veri alışverişi yapan ofisler",
+      "kisa_ozet_tr": "NetCAD (.NCZ / .KTB) ve çoklu nokta aktarım odaklı paket",
+      "kisa_ozet_en": "NetCAD (.NCZ / .KTB) and multi-format point transfer package",
+      "genel_aciklama_tr": ".NCZ çizim ve .KTB güzergâh/profil dosyalarını harici dönüştürücüye gerek kalmadan Civil 3D ile iki yönlü aktaran, çoklu nokta içe/dışa aktarım destekli özel dönüştürme paketidir.",
+      "genel_aciklama_en": "Dedicated interoperability suite for bidirectional NetCAD .NCZ and .KTB alignment/profile transfer with Civil 3D plus multi-format point import/export.",
+      "hedef_kitle_tr": "NetCAD ve Civil 3D arasında sürekli veri alışverişi yapan harita ve proje ofisleri",
       "hedef_kitle_en": "Offices exchanging .NCZ/.KTB and Civil 3D data daily",
       "arac_sayisi": 5,
       "araclar": [
@@ -998,10 +951,11 @@
       "kisa_ozet_en": "Drone PPK, Photogrammetry Process, LAS GPU, DTM, Ortho & 3D FBX/GLB",
       "genel_aciklama_tr": "Fotogrametri modülündeki 7 aracın tamamını kapsar: DSM → Yüzey, SMRF Zemin Temizliği (DTM), Raster/Ortofoto, 3B FBX/GLB, GPU LAS Nokta Bulutu, Drone PPK ve Yerel/Bulut Fotogrametri Process.",
       "genel_aciklama_en": "Covers all 7 Photogrammetry tools: DSM to Surface, SMRF Ground Filter (DTM), Raster & Ortho, 3D FBX/GLB, GPU LAS Point Cloud, Drone PPK, and Local/Cloud Photogrammetry Process.",
-      "hedef_kitle_tr": "İHA/Drone haritacılığı, fotogrametri ve nokta bulutu ekipleri",
+      "hedef_kitle_tr": "İHA/Drone haritacılığı, fotogrametri, nokta bulutu ve 3B arazi görselleştirme ekipleri",
       "hedef_kitle_en": "UAV mapping, photogrammetry, and point cloud teams",
-      "arac_sayisi": 7,
+      "arac_sayisi": 8,
       "araclar": [
+        "FNT_3DPOINT",
         "FNT_DSM_YUZEY",
         "FNT_DSM_DTM",
         "FNT_RASTER",
@@ -1024,11 +978,11 @@
       "one_cikan": false,
       "fiyat_tr": "İletişime Geçin",
       "fiyat_en": "Contact Us",
-      "kisa_ozet_tr": "Tüm Civil 3D + .NCZ / .KTB araçları tek birleşik pakette",
-      "kisa_ozet_en": "All Civil 3D + .NCZ / .KTB tools in one combined package",
-      "genel_aciklama_tr": "Premium C3D (12 araç) ve Premium Net (.NCZ / .KTB) paketlerinin tamamını birleştirerek toplam 14 aracı avantajlı tek lisans altında sunar.",
-      "genel_aciklama_en": "Combines the complete Premium C3D (12 tools) and .NCZ/.KTB toolsets into one unified 14-tool engineering license.",
-      "hedef_kitle_tr": "Hem Civil 3D hem .NCZ/.KTB süreçlerini yöneten mühendisler",
+      "kisa_ozet_tr": "Tüm Civil 3D + NetCAD araçları tek birleşik pakette",
+      "kisa_ozet_en": "All Civil 3D + NetCAD tools in one combined package",
+      "genel_aciklama_tr": "Premium C3D (12 araç) ve Premium Net (2 NetCAD aracı) paketlerinin tamamını birleştirerek toplam 14 aracı avantajlı tek lisans altında sunar.",
+      "genel_aciklama_en": "Combines the complete Premium C3D (12 tools) and NetCAD (.NCZ/.KTB) toolsets into one unified 14-tool engineering license.",
+      "hedef_kitle_tr": "Hem Civil 3D hem NetCAD süreçlerini yöneten tasarım ve altyapı mühendisleri",
       "hedef_kitle_en": "Engineers managing both Civil 3D and .NCZ/.KTB workflows",
       "arac_sayisi": 14,
       "araclar": [
@@ -1061,11 +1015,11 @@
       "one_cikan": true,
       "fiyat_tr": "İletişime Geçin",
       "fiyat_en": "Contact Us",
-      "kisa_ozet_tr": "Civil 3D + NCZ/KTB + Fotogrametri — tüm 21 eklenti aracı",
-      "kisa_ozet_en": "Civil 3D + NCZ/KTB + Photogrammetry — all 21 add-in tools",
-      "genel_aciklama_tr": "FiNeTCAD masaüstü eklentisindeki tüm modülleri (Civil 3D, NCZ/KTB ve Fotogrametri/Drone — 21 aracın tamamı) tek kapsamlı tam pakette birleştirir.",
-      "genel_aciklama_en": "Full-suite desktop license uniting all FiNeTCAD modules (Civil 3D, NCZ/KTB, and Photogrammetry/Drone — all 21 tools).",
-      "hedef_kitle_tr": "Uçtan uca saha ölçümü, drone fotogrametri ve Civil 3D yöneten ekipler",
+      "kisa_ozet_tr": "Civil 3D + NetCAD + Fotogrametri — tüm 21 eklenti aracı",
+      "kisa_ozet_en": "Civil 3D + NetCAD + Photogrammetry — all 21 add-in tools",
+      "genel_aciklama_tr": "FiNeTCAD masaüstü eklentisindeki tüm modülleri (Civil 3D, NetCAD ve Fotogrametri/Drone — 21 aracın tamamı) tek kapsamlı tam pakette birleştirir.",
+      "genel_aciklama_en": "Full-suite desktop license uniting all FiNeTCAD modules (Civil 3D, NetCAD, and Photogrammetry/Drone — all 21 tools).",
+      "hedef_kitle_tr": "Uçtan uca saha ölçümü, drone fotogrametri, NetCAD ve Civil 3D yöneten ekipler",
       "hedef_kitle_en": "Teams managing end-to-end surveying, drone photogrammetry, and Civil 3D",
       "arac_sayisi": 21,
       "araclar": [
@@ -1111,10 +1065,8 @@
       "genel_aciklama_en": "Dedicated individual license for parametric 3D trench modeling, sheet generation, and personal infrastructure quantity/billing workflows.",
       "hedef_kitle_tr": "Bireysel çalışan altyapı proje ve metraj mühendisleri",
       "hedef_kitle_en": "Independent infrastructure design and quantity engineers",
-      "arac_sayisi": 1,
-      "araclar": [
-        "FNT_3DPOINT"
-      ]
+      "arac_sayisi": 0,
+      "araclar": []
     },
     {
       "kod": "ALTYAPI_KURUMSAL",
@@ -1133,11 +1085,53 @@
       "kisa_ozet_en": "Multi-user company workspace, cloud projects, and approval chains",
       "genel_aciklama_tr": "Yüklenici, müşavir ve idare ekipleri için çoklu kullanıcı/proje kotalı bulut altyapı çalışma alanı, kümülatif hakediş dönem kilitleme ve web tabanlı çok kademeli onay zinciri sunar.",
       "genel_aciklama_en": "Multi-seat corporate cloud workspace for contractors, consultants, and clients featuring cumulative billing period locks and multi-tier web approval workflows.",
-      "hedef_kitle_tr": "Büyük şantiyeler, ortak girişimler ve kurumsal mühendislik firmaları",
+      "hedef_kitle_tr": "Büyük şantiyeler, ortak girişimler, müşavirlik ve kurumsal mühendislik firmaları",
       "hedef_kitle_en": "Large construction sites, joint ventures, and engineering firms",
-      "arac_sayisi": 1,
+      "arac_sayisi": 0,
+      "araclar": []
+    },
+    {
+      "kod": "BETA",
+      "ad_tr": "Beta",
+      "ad_en": "Beta",
+      "urun_alani": "eklenti",
+      "ikon_anahtar": "PKG_BETA",
+      "logo": "PKG_BETA.png",
+      "rozet_seviyesi": 0,
+      "sira": 90,
+      "web_vitrin": true,
+      "one_cikan": true,
+      "fiyat_tr": "Beta Süresince Ücretsiz",
+      "fiyat_en": "Free During Beta",
+      "kisa_ozet_tr": "Açık beta ve test dönemi tam erişim paketi",
+      "kisa_ozet_en": "Open beta and testing full-access package",
+      "genel_aciklama_tr": "Açık beta ve geliştirme test süreçlerinde tanımlı tüm aktif araçlara (21 araç) erişim sağlayan test ve değerlendirme paketidir.",
+      "genel_aciklama_en": "Evaluation and testing plan granting access to all 21 active add-in tools during open beta phases.",
+      "hedef_kitle_tr": "Açık beta test kullanıcıları ve erken erişim mühendisleri",
+      "hedef_kitle_en": "Open beta testers and early-access engineers",
+      "arac_sayisi": 21,
       "araclar": [
-        "FNT_3DPOINT"
+        "FNT_3DPOINT",
+        "FNT_NOKTAEDITOR",
+        "FNT_KESITYONET",
+        "FNT_KESITYUZEY",
+        "FNT_KESITPLAN",
+        "FNT_GUZERGAH_EDITOR",
+        "FNT_PROFIL_EDITOR",
+        "FNT_DEVER",
+        "FNT_IMPORT_NOKTA",
+        "FNT_EXPORTXML",
+        "FNT_EXPORT_NOKTA",
+        "FNT_EXPORTKML",
+        "FNT_NCZ",
+        "FNT_KTB",
+        "FNT_DSM_YUZEY",
+        "FNT_DSM_DTM",
+        "FNT_RASTER",
+        "FNT_3B_FBX",
+        "FNT_LAS",
+        "FNT_PPK",
+        "FNT_FOTO_PROCESS"
       ]
     }
   ]
