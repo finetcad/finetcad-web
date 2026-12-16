@@ -232,9 +232,9 @@
 
     button.tool-card {
       width: 336px;
-      min-height: 126px;
+      min-height: 132px;
       flex: 0 0 336px;
-      padding: 18px 20px;
+      padding: 20px 22px;
       gap: 0;
       cursor: pointer;
       text-align: left;
@@ -245,7 +245,7 @@
       justify-content: center;
       -webkit-font-smoothing: subpixel-antialiased;
       text-rendering: optimizeLegibility;
-      transition: border-color 0.2s ease, transform 0.22s ease, box-shadow 0.22s ease;
+      transition: border-color 0.22s ease, transform 0.24s ease, box-shadow 0.24s ease, padding 0.22s ease;
     }
     button.tool-card:hover,
     button.tool-card:focus-visible {
@@ -259,18 +259,18 @@
       display: flex; align-items: center; gap: 16px;
     }
     .tool-meta {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 0;
     }
     .tool-tags {
       display: flex; flex-wrap: wrap; gap: 5px;
     }
     button.tool-card h3 {
-      font-size: 1.08rem;
+      font-size: 1.12rem;
       line-height: 1.25;
       color: var(--text);
     }
     .tool-icon {
-      width: 86px; height: 86px; border-radius: 15px; padding: 6px;
+      width: 92px; height: 92px; border-radius: 16px; padding: 6px;
       display: inline-flex; align-items: center; justify-content: center;
       background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
       border: 1px solid rgba(71, 85, 105, 0.78);
@@ -281,7 +281,7 @@
     .tool-icon.amber { border-color: rgba(245, 158, 11, 0.45); }
     button.tool-card:hover .tool-icon {
       border-color: var(--blue);
-      transform: scale(1.05);
+      transform: scale(1.06);
       box-shadow: 0 12px 26px rgba(14, 165, 233, 0.30);
     }
     button.tool-card:hover .tool-icon.green { border-color: var(--green); box-shadow: 0 12px 26px rgba(34, 197, 94, 0.30); }
@@ -300,20 +300,20 @@
     }
     button.tool-card:hover .tool-details,
     button.tool-card:focus-visible .tool-details {
-      max-height: 230px;
+      max-height: 220px;
       opacity: 1;
-      margin-top: 13px;
+      margin-top: 14px;
     }
     button.tool-card p {
-      font-size: 0.89rem;
-      line-height: 1.54;
+      font-size: 0.91rem;
+      line-height: 1.56;
     }
     .video-cue {
-      margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
+      margin-top: 11px; padding-top: 9px; border-top: 1px dashed rgba(71, 85, 105, 0.55);
       display: inline-flex; align-items: center; gap: 7px;
-      font-size: 0.81rem; font-weight: 600; color: #7DD3FC;
+      font-size: 0.82rem; font-weight: 600; color: #7DD3FC;
     }
-    .video-cue svg { width: 15px; height: 15px; color: #38BDF8; flex-shrink: 0; }
+    .video-cue svg { width: 16px; height: 16px; color: #38BDF8; flex-shrink: 0; }
     .marquee-hint {
       text-align: center;
       font-size: 0.83rem;
