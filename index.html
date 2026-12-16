@@ -119,7 +119,7 @@
     .meta-note { font-size: 0.86rem; color: var(--muted); }
 
     /* Sections */
-    section { padding: 54px 0; }
+    section { padding: 54px 0; scroll-margin-top: 96px; }
     .section-head { text-align: center; margin-bottom: 26px; }
     .section-head h2 { font-size: 1.85rem; margin-bottom: 8px; }
     .section-head p { color: var(--muted); max-width: 680px; margin: 0 auto; }
@@ -362,8 +362,8 @@
       margin-bottom: 26px;
     }
     .pkg-logo-tile {
-      width: 356px;
-      flex: 0 1 356px;
+      width: 382px;
+      flex: 0 1 382px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -389,9 +389,9 @@
       border-color: rgba(14, 165, 233, 0.58);
     }
     .pkg-logo-tile img {
-      width: 92px;
-      height: 92px;
-      border-radius: 15px;
+      width: 108px;
+      height: 108px;
+      border-radius: 16px;
       object-fit: contain;
       background: linear-gradient(145deg, rgba(16, 22, 30, 0.96), rgba(26, 35, 48, 0.92));
       padding: 5px;
@@ -971,7 +971,18 @@
         return;
       }
       const href = (link.getAttribute("href") || "").trim();
-      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) return;
+      if (!href) return;
+      if (href.startsWith("#") && href.length > 1) {
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          const headerH = (document.querySelector("header")?.getBoundingClientRect().height || 84) + 12;
+          const topY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerH);
+          window.scrollTo({ top: topY, behavior: "smooth" });
+        }
+        return;
+      }
+      if (href.startsWith("mailto:") || href.startsWith("javascript:") || link.target === "_blank" || link.hasAttribute("download")) return;
       showPageLoader();
     });
 
@@ -1152,16 +1163,11 @@
 
       wrap.addEventListener("wheel", (e) => {
         if (marqueeState.staticMode) return;
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2) {
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+        if (Math.abs(d) > 2) {
           e.preventDefault();
           marqueeState.paused = true;
-          marqueeState.targetDelta += e.deltaX * 1.1;
-          return;
-        }
-        if (e.shiftKey && Math.abs(e.deltaY) > 2) {
-          e.preventDefault();
-          marqueeState.paused = true;
-          marqueeState.targetDelta += e.deltaY * 1.1;
+          marqueeState.targetDelta += d * 1.15;
         }
       }, { passive: false });
 
