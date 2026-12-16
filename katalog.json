@@ -789,7 +789,7 @@
       "logo": "FNT_FOTO_PROCESS.png",
       "web_yedek_logo": "",
       "yayin_durumu": "Aktif",
-      "tekil_satis": true,
+      "tekil_satis": false,
       "ribbon_ozet_tr": "Yerel ODM veya Bulut GPU (NodeODM) ile Ortofoto, DSM, DTM ve LAS üretip C3D'ye aktarır.",
       "ribbon_ozet_en": "Generate Orthophoto, DSM, DTM, and LAS via Local ODM or Cloud GPU (NodeODM) and import to C3D.",
       "web_icerik_tr": "Drone fotoğraf klasöründen Yerel Bilgisayar (Native OpenDroneMap — tek tıkla kurulum) veya Bulut/Ofis GPU Sunucusu (canlı NodeODM API) ile doğrudan Ortofoto, DSM, DTM ve LAS üretir; dahili YKN (GCP) fotoğraf işaretleyicisi ve tek tıkla Civil 3D aktarım köprüsü içerir.",
