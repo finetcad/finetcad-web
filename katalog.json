@@ -593,7 +593,8 @@
         "PREMIUM_NET",
         "PREMIUM_FOTOGR",
         "PREMIUM_XL",
-        "PREMIUM_XXL"
+        "PREMIUM_XXL",
+        "BETA"
       ],
       "formatlar": "JPG/TIF/DNG + PPK CSV + YKN/GCP (TXT/CSV/NCN/XYZ) + Geoid (.gtx/.tif/.grd) -> Orthophoto, DSM, DTM, LAS, HTML/PDF Rapor -> Civil 3D",
       "video_url": "https://www.youtube.com/@FiNeTCAD",
@@ -1119,6 +1120,7 @@
         "FNT_NCZ",
         "FNT_KTB",
         "FNT_PPK",
+        "FNT_FOTO_PROCESS",
         "FNT_3B_FBX",
         "FNT_LAS",
         "FNT_DSM_YUZEY",
@@ -1130,7 +1132,7 @@
       "one_cikan": true,
       "urun_alani": "eklenti",
       "web_vitrin": true,
-      "arac_sayisi": 20,
+      "arac_sayisi": 21,
       "ikon_anahtar": "PKG_BETA",
       "kisa_ozet_en": "Open beta and testing full-access package",
       "kisa_ozet_tr": "Açık beta ve test dönemi tam erişim paketi",
@@ -1141,6 +1143,6 @@
       "genel_aciklama_tr": "Açık beta ve geliştirme test süreçlerinde tanımlı tüm aktif araçlara (21 araç) erişim sağlayan test ve değerlendirme paketidir."
     }
   ],
-  "versiyon": "26.12.6",
+  "versiyon": "26.12.7",
   "guncelleme_tarihi": "18.12.2026"
 }
